@@ -1,0 +1,72 @@
+{
+    "star": {
+        "loaded": true,
+        "simulated": true,
+        "task_success": true,
+        "loaded_nodes": 10,
+        "loaded_directed_links": 18,
+        "src": "n1",
+        "dst": "n2",
+        "trans_time": 2.0,
+        "wait_time": 2.0,
+        "exe_time": 10,
+        "completion_time": 12.0,
+        "avg_node_energy": 0.008
+    },
+    "ring": {
+        "loaded": true,
+        "simulated": true,
+        "task_success": true,
+        "loaded_nodes": 10,
+        "loaded_directed_links": 20,
+        "src": "n0",
+        "dst": "n5",
+        "trans_time": 5.0,
+        "wait_time": 5.0,
+        "exe_time": 10,
+        "completion_time": 15.0,
+        "avg_node_energy": 0.008
+    },
+    "tree": {
+        "loaded": true,
+        "simulated": true,
+        "task_success": true,
+        "loaded_nodes": 10,
+        "loaded_directed_links": 18,
+        "src": "n5",
+        "dst": "n7",
+        "trans_time": 5.0,
+        "wait_time": 5.0,
+        "exe_time": 10,
+        "completion_time": 15.0,
+        "avg_node_energy": 0.008
+    },
+    "mesh": {
+        "loaded": true,
+        "simulated": true,
+        "task_success": true,
+        "loaded_nodes": 10,
+        "loaded_directed_links": 90,
+        "src": "n0",
+        "dst": "n1",
+        "trans_time": 1.0,
+        "wait_time": 1.0,
+        "exe_time": 10,
+        "completion_time": 11.0,
+        "avg_node_energy": 0.0072
+    },
+    "hybrid": {
+        "loaded": true,
+        "simulated": true,
+        "task_success": true,
+        "loaded_nodes": 10,
+        "loaded_directed_links": 34,
+        "src": "n1",
+        "dst": "n8",
+        "trans_time": 3.0,
+        "wait_time": 3.0,
+        "exe_time": 20,
+        "completion_time": 23.0,
+        "avg_node_energy": 0.002
+    }
+}

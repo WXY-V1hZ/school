@@ -1,0 +1,170 @@
+{
+    "Nodes": [
+        {
+            "NodeType": "Node",
+            "NodeName": "n0",
+            "NodeId": 0,
+            "MaxCpuFreq": 20,
+            "MaxBufferSize": 100,
+            "LocX": 50.0,
+            "LocY": 50.0,
+            "IdleEnergyCoef": 0.01,
+            "ExeEnergyCoef": 1.0
+        },
+        {
+            "NodeType": "Node",
+            "NodeName": "n1",
+            "NodeId": 1,
+            "MaxCpuFreq": 20,
+            "MaxBufferSize": 100,
+            "LocX": 88.0,
+            "LocY": 50.0,
+            "IdleEnergyCoef": 0.01,
+            "ExeEnergyCoef": 1.0
+        },
+        {
+            "NodeType": "Node",
+            "NodeName": "n2",
+            "NodeId": 2,
+            "MaxCpuFreq": 20,
+            "MaxBufferSize": 100,
+            "LocX": 79.11,
+            "LocY": 74.43,
+            "IdleEnergyCoef": 0.01,
+            "ExeEnergyCoef": 1.0
+        },
+        {
+            "NodeType": "Node",
+            "NodeName": "n3",
+            "NodeId": 3,
+            "MaxCpuFreq": 20,
+            "MaxBufferSize": 100,
+            "LocX": 56.6,
+            "LocY": 87.42,
+            "IdleEnergyCoef": 0.01,
+            "ExeEnergyCoef": 1.0
+        },
+        {
+            "NodeType": "Node",
+            "NodeName": "n4",
+            "NodeId": 4,
+            "MaxCpuFreq": 20,
+            "MaxBufferSize": 100,
+            "LocX": 31.0,
+            "LocY": 82.91,
+            "IdleEnergyCoef": 0.01,
+            "ExeEnergyCoef": 1.0
+        },
+        {
+            "NodeType": "Node",
+            "NodeName": "n5",
+            "NodeId": 5,
+            "MaxCpuFreq": 20,
+            "MaxBufferSize": 100,
+            "LocX": 14.29,
+            "LocY": 63.0,
+            "IdleEnergyCoef": 0.01,
+            "ExeEnergyCoef": 1.0
+        },
+        {
+            "NodeType": "Node",
+            "NodeName": "n6",
+            "NodeId": 6,
+            "MaxCpuFreq": 20,
+            "MaxBufferSize": 100,
+            "LocX": 14.29,
+            "LocY": 37.0,
+            "IdleEnergyCoef": 0.01,
+            "ExeEnergyCoef": 1.0
+        },
+        {
+            "NodeType": "Node",
+            "NodeName": "n7",
+            "NodeId": 7,
+            "MaxCpuFreq": 20,
+            "MaxBufferSize": 100,
+            "LocX": 31.0,
+            "LocY": 17.09,
+            "IdleEnergyCoef": 0.01,
+            "ExeEnergyCoef": 1.0
+        },
+        {
+            "NodeType": "Node",
+            "NodeName": "n8",
+            "NodeId": 8,
+            "MaxCpuFreq": 20,
+            "MaxBufferSize": 100,
+            "LocX": 56.6,
+            "LocY": 12.58,
+            "IdleEnergyCoef": 0.01,
+            "ExeEnergyCoef": 1.0
+        },
+        {
+            "NodeType": "Node",
+            "NodeName": "n9",
+            "NodeId": 9,
+            "MaxCpuFreq": 20,
+            "MaxBufferSize": 100,
+            "LocX": 79.11,
+            "LocY": 25.57,
+            "IdleEnergyCoef": 0.01,
+            "ExeEnergyCoef": 1.0
+        }
+    ],
+    "Edges": [
+        {
+            "EdgeType": "Link",
+            "SrcNodeID": 0,
+            "DstNodeID": 1,
+            "Bandwidth": 100
+        },
+        {
+            "EdgeType": "Link",
+            "SrcNodeID": 0,
+            "DstNodeID": 2,
+            "Bandwidth": 100
+        },
+        {
+            "EdgeType": "Link",
+            "SrcNodeID": 0,
+            "DstNodeID": 3,
+            "Bandwidth": 100
+        },
+        {
+            "EdgeType": "Link",
+            "SrcNodeID": 0,
+            "DstNodeID": 4,
+            "Bandwidth": 100
+        },
+        {
+            "EdgeType": "Link",
+            "SrcNodeID": 0,
+            "DstNodeID": 5,
+            "Bandwidth": 100
+        },
+        {
+            "EdgeType": "Link",
+            "SrcNodeID": 0,
+            "DstNodeID": 6,
+            "Bandwidth": 100
+        },
+        {
+            "EdgeType": "Link",
+            "SrcNodeID": 0,
+            "DstNodeID": 7,
+            "Bandwidth": 100
+        },
+        {
+            "EdgeType": "Link",
+            "SrcNodeID": 0,
+            "DstNodeID": 8,
+            "Bandwidth": 100
+        },
+        {
+            "EdgeType": "Link",
+            "SrcNodeID": 0,
+            "DstNodeID": 9,
+            "Bandwidth": 100
+        }
+    ]
+}

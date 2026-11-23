@@ -1,0 +1,4808 @@
+{
+  "experiment": "exp3_random_policy",
+  "policy": "DemoRandom",
+  "n_seeds": 30,
+  "seed_start": 0,
+  "n_tasks_per_run": 400,
+  "success_rate_stats": {
+    "mean": 0.8130000000000001,
+    "std": 0.021186772060529355,
+    "min": 0.765,
+    "max": 0.85,
+    "median": 0.815,
+    "n": 30
+  },
+  "avg_latency_stats": {
+    "mean": 33.75072790125825,
+    "std": 1.8523949755990075,
+    "min": 29.697874915206476,
+    "max": 37.044937365327996,
+    "median": 33.96535975693824,
+    "n": 30
+  },
+  "latency_component_means": {
+    "trans_time_mean": 1.5233544752258494,
+    "wait_time_mean": 14.235835281011287,
+    "exe_time_mean": 19.514892620246957
+  },
+  "error_totals": {
+    "DuplicateTaskIdError": 0,
+    "NetworkXNoPathError": 0,
+    "IsolatedWirelessNode": 0,
+    "NetCongestionError": 144,
+    "InsufficientBufferError": 1312,
+    "TimeoutError": 788
+  },
+  "error_means_per_run": {
+    "DuplicateTaskIdError": 0.0,
+    "NetworkXNoPathError": 0.0,
+    "IsolatedWirelessNode": 0.0,
+    "NetCongestionError": 4.8,
+    "InsufficientBufferError": 43.733333333333334,
+    "TimeoutError": 26.266666666666666
+  },
+  "node_choice_totals": {
+    "0": 1208,
+    "1": 1241,
+    "2": 1177,
+    "3": 1207,
+    "4": 1216,
+    "5": 1167,
+    "6": 1186,
+    "7": 1206,
+    "8": 1201,
+    "9": 1191
+  },
+  "node_outcome_totals": {
+    "0": {
+      "attempts": 1208,
+      "successes": 1089,
+      "latency_sum": 15728.07104343518,
+      "error_counts": {
+        "InsufficientBufferError": 95,
+        "NetCongestionError": 24
+      },
+      "success_rate": 0.9014900662251656,
+      "avg_latency": 14.442673134467567
+    },
+    "1": {
+      "attempts": 1241,
+      "successes": 1210,
+      "latency_sum": 33301.623673018505,
+      "error_counts": {
+        "InsufficientBufferError": 9,
+        "TimeoutError": 14,
+        "NetCongestionError": 8
+      },
+      "success_rate": 0.9750201450443191,
+      "avg_latency": 27.522003035552483
+    },
+    "2": {
+      "attempts": 1177,
+      "successes": 1078,
+      "latency_sum": 42762.89169712263,
+      "error_counts": {
+        "TimeoutError": 67,
+        "NetCongestionError": 25,
+        "InsufficientBufferError": 7
+      },
+      "success_rate": 0.9158878504672897,
+      "avg_latency": 39.6687307023401
+    },
+    "3": {
+      "attempts": 1207,
+      "successes": 774,
+      "latency_sum": 30519.694268502273,
+      "error_counts": {
+        "InsufficientBufferError": 404,
+        "NetCongestionError": 13,
+        "TimeoutError": 16
+      },
+      "success_rate": 0.6412593206296603,
+      "avg_latency": 39.43112954586857
+    },
+    "4": {
+      "attempts": 1216,
+      "successes": 1158,
+      "latency_sum": 22660.642935283973,
+      "error_counts": {
+        "InsufficientBufferError": 56,
+        "NetCongestionError": 2
+      },
+      "success_rate": 0.9523026315789473,
+      "avg_latency": 19.568776282628647
+    },
+    "5": {
+      "attempts": 1167,
+      "successes": 829,
+      "latency_sum": 45486.98752300636,
+      "error_counts": {
+        "InsufficientBufferError": 227,
+        "TimeoutError": 103,
+        "NetCongestionError": 8
+      },
+      "success_rate": 0.7103684661525278,
+      "avg_latency": 54.86970750664217
+    },
+    "6": {
+      "attempts": 1186,
+      "successes": 1159,
+      "latency_sum": 24012.38284261903,
+      "error_counts": {
+        "NetCongestionError": 12,
+        "InsufficientBufferError": 12,
+        "TimeoutError": 3
+      },
+      "success_rate": 0.9772344013490725,
+      "avg_latency": 20.718190545831778
+    },
+    "7": {
+      "attempts": 1206,
+      "successes": 929,
+      "latency_sum": 16939.422346249532,
+      "error_counts": {
+        "InsufficientBufferError": 267,
+        "NetCongestionError": 10
+      },
+      "success_rate": 0.7703150912106136,
+      "avg_latency": 18.234039124057624
+    },
+    "8": {
+      "attempts": 1201,
+      "successes": 543,
+      "latency_sum": 50670.720177036426,
+      "error_counts": {
+        "TimeoutError": 504,
+        "InsufficientBufferError": 140,
+        "NetCongestionError": 14
+      },
+      "success_rate": 0.4521232306411324,
+      "avg_latency": 93.31624341995659
+    },
+    "9": {
+      "attempts": 1191,
+      "successes": 987,
+      "latency_sum": 47059.904693729826,
+      "error_counts": {
+        "InsufficientBufferError": 95,
+        "TimeoutError": 81,
+        "NetCongestionError": 28
+      },
+      "success_rate": 0.8287153652392947,
+      "avg_latency": 47.679741331033256
+    }
+  },
+  "total_wall_time_sec": 0.7248192560000462,
+  "runs": [
+    {
+      "seed": 0,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 340,
+      "success_rate": 0.85,
+      "avg_latency": 35.24156929409291,
+      "latency_components": {
+        "trans_time_mean": 1.5099195721422907,
+        "wait_time_mean": 15.85921635291644,
+        "exe_time_mean": 19.38235294117647
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 32,
+        "TimeoutError": 25
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 32,
+        "TimeoutError": 25
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 32,
+        "TimeoutError": 25,
+        "NetCongestionError": 3
+      },
+      "n_errors": 60,
+      "node_choice_count": {
+        "0": 42,
+        "1": 53,
+        "2": 36,
+        "3": 37,
+        "4": 42,
+        "5": 40,
+        "6": 36,
+        "7": 37,
+        "8": 35,
+        "9": 42
+      },
+      "node_outcomes": {
+        "6": {
+          "attempts": 36,
+          "successes": 36,
+          "latency_sum": 848.4887014994854,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 23.569130597207927
+        },
+        "0": {
+          "attempts": 42,
+          "successes": 39,
+          "latency_sum": 630.1514837476687,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9285714285714286,
+          "avg_latency": 16.157730352504327
+        },
+        "4": {
+          "attempts": 42,
+          "successes": 41,
+          "latency_sum": 847.7214805566824,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9761904761904762,
+          "avg_latency": 20.676133672114204
+        },
+        "8": {
+          "attempts": 35,
+          "successes": 18,
+          "latency_sum": 1727.675,
+          "error_counts": {
+            "TimeoutError": 15,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.5142857142857142,
+          "avg_latency": 95.98194444444444
+        },
+        "7": {
+          "attempts": 37,
+          "successes": 29,
+          "latency_sum": 508.4950805202079,
+          "error_counts": {
+            "InsufficientBufferError": 8
+          },
+          "success_rate": 0.7837837837837838,
+          "avg_latency": 17.53431312138648
+        },
+        "5": {
+          "attempts": 40,
+          "successes": 30,
+          "latency_sum": 1822.3031782416183,
+          "error_counts": {
+            "InsufficientBufferError": 3,
+            "TimeoutError": 6,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.75,
+          "avg_latency": 60.74343927472061
+        },
+        "9": {
+          "attempts": 42,
+          "successes": 35,
+          "latency_sum": 1710.4531240955182,
+          "error_counts": {
+            "InsufficientBufferError": 5,
+            "TimeoutError": 2
+          },
+          "success_rate": 0.8333333333333334,
+          "avg_latency": 48.870089259871946
+        },
+        "3": {
+          "attempts": 37,
+          "successes": 27,
+          "latency_sum": 740.3514424740802,
+          "error_counts": {
+            "InsufficientBufferError": 9,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.7297297297297297,
+          "avg_latency": 27.4204237953363
+        },
+        "2": {
+          "attempts": 36,
+          "successes": 35,
+          "latency_sum": 1479.9030355265647,
+          "error_counts": {
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9722222222222222,
+          "avg_latency": 42.282943872187566
+        },
+        "1": {
+          "attempts": 53,
+          "successes": 50,
+          "latency_sum": 1666.5910333297625,
+          "error_counts": {
+            "InsufficientBufferError": 1,
+            "TimeoutError": 1,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9433962264150944,
+          "avg_latency": 33.33182066659525
+        }
+      },
+      "wall_time_sec": 0.02613792600004672
+    },
+    {
+      "seed": 1,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 323,
+      "success_rate": 0.8075,
+      "avg_latency": 34.63403452889032,
+      "latency_components": {
+        "trans_time_mean": 1.4892826376517578,
+        "wait_time_mean": 15.008647531986291,
+        "exe_time_mean": 19.625386996904023
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 6,
+        "InsufficientBufferError": 41,
+        "TimeoutError": 30
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 6,
+        "InsufficientBufferError": 41,
+        "TimeoutError": 30
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 41,
+        "NetCongestionError": 6,
+        "TimeoutError": 30
+      },
+      "n_errors": 77,
+      "node_choice_count": {
+        "0": 41,
+        "1": 42,
+        "2": 32,
+        "3": 42,
+        "4": 42,
+        "5": 39,
+        "6": 41,
+        "7": 35,
+        "8": 45,
+        "9": 41
+      },
+      "node_outcomes": {
+        "2": {
+          "attempts": 32,
+          "successes": 30,
+          "latency_sum": 1065.984357664875,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9375,
+          "avg_latency": 35.5328119221625
+        },
+        "9": {
+          "attempts": 41,
+          "successes": 32,
+          "latency_sum": 1620.0121175563568,
+          "error_counts": {
+            "TimeoutError": 7,
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.7804878048780488,
+          "avg_latency": 50.62537867363615
+        },
+        "1": {
+          "attempts": 42,
+          "successes": 40,
+          "latency_sum": 1456.0059407459173,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9523809523809523,
+          "avg_latency": 36.40014851864793
+        },
+        "4": {
+          "attempts": 42,
+          "successes": 40,
+          "latency_sum": 679.6745978637141,
+          "error_counts": {
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.9523809523809523,
+          "avg_latency": 16.99186494659285
+        },
+        "7": {
+          "attempts": 35,
+          "successes": 29,
+          "latency_sum": 444.4685344747553,
+          "error_counts": {
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.8285714285714286,
+          "avg_latency": 15.326501188784665
+        },
+        "6": {
+          "attempts": 41,
+          "successes": 40,
+          "latency_sum": 783.3663723087062,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.975609756097561,
+          "avg_latency": 19.584159307717655
+        },
+        "3": {
+          "attempts": 42,
+          "successes": 28,
+          "latency_sum": 1248.9679962654393,
+          "error_counts": {
+            "InsufficientBufferError": 13,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.6666666666666666,
+          "avg_latency": 44.60599986662283
+        },
+        "0": {
+          "attempts": 41,
+          "successes": 38,
+          "latency_sum": 439.70778156909824,
+          "error_counts": {
+            "InsufficientBufferError": 1,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.926829268292683,
+          "avg_latency": 11.571257409713112
+        },
+        "5": {
+          "attempts": 39,
+          "successes": 26,
+          "latency_sum": 1455.60545438271,
+          "error_counts": {
+            "InsufficientBufferError": 10,
+            "TimeoutError": 3
+          },
+          "success_rate": 0.6666666666666666,
+          "avg_latency": 55.98482516856576
+        },
+        "8": {
+          "attempts": 45,
+          "successes": 20,
+          "latency_sum": 1993.0,
+          "error_counts": {
+            "TimeoutError": 17,
+            "InsufficientBufferError": 7,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.4444444444444444,
+          "avg_latency": 99.65
+        }
+      },
+      "wall_time_sec": 0.023748597000121663
+    },
+    {
+      "seed": 2,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 317,
+      "success_rate": 0.7925,
+      "avg_latency": 32.16608525049306,
+      "latency_components": {
+        "trans_time_mean": 1.5312811312101982,
+        "wait_time_mean": 12.276495345130284,
+        "exe_time_mean": 19.889589905362776
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 46,
+        "TimeoutError": 30
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 46,
+        "TimeoutError": 29
+      },
+      "logged_failure_counts": {
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 46,
+        "TimeoutError": 30
+      },
+      "n_errors": 83,
+      "node_choice_count": {
+        "0": 45,
+        "1": 41,
+        "2": 40,
+        "3": 35,
+        "4": 36,
+        "5": 39,
+        "6": 40,
+        "7": 43,
+        "8": 44,
+        "9": 37
+      },
+      "node_outcomes": {
+        "0": {
+          "attempts": 45,
+          "successes": 40,
+          "latency_sum": 618.6366412328786,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 4
+          },
+          "success_rate": 0.8888888888888888,
+          "avg_latency": 15.465916030821964
+        },
+        "1": {
+          "attempts": 41,
+          "successes": 39,
+          "latency_sum": 859.7323020662558,
+          "error_counts": {
+            "InsufficientBufferError": 1,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9512195121951219,
+          "avg_latency": 22.044418001698865
+        },
+        "5": {
+          "attempts": 39,
+          "successes": 24,
+          "latency_sum": 1227.7299675819986,
+          "error_counts": {
+            "InsufficientBufferError": 10,
+            "TimeoutError": 5
+          },
+          "success_rate": 0.6153846153846154,
+          "avg_latency": 51.155415315916606
+        },
+        "2": {
+          "attempts": 40,
+          "successes": 35,
+          "latency_sum": 1282.5945481053418,
+          "error_counts": {
+            "TimeoutError": 4,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.875,
+          "avg_latency": 36.64555851729548
+        },
+        "4": {
+          "attempts": 36,
+          "successes": 36,
+          "latency_sum": 569.1349128516706,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 15.809303134768628
+        },
+        "9": {
+          "attempts": 37,
+          "successes": 31,
+          "latency_sum": 1817.780920060332,
+          "error_counts": {
+            "InsufficientBufferError": 3,
+            "TimeoutError": 2,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8378378378378378,
+          "avg_latency": 58.63809419549458
+        },
+        "3": {
+          "attempts": 35,
+          "successes": 23,
+          "latency_sum": 941.6038261271374,
+          "error_counts": {
+            "InsufficientBufferError": 12
+          },
+          "success_rate": 0.6571428571428571,
+          "avg_latency": 40.93929678813641
+        },
+        "6": {
+          "attempts": 40,
+          "successes": 38,
+          "latency_sum": 684.4367654757998,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.95,
+          "avg_latency": 18.01149382831052
+        },
+        "8": {
+          "attempts": 44,
+          "successes": 16,
+          "latency_sum": 1649.7887112887113,
+          "error_counts": {
+            "TimeoutError": 19,
+            "InsufficientBufferError": 8,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.36363636363636365,
+          "avg_latency": 103.11179445554446
+        },
+        "7": {
+          "attempts": 43,
+          "successes": 35,
+          "latency_sum": 545.2104296161747,
+          "error_counts": {
+            "InsufficientBufferError": 7,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.813953488372093,
+          "avg_latency": 15.577440846176419
+        }
+      },
+      "wall_time_sec": 0.022709308999992572
+    },
+    {
+      "seed": 3,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 334,
+      "success_rate": 0.835,
+      "avg_latency": 35.797817199377675,
+      "latency_components": {
+        "trans_time_mean": 1.5136793357815743,
+        "wait_time_mean": 16.300811211353725,
+        "exe_time_mean": 19.49700598802395
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 36,
+        "TimeoutError": 27
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 36,
+        "TimeoutError": 27
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 36,
+        "TimeoutError": 27,
+        "NetCongestionError": 3
+      },
+      "n_errors": 66,
+      "node_choice_count": {
+        "0": 49,
+        "1": 39,
+        "2": 30,
+        "3": 31,
+        "4": 41,
+        "5": 44,
+        "6": 46,
+        "7": 30,
+        "8": 40,
+        "9": 50
+      },
+      "node_outcomes": {
+        "3": {
+          "attempts": 31,
+          "successes": 23,
+          "latency_sum": 1105.8360773031782,
+          "error_counts": {
+            "InsufficientBufferError": 8
+          },
+          "success_rate": 0.7419354838709677,
+          "avg_latency": 48.079829447964265
+        },
+        "9": {
+          "attempts": 50,
+          "successes": 34,
+          "latency_sum": 2498.65367965368,
+          "error_counts": {
+            "InsufficientBufferError": 9,
+            "TimeoutError": 6,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.68,
+          "avg_latency": 73.48981410746117
+        },
+        "8": {
+          "attempts": 40,
+          "successes": 21,
+          "latency_sum": 1887.3123345426022,
+          "error_counts": {
+            "TimeoutError": 17,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.525,
+          "avg_latency": 89.8720159306001
+        },
+        "2": {
+          "attempts": 30,
+          "successes": 30,
+          "latency_sum": 1163.5369783069782,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 38.78456594356594
+        },
+        "5": {
+          "attempts": 44,
+          "successes": 31,
+          "latency_sum": 1556.9490655454604,
+          "error_counts": {
+            "InsufficientBufferError": 8,
+            "TimeoutError": 4,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.7045454545454546,
+          "avg_latency": 50.22416340469227
+        },
+        "7": {
+          "attempts": 30,
+          "successes": 27,
+          "latency_sum": 376.2579869948231,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9,
+          "avg_latency": 13.935480999808263
+        },
+        "1": {
+          "attempts": 39,
+          "successes": 39,
+          "latency_sum": 1207.3614744191764,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 30.957986523568625
+        },
+        "0": {
+          "attempts": 49,
+          "successes": 44,
+          "latency_sum": 661.9123448793298,
+          "error_counts": {
+            "InsufficientBufferError": 5
+          },
+          "success_rate": 0.8979591836734694,
+          "avg_latency": 15.043462383621131
+        },
+        "4": {
+          "attempts": 41,
+          "successes": 40,
+          "latency_sum": 700.1951551863585,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.975609756097561,
+          "avg_latency": 17.504878879658964
+        },
+        "6": {
+          "attempts": 46,
+          "successes": 45,
+          "latency_sum": 798.4558477605578,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9782608695652174,
+          "avg_latency": 17.74346328356795
+        }
+      },
+      "wall_time_sec": 0.022624029000098744
+    },
+    {
+      "seed": 4,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 333,
+      "success_rate": 0.8325,
+      "avg_latency": 30.680651344629513,
+      "latency_components": {
+        "trans_time_mean": 1.4577068431262303,
+        "wait_time_mean": 11.623594287572455,
+        "exe_time_mean": 19.057057057057058
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 45,
+        "TimeoutError": 18
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 45,
+        "TimeoutError": 18
+      },
+      "logged_failure_counts": {
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 45,
+        "TimeoutError": 18
+      },
+      "n_errors": 67,
+      "node_choice_count": {
+        "0": 38,
+        "1": 39,
+        "2": 37,
+        "3": 44,
+        "4": 49,
+        "5": 42,
+        "6": 40,
+        "7": 39,
+        "8": 32,
+        "9": 40
+      },
+      "node_outcomes": {
+        "3": {
+          "attempts": 44,
+          "successes": 27,
+          "latency_sum": 1223.4452242566383,
+          "error_counts": {
+            "InsufficientBufferError": 17
+          },
+          "success_rate": 0.6136363636363636,
+          "avg_latency": 45.3127860835792
+        },
+        "4": {
+          "attempts": 49,
+          "successes": 46,
+          "latency_sum": 831.3262989257921,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9387755102040817,
+          "avg_latency": 18.072310846212872
+        },
+        "1": {
+          "attempts": 39,
+          "successes": 38,
+          "latency_sum": 896.6309155492727,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9743589743589743,
+          "avg_latency": 23.595550409191386
+        },
+        "6": {
+          "attempts": 40,
+          "successes": 40,
+          "latency_sum": 892.9651758416726,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 22.324129396041815
+        },
+        "7": {
+          "attempts": 39,
+          "successes": 32,
+          "latency_sum": 523.400547288566,
+          "error_counts": {
+            "InsufficientBufferError": 7
+          },
+          "success_rate": 0.8205128205128205,
+          "avg_latency": 16.35626710276769
+        },
+        "2": {
+          "attempts": 37,
+          "successes": 35,
+          "latency_sum": 1082.0029821515186,
+          "error_counts": {
+            "TimeoutError": 2
+          },
+          "success_rate": 0.9459459459459459,
+          "avg_latency": 30.914370918614818
+        },
+        "0": {
+          "attempts": 38,
+          "successes": 35,
+          "latency_sum": 510.81827873057046,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.9210526315789473,
+          "avg_latency": 14.594807963730585
+        },
+        "8": {
+          "attempts": 32,
+          "successes": 16,
+          "latency_sum": 1326.1043710992099,
+          "error_counts": {
+            "TimeoutError": 12,
+            "InsufficientBufferError": 3,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.5,
+          "avg_latency": 82.88152319370062
+        },
+        "5": {
+          "attempts": 42,
+          "successes": 30,
+          "latency_sum": 1385.5628326199728,
+          "error_counts": {
+            "InsufficientBufferError": 9,
+            "TimeoutError": 3
+          },
+          "success_rate": 0.7142857142857143,
+          "avg_latency": 46.18542775399909
+        },
+        "9": {
+          "attempts": 40,
+          "successes": 34,
+          "latency_sum": 1544.4002712984143,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 4,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.85,
+          "avg_latency": 45.423537391129834
+        }
+      },
+      "wall_time_sec": 0.022244974000159345
+    },
+    {
+      "seed": 5,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 327,
+      "success_rate": 0.8175,
+      "avg_latency": 33.99542764565884,
+      "latency_components": {
+        "trans_time_mean": 1.4733226330137008,
+        "wait_time_mean": 14.597874128839273,
+        "exe_time_mean": 19.39755351681957
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 44,
+        "TimeoutError": 26
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 44,
+        "TimeoutError": 21
+      },
+      "logged_failure_counts": {
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 44,
+        "TimeoutError": 26
+      },
+      "n_errors": 73,
+      "node_choice_count": {
+        "0": 37,
+        "1": 25,
+        "2": 50,
+        "3": 28,
+        "4": 51,
+        "5": 49,
+        "6": 38,
+        "7": 45,
+        "8": 35,
+        "9": 42
+      },
+      "node_outcomes": {
+        "9": {
+          "attempts": 42,
+          "successes": 32,
+          "latency_sum": 1775.1646582351912,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "TimeoutError": 3,
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.7619047619047619,
+          "avg_latency": 55.473895569849724
+        },
+        "4": {
+          "attempts": 51,
+          "successes": 46,
+          "latency_sum": 960.6045104918153,
+          "error_counts": {
+            "InsufficientBufferError": 5
+          },
+          "success_rate": 0.9019607843137255,
+          "avg_latency": 20.88270674982207
+        },
+        "5": {
+          "attempts": 49,
+          "successes": 31,
+          "latency_sum": 1892.9549528219782,
+          "error_counts": {
+            "InsufficientBufferError": 13,
+            "TimeoutError": 5
+          },
+          "success_rate": 0.6326530612244898,
+          "avg_latency": 61.06306299425736
+        },
+        "8": {
+          "attempts": 35,
+          "successes": 20,
+          "latency_sum": 1743.8089234952417,
+          "error_counts": {
+            "TimeoutError": 15
+          },
+          "success_rate": 0.5714285714285714,
+          "avg_latency": 87.19044617476209
+        },
+        "0": {
+          "attempts": 37,
+          "successes": 36,
+          "latency_sum": 349.75225506978916,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.972972972972973,
+          "avg_latency": 9.715340418605255
+        },
+        "7": {
+          "attempts": 45,
+          "successes": 34,
+          "latency_sum": 682.2632526545747,
+          "error_counts": {
+            "InsufficientBufferError": 11
+          },
+          "success_rate": 0.7555555555555555,
+          "avg_latency": 20.066566254546313
+        },
+        "3": {
+          "attempts": 28,
+          "successes": 19,
+          "latency_sum": 830.7938964893725,
+          "error_counts": {
+            "InsufficientBufferError": 8,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.6785714285714286,
+          "avg_latency": 43.72599455207224
+        },
+        "2": {
+          "attempts": 50,
+          "successes": 46,
+          "latency_sum": 1587.9851001681768,
+          "error_counts": {
+            "TimeoutError": 3,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.92,
+          "avg_latency": 34.52141522104732
+        },
+        "1": {
+          "attempts": 25,
+          "successes": 25,
+          "latency_sum": 605.9270254839439,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 24.237081019357756
+        },
+        "6": {
+          "attempts": 38,
+          "successes": 38,
+          "latency_sum": 687.2502652203584,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 18.08553329527259
+        }
+      },
+      "wall_time_sec": 0.02534693600000537
+    },
+    {
+      "seed": 6,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 332,
+      "success_rate": 0.83,
+      "avg_latency": 34.43030049604091,
+      "latency_components": {
+        "trans_time_mean": 1.5539165247243918,
+        "wait_time_mean": 14.550782423751752,
+        "exe_time_mean": 19.879518072289155
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 38,
+        "TimeoutError": 23
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 38,
+        "TimeoutError": 23
+      },
+      "logged_failure_counts": {
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 38,
+        "TimeoutError": 23
+      },
+      "n_errors": 68,
+      "node_choice_count": {
+        "0": 45,
+        "1": 42,
+        "2": 41,
+        "3": 35,
+        "4": 39,
+        "5": 37,
+        "6": 33,
+        "7": 47,
+        "8": 37,
+        "9": 44
+      },
+      "node_outcomes": {
+        "9": {
+          "attempts": 44,
+          "successes": 42,
+          "latency_sum": 1709.8099589125907,
+          "error_counts": {
+            "InsufficientBufferError": 1,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9545454545454546,
+          "avg_latency": 40.709760926490254
+        },
+        "1": {
+          "attempts": 42,
+          "successes": 42,
+          "latency_sum": 1201.7140835573282,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 28.61224008469829
+        },
+        "7": {
+          "attempts": 47,
+          "successes": 30,
+          "latency_sum": 611.190098014247,
+          "error_counts": {
+            "InsufficientBufferError": 15,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.6382978723404256,
+          "avg_latency": 20.373003267141566
+        },
+        "4": {
+          "attempts": 39,
+          "successes": 39,
+          "latency_sum": 595.3092868308782,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 15.264340687971238
+        },
+        "0": {
+          "attempts": 45,
+          "successes": 41,
+          "latency_sum": 686.585430327726,
+          "error_counts": {
+            "NetCongestionError": 2,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.9111111111111111,
+          "avg_latency": 16.745986105554294
+        },
+        "2": {
+          "attempts": 41,
+          "successes": 36,
+          "latency_sum": 1866.4681154375962,
+          "error_counts": {
+            "TimeoutError": 3,
+            "InsufficientBufferError": 1,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8780487804878049,
+          "avg_latency": 51.846336539933226
+        },
+        "5": {
+          "attempts": 37,
+          "successes": 28,
+          "latency_sum": 1364.66527856615,
+          "error_counts": {
+            "InsufficientBufferError": 3,
+            "TimeoutError": 5,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.7567567567567568,
+          "avg_latency": 48.73804566307678
+        },
+        "3": {
+          "attempts": 35,
+          "successes": 23,
+          "latency_sum": 844.340638735797,
+          "error_counts": {
+            "InsufficientBufferError": 11,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.6571428571428571,
+          "avg_latency": 36.7104625537303
+        },
+        "6": {
+          "attempts": 33,
+          "successes": 33,
+          "latency_sum": 1098.818884670634,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 33.29754195971618
+        },
+        "8": {
+          "attempts": 37,
+          "successes": 18,
+          "latency_sum": 1451.9579896326347,
+          "error_counts": {
+            "TimeoutError": 14,
+            "InsufficientBufferError": 5
+          },
+          "success_rate": 0.4864864864864865,
+          "avg_latency": 80.6643327573686
+        }
+      },
+      "wall_time_sec": 0.024070453000149428
+    },
+    {
+      "seed": 7,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 314,
+      "success_rate": 0.785,
+      "avg_latency": 35.5682351198198,
+      "latency_components": {
+        "trans_time_mean": 1.5911361768637344,
+        "wait_time_mean": 15.565050406444005,
+        "exe_time_mean": 20.003184713375795
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 54,
+        "TimeoutError": 29
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 54,
+        "TimeoutError": 29
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 54,
+        "NetCongestionError": 3,
+        "TimeoutError": 29
+      },
+      "n_errors": 86,
+      "node_choice_count": {
+        "0": 35,
+        "1": 46,
+        "2": 44,
+        "3": 40,
+        "4": 28,
+        "5": 38,
+        "6": 34,
+        "7": 45,
+        "8": 50,
+        "9": 40
+      },
+      "node_outcomes": {
+        "5": {
+          "attempts": 38,
+          "successes": 30,
+          "latency_sum": 1536.925888179596,
+          "error_counts": {
+            "InsufficientBufferError": 6,
+            "TimeoutError": 2
+          },
+          "success_rate": 0.7894736842105263,
+          "avg_latency": 51.23086293931987
+        },
+        "2": {
+          "attempts": 44,
+          "successes": 34,
+          "latency_sum": 1811.4323150537862,
+          "error_counts": {
+            "TimeoutError": 7,
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.7727272727272727,
+          "avg_latency": 53.27742103099371
+        },
+        "6": {
+          "attempts": 34,
+          "successes": 31,
+          "latency_sum": 790.213945088475,
+          "error_counts": {
+            "InsufficientBufferError": 2,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9117647058823529,
+          "avg_latency": 25.490772422208874
+        },
+        "0": {
+          "attempts": 35,
+          "successes": 32,
+          "latency_sum": 388.6974717838505,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9142857142857143,
+          "avg_latency": 12.146795993245329
+        },
+        "1": {
+          "attempts": 46,
+          "successes": 45,
+          "latency_sum": 1259.5368406035502,
+          "error_counts": {
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9782608695652174,
+          "avg_latency": 27.989707568967784
+        },
+        "8": {
+          "attempts": 50,
+          "successes": 18,
+          "latency_sum": 1783.4490700936694,
+          "error_counts": {
+            "TimeoutError": 18,
+            "InsufficientBufferError": 14
+          },
+          "success_rate": 0.36,
+          "avg_latency": 99.08050389409274
+        },
+        "9": {
+          "attempts": 40,
+          "successes": 36,
+          "latency_sum": 1435.4964373480432,
+          "error_counts": {
+            "InsufficientBufferError": 2,
+            "NetCongestionError": 1,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9,
+          "avg_latency": 39.874901037445646
+        },
+        "3": {
+          "attempts": 40,
+          "successes": 28,
+          "latency_sum": 1133.678480224302,
+          "error_counts": {
+            "InsufficientBufferError": 12
+          },
+          "success_rate": 0.7,
+          "avg_latency": 40.48851715086793
+        },
+        "4": {
+          "attempts": 28,
+          "successes": 27,
+          "latency_sum": 418.8571980942743,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9642857142857143,
+          "avg_latency": 15.513229559047195
+        },
+        "7": {
+          "attempts": 45,
+          "successes": 33,
+          "latency_sum": 610.1381811538711,
+          "error_counts": {
+            "InsufficientBufferError": 12
+          },
+          "success_rate": 0.7333333333333333,
+          "avg_latency": 18.489035792541546
+        }
+      },
+      "wall_time_sec": 0.02276465299996744
+    },
+    {
+      "seed": 8,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 316,
+      "success_rate": 0.79,
+      "avg_latency": 37.044937365327996,
+      "latency_components": {
+        "trans_time_mean": 1.512019312269581,
+        "wait_time_mean": 17.076582934948245,
+        "exe_time_mean": 19.968354430379748
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 6,
+        "InsufficientBufferError": 51,
+        "TimeoutError": 27
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 6,
+        "InsufficientBufferError": 51,
+        "TimeoutError": 27
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 51,
+        "TimeoutError": 27,
+        "NetCongestionError": 6
+      },
+      "n_errors": 84,
+      "node_choice_count": {
+        "0": 28,
+        "1": 51,
+        "2": 38,
+        "3": 44,
+        "4": 39,
+        "5": 41,
+        "6": 42,
+        "7": 37,
+        "8": 39,
+        "9": 41
+      },
+      "node_outcomes": {
+        "3": {
+          "attempts": 44,
+          "successes": 26,
+          "latency_sum": 1188.7336663652736,
+          "error_counts": {
+            "InsufficientBufferError": 16,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.5909090909090909,
+          "avg_latency": 45.7205256294336
+        },
+        "5": {
+          "attempts": 41,
+          "successes": 28,
+          "latency_sum": 1622.5410631853233,
+          "error_counts": {
+            "InsufficientBufferError": 9,
+            "TimeoutError": 4
+          },
+          "success_rate": 0.6829268292682927,
+          "avg_latency": 57.94789511376155
+        },
+        "6": {
+          "attempts": 42,
+          "successes": 41,
+          "latency_sum": 830.1039353293072,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9761904761904762,
+          "avg_latency": 20.246437447056273
+        },
+        "2": {
+          "attempts": 38,
+          "successes": 35,
+          "latency_sum": 1330.8400172525032,
+          "error_counts": {
+            "TimeoutError": 1,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.9210526315789473,
+          "avg_latency": 38.024000492928664
+        },
+        "0": {
+          "attempts": 28,
+          "successes": 25,
+          "latency_sum": 412.8032585429963,
+          "error_counts": {
+            "InsufficientBufferError": 2,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8928571428571429,
+          "avg_latency": 16.51213034171985
+        },
+        "1": {
+          "attempts": 51,
+          "successes": 49,
+          "latency_sum": 1904.916069021535,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9607843137254902,
+          "avg_latency": 38.87583814329663
+        },
+        "8": {
+          "attempts": 39,
+          "successes": 17,
+          "latency_sum": 1556.647500739426,
+          "error_counts": {
+            "TimeoutError": 17,
+            "InsufficientBufferError": 5
+          },
+          "success_rate": 0.4358974358974359,
+          "avg_latency": 91.56750004349566
+        },
+        "7": {
+          "attempts": 37,
+          "successes": 27,
+          "latency_sum": 505.436834720319,
+          "error_counts": {
+            "InsufficientBufferError": 10
+          },
+          "success_rate": 0.7297297297297297,
+          "avg_latency": 18.71988276741922
+        },
+        "9": {
+          "attempts": 41,
+          "successes": 32,
+          "latency_sum": 1759.053551353186,
+          "error_counts": {
+            "TimeoutError": 4,
+            "InsufficientBufferError": 4,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.7804878048780488,
+          "avg_latency": 54.970423479787065
+        },
+        "4": {
+          "attempts": 39,
+          "successes": 36,
+          "latency_sum": 595.1243109337748,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9230769230769231,
+          "avg_latency": 16.531230859271524
+        }
+      },
+      "wall_time_sec": 0.02294645599999967
+    },
+    {
+      "seed": 9,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 332,
+      "success_rate": 0.83,
+      "avg_latency": 35.41585946231182,
+      "latency_components": {
+        "trans_time_mean": 1.5826319272806297,
+        "wait_time_mean": 16.117666691227484,
+        "exe_time_mean": 19.298192771084338
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 6,
+        "InsufficientBufferError": 40,
+        "TimeoutError": 22
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 6,
+        "InsufficientBufferError": 40,
+        "TimeoutError": 22
+      },
+      "logged_failure_counts": {
+        "NetCongestionError": 6,
+        "InsufficientBufferError": 40,
+        "TimeoutError": 22
+      },
+      "n_errors": 68,
+      "node_choice_count": {
+        "0": 50,
+        "1": 54,
+        "2": 36,
+        "3": 39,
+        "4": 30,
+        "5": 35,
+        "6": 35,
+        "7": 38,
+        "8": 37,
+        "9": 46
+      },
+      "node_outcomes": {
+        "7": {
+          "attempts": 38,
+          "successes": 32,
+          "latency_sum": 678.0278441565254,
+          "error_counts": {
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.8421052631578947,
+          "avg_latency": 21.188370129891418
+        },
+        "9": {
+          "attempts": 46,
+          "successes": 40,
+          "latency_sum": 1893.081680274718,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 5
+          },
+          "success_rate": 0.8695652173913043,
+          "avg_latency": 47.327042006867956
+        },
+        "5": {
+          "attempts": 35,
+          "successes": 26,
+          "latency_sum": 1069.9940065360918,
+          "error_counts": {
+            "InsufficientBufferError": 5,
+            "TimeoutError": 3,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.7428571428571429,
+          "avg_latency": 41.15361563600353
+        },
+        "4": {
+          "attempts": 30,
+          "successes": 29,
+          "latency_sum": 479.0658137519384,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9666666666666667,
+          "avg_latency": 16.51951081903236
+        },
+        "2": {
+          "attempts": 36,
+          "successes": 33,
+          "latency_sum": 1265.8419809095478,
+          "error_counts": {
+            "NetCongestionError": 2,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9166666666666666,
+          "avg_latency": 38.358847906349936
+        },
+        "0": {
+          "attempts": 50,
+          "successes": 43,
+          "latency_sum": 586.3905671923774,
+          "error_counts": {
+            "InsufficientBufferError": 6,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.86,
+          "avg_latency": 13.63698993470645
+        },
+        "8": {
+          "attempts": 37,
+          "successes": 22,
+          "latency_sum": 1977.080174219148,
+          "error_counts": {
+            "TimeoutError": 15
+          },
+          "success_rate": 0.5945945945945946,
+          "avg_latency": 89.8672806463249
+        },
+        "1": {
+          "attempts": 54,
+          "successes": 51,
+          "latency_sum": 2064.452832021438,
+          "error_counts": {
+            "TimeoutError": 2,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9444444444444444,
+          "avg_latency": 40.479467294538004
+        },
+        "6": {
+          "attempts": 35,
+          "successes": 35,
+          "latency_sum": 734.6930270520336,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 20.991229344343818
+        },
+        "3": {
+          "attempts": 39,
+          "successes": 21,
+          "latency_sum": 1009.4374153737058,
+          "error_counts": {
+            "InsufficientBufferError": 16,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.5384615384615384,
+          "avg_latency": 48.06844835112885
+        }
+      },
+      "wall_time_sec": 0.02353851000020768
+    },
+    {
+      "seed": 10,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 326,
+      "success_rate": 0.815,
+      "avg_latency": 33.93529186821763,
+      "latency_components": {
+        "trans_time_mean": 1.5523111573405852,
+        "wait_time_mean": 13.834064874352602,
+        "exe_time_mean": 20.10122699386503
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 42,
+        "TimeoutError": 27
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 42,
+        "TimeoutError": 27
+      },
+      "logged_failure_counts": {
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 42,
+        "TimeoutError": 27
+      },
+      "n_errors": 74,
+      "node_choice_count": {
+        "0": 33,
+        "1": 35,
+        "2": 43,
+        "3": 34,
+        "4": 30,
+        "5": 43,
+        "6": 49,
+        "7": 50,
+        "8": 33,
+        "9": 50
+      },
+      "node_outcomes": {
+        "9": {
+          "attempts": 50,
+          "successes": 37,
+          "latency_sum": 1993.7294987294988,
+          "error_counts": {
+            "TimeoutError": 9,
+            "InsufficientBufferError": 4
+          },
+          "success_rate": 0.74,
+          "avg_latency": 53.88458104674321
+        },
+        "0": {
+          "attempts": 33,
+          "successes": 32,
+          "latency_sum": 474.11781119176715,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9696969696969697,
+          "avg_latency": 14.816181599742723
+        },
+        "6": {
+          "attempts": 49,
+          "successes": 48,
+          "latency_sum": 706.6706939242646,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9795918367346939,
+          "avg_latency": 14.722306123422179
+        },
+        "7": {
+          "attempts": 50,
+          "successes": 37,
+          "latency_sum": 701.3892761057363,
+          "error_counts": {
+            "InsufficientBufferError": 11,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.74,
+          "avg_latency": 18.956466921776656
+        },
+        "3": {
+          "attempts": 34,
+          "successes": 24,
+          "latency_sum": 762.5513702130194,
+          "error_counts": {
+            "InsufficientBufferError": 10
+          },
+          "success_rate": 0.7058823529411765,
+          "avg_latency": 31.772973758875807
+        },
+        "4": {
+          "attempts": 30,
+          "successes": 29,
+          "latency_sum": 634.8926652495757,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9666666666666667,
+          "avg_latency": 21.892850525847436
+        },
+        "2": {
+          "attempts": 43,
+          "successes": 39,
+          "latency_sum": 1677.8279695220076,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "TimeoutError": 3
+          },
+          "success_rate": 0.9069767441860465,
+          "avg_latency": 43.02122998774379
+        },
+        "8": {
+          "attempts": 33,
+          "successes": 14,
+          "latency_sum": 1473.8728358208955,
+          "error_counts": {
+            "TimeoutError": 13,
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.42424242424242425,
+          "avg_latency": 105.27663113006396
+        },
+        "5": {
+          "attempts": 43,
+          "successes": 31,
+          "latency_sum": 2080.4675148221345,
+          "error_counts": {
+            "TimeoutError": 2,
+            "InsufficientBufferError": 9,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.7209302325581395,
+          "avg_latency": 67.11185531684305
+        },
+        "1": {
+          "attempts": 35,
+          "successes": 35,
+          "latency_sum": 557.3855134600486,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 15.925300384572818
+        }
+      },
+      "wall_time_sec": 0.02459179400011635
+    },
+    {
+      "seed": 11,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 327,
+      "success_rate": 0.8175,
+      "avg_latency": 29.697874915206476,
+      "latency_components": {
+        "trans_time_mean": 1.523538844737492,
+        "wait_time_mean": 11.52356298860097,
+        "exe_time_mean": 18.174311926605505
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 49,
+        "TimeoutError": 21
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 49,
+        "TimeoutError": 21
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 49,
+        "NetCongestionError": 3,
+        "TimeoutError": 21
+      },
+      "n_errors": 73,
+      "node_choice_count": {
+        "0": 45,
+        "1": 49,
+        "2": 33,
+        "3": 45,
+        "4": 37,
+        "5": 31,
+        "6": 37,
+        "7": 49,
+        "8": 32,
+        "9": 42
+      },
+      "node_outcomes": {
+        "7": {
+          "attempts": 49,
+          "successes": 35,
+          "latency_sum": 735.2001369494669,
+          "error_counts": {
+            "InsufficientBufferError": 14
+          },
+          "success_rate": 0.7142857142857143,
+          "avg_latency": 21.0057181985562
+        },
+        "8": {
+          "attempts": 32,
+          "successes": 18,
+          "latency_sum": 1345.1493490977361,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "TimeoutError": 12,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.5625,
+          "avg_latency": 74.73051939431868
+        },
+        "9": {
+          "attempts": 42,
+          "successes": 29,
+          "latency_sum": 1410.0572053092633,
+          "error_counts": {
+            "InsufficientBufferError": 7,
+            "TimeoutError": 6
+          },
+          "success_rate": 0.6904761904761905,
+          "avg_latency": 48.62266225204356
+        },
+        "3": {
+          "attempts": 45,
+          "successes": 27,
+          "latency_sum": 886.0644770226,
+          "error_counts": {
+            "InsufficientBufferError": 17,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.6,
+          "avg_latency": 32.817202852688894
+        },
+        "2": {
+          "attempts": 33,
+          "successes": 32,
+          "latency_sum": 1068.7179397530338,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9696969696969697,
+          "avg_latency": 33.397435617282305
+        },
+        "1": {
+          "attempts": 49,
+          "successes": 49,
+          "latency_sum": 972.4923123904534,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 19.84678188551946
+        },
+        "4": {
+          "attempts": 37,
+          "successes": 37,
+          "latency_sum": 580.7688028511153,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 15.696454131111224
+        },
+        "0": {
+          "attempts": 45,
+          "successes": 40,
+          "latency_sum": 591.8242089015374,
+          "error_counts": {
+            "InsufficientBufferError": 4,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8888888888888888,
+          "avg_latency": 14.795605222538436
+        },
+        "6": {
+          "attempts": 37,
+          "successes": 37,
+          "latency_sum": 772.1160192130411,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 20.86800051927138
+        },
+        "5": {
+          "attempts": 31,
+          "successes": 23,
+          "latency_sum": 1348.8146457842695,
+          "error_counts": {
+            "InsufficientBufferError": 6,
+            "TimeoutError": 2
+          },
+          "success_rate": 0.7419354838709677,
+          "avg_latency": 58.644115034098675
+        }
+      },
+      "wall_time_sec": 0.022850946000062322
+    },
+    {
+      "seed": 12,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 313,
+      "success_rate": 0.7825,
+      "avg_latency": 33.361958355737265,
+      "latency_components": {
+        "trans_time_mean": 1.4859499499163578,
+        "wait_time_mean": 13.317229921232467,
+        "exe_time_mean": 20.044728434504794
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 50,
+        "TimeoutError": 32
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 50,
+        "TimeoutError": 30
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 50,
+        "TimeoutError": 32,
+        "NetCongestionError": 5
+      },
+      "n_errors": 87,
+      "node_choice_count": {
+        "0": 47,
+        "1": 28,
+        "2": 37,
+        "3": 42,
+        "4": 39,
+        "5": 44,
+        "6": 44,
+        "7": 39,
+        "8": 44,
+        "9": 36
+      },
+      "node_outcomes": {
+        "7": {
+          "attempts": 39,
+          "successes": 28,
+          "latency_sum": 588.1183682707679,
+          "error_counts": {
+            "InsufficientBufferError": 11
+          },
+          "success_rate": 0.717948717948718,
+          "avg_latency": 21.00422743824171
+        },
+        "4": {
+          "attempts": 39,
+          "successes": 35,
+          "latency_sum": 848.9924500681041,
+          "error_counts": {
+            "InsufficientBufferError": 4
+          },
+          "success_rate": 0.8974358974358975,
+          "avg_latency": 24.256927144802972
+        },
+        "8": {
+          "attempts": 44,
+          "successes": 19,
+          "latency_sum": 1530.7039652770336,
+          "error_counts": {
+            "TimeoutError": 19,
+            "InsufficientBufferError": 5,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.4318181818181818,
+          "avg_latency": 80.56336659352809
+        },
+        "5": {
+          "attempts": 44,
+          "successes": 30,
+          "latency_sum": 1854.0800049123454,
+          "error_counts": {
+            "TimeoutError": 7,
+            "InsufficientBufferError": 7
+          },
+          "success_rate": 0.6818181818181818,
+          "avg_latency": 61.80266683041152
+        },
+        "2": {
+          "attempts": 37,
+          "successes": 31,
+          "latency_sum": 1445.0740774844778,
+          "error_counts": {
+            "TimeoutError": 5,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.8378378378378378,
+          "avg_latency": 46.61529282207993
+        },
+        "6": {
+          "attempts": 44,
+          "successes": 43,
+          "latency_sum": 898.3123604759396,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9772727272727273,
+          "avg_latency": 20.890985127347435
+        },
+        "0": {
+          "attempts": 47,
+          "successes": 40,
+          "latency_sum": 566.037710017081,
+          "error_counts": {
+            "InsufficientBufferError": 4,
+            "NetCongestionError": 3
+          },
+          "success_rate": 0.851063829787234,
+          "avg_latency": 14.150942750427026
+        },
+        "9": {
+          "attempts": 36,
+          "successes": 34,
+          "latency_sum": 1261.4841070955683,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9444444444444444,
+          "avg_latency": 37.10247373810495
+        },
+        "3": {
+          "attempts": 42,
+          "successes": 25,
+          "latency_sum": 883.0453011897647,
+          "error_counts": {
+            "InsufficientBufferError": 17
+          },
+          "success_rate": 0.5952380952380952,
+          "avg_latency": 35.32181204759059
+        },
+        "1": {
+          "attempts": 28,
+          "successes": 28,
+          "latency_sum": 566.4446205546805,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 20.230165019810016
+        }
+      },
+      "wall_time_sec": 0.02344213900005343
+    },
+    {
+      "seed": 13,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 323,
+      "success_rate": 0.8075,
+      "avg_latency": 33.52796026214489,
+      "latency_components": {
+        "trans_time_mean": 1.5393518532444217,
+        "wait_time_mean": 13.781830231185133,
+        "exe_time_mean": 19.74613003095975
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 41,
+        "TimeoutError": 31
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 41,
+        "TimeoutError": 31
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 41,
+        "NetCongestionError": 5,
+        "TimeoutError": 31
+      },
+      "n_errors": 77,
+      "node_choice_count": {
+        "0": 42,
+        "1": 30,
+        "2": 49,
+        "3": 38,
+        "4": 45,
+        "5": 39,
+        "6": 38,
+        "7": 37,
+        "8": 41,
+        "9": 41
+      },
+      "node_outcomes": {
+        "4": {
+          "attempts": 45,
+          "successes": 42,
+          "latency_sum": 831.6602897784336,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9333333333333333,
+          "avg_latency": 19.801435470915084
+        },
+        "2": {
+          "attempts": 49,
+          "successes": 46,
+          "latency_sum": 1660.5830286268672,
+          "error_counts": {
+            "NetCongestionError": 2,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9387755102040817,
+          "avg_latency": 36.09963105710581
+        },
+        "3": {
+          "attempts": 38,
+          "successes": 26,
+          "latency_sum": 803.2776944129713,
+          "error_counts": {
+            "InsufficientBufferError": 10,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.6842105263157895,
+          "avg_latency": 30.895295938960434
+        },
+        "1": {
+          "attempts": 30,
+          "successes": 30,
+          "latency_sum": 619.5539935997909,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 20.651799786659698
+        },
+        "8": {
+          "attempts": 41,
+          "successes": 14,
+          "latency_sum": 1678.7536231884058,
+          "error_counts": {
+            "TimeoutError": 20,
+            "InsufficientBufferError": 7
+          },
+          "success_rate": 0.34146341463414637,
+          "avg_latency": 119.91097308488612
+        },
+        "0": {
+          "attempts": 42,
+          "successes": 39,
+          "latency_sum": 547.5161525668024,
+          "error_counts": {
+            "InsufficientBufferError": 2,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9285714285714286,
+          "avg_latency": 14.038875706841086
+        },
+        "6": {
+          "attempts": 38,
+          "successes": 36,
+          "latency_sum": 723.4588984393454,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9473684210526315,
+          "avg_latency": 20.09608051220404
+        },
+        "9": {
+          "attempts": 41,
+          "successes": 29,
+          "latency_sum": 1479.368570554432,
+          "error_counts": {
+            "TimeoutError": 5,
+            "InsufficientBufferError": 7
+          },
+          "success_rate": 0.7073170731707317,
+          "avg_latency": 51.01270932946317
+        },
+        "7": {
+          "attempts": 37,
+          "successes": 32,
+          "latency_sum": 606.8954380873233,
+          "error_counts": {
+            "InsufficientBufferError": 5
+          },
+          "success_rate": 0.8648648648648649,
+          "avg_latency": 18.965482440228854
+        },
+        "5": {
+          "attempts": 39,
+          "successes": 29,
+          "latency_sum": 1878.4634754184265,
+          "error_counts": {
+            "TimeoutError": 4,
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.7435897435897436,
+          "avg_latency": 64.77460260063539
+        }
+      },
+      "wall_time_sec": 0.02528807599992433
+    },
+    {
+      "seed": 14,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 326,
+      "success_rate": 0.815,
+      "avg_latency": 31.67950820696947,
+      "latency_components": {
+        "trans_time_mean": 1.460684100047798,
+        "wait_time_mean": 12.48625667322714,
+        "exe_time_mean": 19.19325153374233
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 44,
+        "TimeoutError": 25
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 44,
+        "TimeoutError": 23
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 44,
+        "NetCongestionError": 5,
+        "TimeoutError": 25
+      },
+      "n_errors": 74,
+      "node_choice_count": {
+        "0": 38,
+        "1": 50,
+        "2": 31,
+        "3": 43,
+        "4": 50,
+        "5": 33,
+        "6": 36,
+        "7": 44,
+        "8": 39,
+        "9": 36
+      },
+      "node_outcomes": {
+        "1": {
+          "attempts": 50,
+          "successes": 50,
+          "latency_sum": 1538.2476960705667,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 30.764953921411333
+        },
+        "9": {
+          "attempts": 36,
+          "successes": 32,
+          "latency_sum": 1282.4422717726866,
+          "error_counts": {
+            "TimeoutError": 2,
+            "InsufficientBufferError": 1,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8888888888888888,
+          "avg_latency": 40.076320992896456
+        },
+        "8": {
+          "attempts": 39,
+          "successes": 18,
+          "latency_sum": 1623.4389041853585,
+          "error_counts": {
+            "TimeoutError": 16,
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 4
+          },
+          "success_rate": 0.46153846153846156,
+          "avg_latency": 90.19105023251991
+        },
+        "3": {
+          "attempts": 43,
+          "successes": 22,
+          "latency_sum": 982.1328092837942,
+          "error_counts": {
+            "InsufficientBufferError": 18,
+            "TimeoutError": 3
+          },
+          "success_rate": 0.5116279069767442,
+          "avg_latency": 44.64240042199065
+        },
+        "4": {
+          "attempts": 50,
+          "successes": 49,
+          "latency_sum": 1081.2446740652153,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.98,
+          "avg_latency": 22.06621783806562
+        },
+        "7": {
+          "attempts": 44,
+          "successes": 30,
+          "latency_sum": 649.3172113614543,
+          "error_counts": {
+            "InsufficientBufferError": 13,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.6818181818181818,
+          "avg_latency": 21.64390704538181
+        },
+        "6": {
+          "attempts": 36,
+          "successes": 36,
+          "latency_sum": 702.6802267027393,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 19.518895186187205
+        },
+        "5": {
+          "attempts": 33,
+          "successes": 25,
+          "latency_sum": 1049.5650379900294,
+          "error_counts": {
+            "TimeoutError": 4,
+            "InsufficientBufferError": 4
+          },
+          "success_rate": 0.7575757575757576,
+          "avg_latency": 41.982601519601175
+        },
+        "2": {
+          "attempts": 31,
+          "successes": 29,
+          "latency_sum": 830.6037184746884,
+          "error_counts": {
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.9354838709677419,
+          "avg_latency": 28.641507533609946
+        },
+        "0": {
+          "attempts": 38,
+          "successes": 35,
+          "latency_sum": 587.8471255655152,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9210526315789473,
+          "avg_latency": 16.79563215901472
+        }
+      },
+      "wall_time_sec": 0.02342740199992477
+    },
+    {
+      "seed": 15,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 313,
+      "success_rate": 0.7825,
+      "avg_latency": 34.55814172274661,
+      "latency_components": {
+        "trans_time_mean": 1.4590685751134276,
+        "wait_time_mean": 14.261017122107637,
+        "exe_time_mean": 20.297124600638977
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 64,
+        "TimeoutError": 19
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 64,
+        "TimeoutError": 19
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 64,
+        "NetCongestionError": 4,
+        "TimeoutError": 19
+      },
+      "n_errors": 87,
+      "node_choice_count": {
+        "0": 34,
+        "1": 34,
+        "2": 37,
+        "3": 38,
+        "4": 32,
+        "5": 52,
+        "6": 41,
+        "7": 55,
+        "8": 35,
+        "9": 42
+      },
+      "node_outcomes": {
+        "3": {
+          "attempts": 38,
+          "successes": 28,
+          "latency_sum": 1029.647387869406,
+          "error_counts": {
+            "InsufficientBufferError": 10
+          },
+          "success_rate": 0.7368421052631579,
+          "avg_latency": 36.77312099533593
+        },
+        "0": {
+          "attempts": 34,
+          "successes": 29,
+          "latency_sum": 349.388898549116,
+          "error_counts": {
+            "InsufficientBufferError": 4,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8529411764705882,
+          "avg_latency": 12.047893053417793
+        },
+        "8": {
+          "attempts": 35,
+          "successes": 17,
+          "latency_sum": 1662.6769842618717,
+          "error_counts": {
+            "TimeoutError": 10,
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 7
+          },
+          "success_rate": 0.4857142857142857,
+          "avg_latency": 97.80452848599245
+        },
+        "2": {
+          "attempts": 37,
+          "successes": 35,
+          "latency_sum": 1353.6518483931527,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9459459459459459,
+          "avg_latency": 38.67576709694722
+        },
+        "5": {
+          "attempts": 52,
+          "successes": 28,
+          "latency_sum": 1895.9415613576057,
+          "error_counts": {
+            "InsufficientBufferError": 18,
+            "TimeoutError": 5,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.5384615384615384,
+          "avg_latency": 67.71219861991449
+        },
+        "1": {
+          "attempts": 34,
+          "successes": 34,
+          "latency_sum": 880.2951731482519,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 25.891034504360352
+        },
+        "7": {
+          "attempts": 55,
+          "successes": 36,
+          "latency_sum": 611.5351468781747,
+          "error_counts": {
+            "InsufficientBufferError": 19
+          },
+          "success_rate": 0.6545454545454545,
+          "avg_latency": 16.98708741328263
+        },
+        "4": {
+          "attempts": 32,
+          "successes": 29,
+          "latency_sum": 678.7264252583711,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.90625,
+          "avg_latency": 23.40435949166797
+        },
+        "6": {
+          "attempts": 41,
+          "successes": 40,
+          "latency_sum": 801.8409945813805,
+          "error_counts": {
+            "TimeoutError": 1
+          },
+          "success_rate": 0.975609756097561,
+          "avg_latency": 20.046024864534512
+        },
+        "9": {
+          "attempts": 42,
+          "successes": 37,
+          "latency_sum": 1552.9939389223605,
+          "error_counts": {
+            "InsufficientBufferError": 3,
+            "TimeoutError": 2
+          },
+          "success_rate": 0.8809523809523809,
+          "avg_latency": 41.9728091600638
+        }
+      },
+      "wall_time_sec": 0.0247500420000506
+    },
+    {
+      "seed": 16,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 333,
+      "success_rate": 0.8325,
+      "avg_latency": 32.85205509529967,
+      "latency_components": {
+        "trans_time_mean": 1.5784860363976865,
+        "wait_time_mean": 13.89710014034471,
+        "exe_time_mean": 18.954954954954953
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 51,
+        "TimeoutError": 12
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 51,
+        "TimeoutError": 12
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 51,
+        "TimeoutError": 12,
+        "NetCongestionError": 4
+      },
+      "n_errors": 67,
+      "node_choice_count": {
+        "0": 52,
+        "1": 45,
+        "2": 35,
+        "3": 43,
+        "4": 41,
+        "5": 32,
+        "6": 47,
+        "7": 42,
+        "8": 27,
+        "9": 36
+      },
+      "node_outcomes": {
+        "5": {
+          "attempts": 32,
+          "successes": 26,
+          "latency_sum": 1423.6138953836535,
+          "error_counts": {
+            "InsufficientBufferError": 5,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.8125,
+          "avg_latency": 54.75438059167898
+        },
+        "7": {
+          "attempts": 42,
+          "successes": 30,
+          "latency_sum": 546.0364787100602,
+          "error_counts": {
+            "InsufficientBufferError": 11,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.7142857142857143,
+          "avg_latency": 18.20121595700201
+        },
+        "4": {
+          "attempts": 41,
+          "successes": 39,
+          "latency_sum": 1006.6789530118559,
+          "error_counts": {
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.9512195121951219,
+          "avg_latency": 25.812280846457845
+        },
+        "6": {
+          "attempts": 47,
+          "successes": 45,
+          "latency_sum": 999.6920622228257,
+          "error_counts": {
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.9574468085106383,
+          "avg_latency": 22.215379160507236
+        },
+        "3": {
+          "attempts": 43,
+          "successes": 22,
+          "latency_sum": 1127.2478625354925,
+          "error_counts": {
+            "InsufficientBufferError": 21
+          },
+          "success_rate": 0.5116279069767442,
+          "avg_latency": 51.23853920615875
+        },
+        "0": {
+          "attempts": 52,
+          "successes": 46,
+          "latency_sum": 694.3843989158745,
+          "error_counts": {
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.8846153846153846,
+          "avg_latency": 15.095313019910316
+        },
+        "2": {
+          "attempts": 35,
+          "successes": 35,
+          "latency_sum": 1093.0963831853971,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 31.23132523386849
+        },
+        "9": {
+          "attempts": 36,
+          "successes": 28,
+          "latency_sum": 1501.6194190991735,
+          "error_counts": {
+            "TimeoutError": 2,
+            "InsufficientBufferError": 3,
+            "NetCongestionError": 3
+          },
+          "success_rate": 0.7777777777777778,
+          "avg_latency": 53.62926496782762
+        },
+        "1": {
+          "attempts": 45,
+          "successes": 44,
+          "latency_sum": 959.4146291201909,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9777777777777777,
+          "avg_latency": 21.804877934549793
+        },
+        "8": {
+          "attempts": 27,
+          "successes": 18,
+          "latency_sum": 1587.9502645502646,
+          "error_counts": {
+            "TimeoutError": 9
+          },
+          "success_rate": 0.6666666666666666,
+          "avg_latency": 88.21945914168137
+        }
+      },
+      "wall_time_sec": 0.024137438000025213
+    },
+    {
+      "seed": 17,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 319,
+      "success_rate": 0.7975,
+      "avg_latency": 31.893687120638116,
+      "latency_components": {
+        "trans_time_mean": 1.4483547036954103,
+        "wait_time_mean": 12.796508437252536,
+        "exe_time_mean": 19.09717868338558
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 44,
+        "TimeoutError": 33
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 44,
+        "TimeoutError": 33
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 44,
+        "TimeoutError": 33,
+        "NetCongestionError": 4
+      },
+      "n_errors": 81,
+      "node_choice_count": {
+        "0": 35,
+        "1": 36,
+        "2": 35,
+        "3": 46,
+        "4": 44,
+        "5": 44,
+        "6": 42,
+        "7": 40,
+        "8": 49,
+        "9": 29
+      },
+      "node_outcomes": {
+        "8": {
+          "attempts": 49,
+          "successes": 19,
+          "latency_sum": 2027.7837837837837,
+          "error_counts": {
+            "TimeoutError": 23,
+            "InsufficientBufferError": 6,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.3877551020408163,
+          "avg_latency": 106.72546230440967
+        },
+        "6": {
+          "attempts": 42,
+          "successes": 41,
+          "latency_sum": 836.5705562013477,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9761904761904762,
+          "avg_latency": 20.404159907349943
+        },
+        "4": {
+          "attempts": 44,
+          "successes": 41,
+          "latency_sum": 792.946254236807,
+          "error_counts": {
+            "InsufficientBufferError": 2,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9318181818181818,
+          "avg_latency": 19.340152542361146
+        },
+        "5": {
+          "attempts": 44,
+          "successes": 30,
+          "latency_sum": 1414.1551381353815,
+          "error_counts": {
+            "InsufficientBufferError": 11,
+            "TimeoutError": 3
+          },
+          "success_rate": 0.6818181818181818,
+          "avg_latency": 47.13850460451272
+        },
+        "2": {
+          "attempts": 35,
+          "successes": 30,
+          "latency_sum": 1098.1296753806357,
+          "error_counts": {
+            "TimeoutError": 5
+          },
+          "success_rate": 0.8571428571428571,
+          "avg_latency": 36.60432251268786
+        },
+        "1": {
+          "attempts": 36,
+          "successes": 36,
+          "latency_sum": 861.738496251086,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 23.937180451419053
+        },
+        "0": {
+          "attempts": 35,
+          "successes": 32,
+          "latency_sum": 469.2017706311759,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.9142857142857143,
+          "avg_latency": 14.662555332224247
+        },
+        "3": {
+          "attempts": 46,
+          "successes": 32,
+          "latency_sum": 1111.1937058993892,
+          "error_counts": {
+            "InsufficientBufferError": 14
+          },
+          "success_rate": 0.6956521739130435,
+          "avg_latency": 34.72480330935591
+        },
+        "7": {
+          "attempts": 40,
+          "successes": 33,
+          "latency_sum": 461.99201572112037,
+          "error_counts": {
+            "InsufficientBufferError": 7
+          },
+          "success_rate": 0.825,
+          "avg_latency": 13.999758052155162
+        },
+        "9": {
+          "attempts": 29,
+          "successes": 25,
+          "latency_sum": 1100.3747952428312,
+          "error_counts": {
+            "TimeoutError": 2,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.8620689655172413,
+          "avg_latency": 44.014991809713244
+        }
+      },
+      "wall_time_sec": 0.023800614000037967
+    },
+    {
+      "seed": 18,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 306,
+      "success_rate": 0.765,
+      "avg_latency": 36.229108752903464,
+      "latency_components": {
+        "trans_time_mean": 1.5429736935403222,
+        "wait_time_mean": 15.438259079700847,
+        "exe_time_mean": 20.790849673202615
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 54,
+        "TimeoutError": 36
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 54,
+        "TimeoutError": 36
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 54,
+        "NetCongestionError": 4,
+        "TimeoutError": 36
+      },
+      "n_errors": 94,
+      "node_choice_count": {
+        "0": 27,
+        "1": 32,
+        "2": 43,
+        "3": 48,
+        "4": 46,
+        "5": 45,
+        "6": 40,
+        "7": 41,
+        "8": 45,
+        "9": 33
+      },
+      "node_outcomes": {
+        "2": {
+          "attempts": 43,
+          "successes": 38,
+          "latency_sum": 2088.9493156986773,
+          "error_counts": {
+            "TimeoutError": 3,
+            "InsufficientBufferError": 1,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8837209302325582,
+          "avg_latency": 54.97235041312309
+        },
+        "1": {
+          "attempts": 32,
+          "successes": 30,
+          "latency_sum": 458.8639475975729,
+          "error_counts": {
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.9375,
+          "avg_latency": 15.295464919919096
+        },
+        "7": {
+          "attempts": 41,
+          "successes": 32,
+          "latency_sum": 536.8537307764111,
+          "error_counts": {
+            "InsufficientBufferError": 9
+          },
+          "success_rate": 0.7804878048780488,
+          "avg_latency": 16.776679086762847
+        },
+        "5": {
+          "attempts": 45,
+          "successes": 27,
+          "latency_sum": 1455.0836286695999,
+          "error_counts": {
+            "TimeoutError": 5,
+            "InsufficientBufferError": 13
+          },
+          "success_rate": 0.6,
+          "avg_latency": 53.89198624702222
+        },
+        "3": {
+          "attempts": 48,
+          "successes": 30,
+          "latency_sum": 1370.4699973866534,
+          "error_counts": {
+            "InsufficientBufferError": 16,
+            "TimeoutError": 2
+          },
+          "success_rate": 0.625,
+          "avg_latency": 45.68233324622178
+        },
+        "4": {
+          "attempts": 46,
+          "successes": 44,
+          "latency_sum": 1092.952709830031,
+          "error_counts": {
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.9565217391304348,
+          "avg_latency": 24.839834314318885
+        },
+        "8": {
+          "attempts": 45,
+          "successes": 13,
+          "latency_sum": 1558.4043778801843,
+          "error_counts": {
+            "TimeoutError": 23,
+            "InsufficientBufferError": 9
+          },
+          "success_rate": 0.28888888888888886,
+          "avg_latency": 119.87725983693726
+        },
+        "9": {
+          "attempts": 33,
+          "successes": 29,
+          "latency_sum": 1290.1435602245078,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "TimeoutError": 2,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.8787878787878788,
+          "avg_latency": 44.48770897325889
+        },
+        "0": {
+          "attempts": 27,
+          "successes": 26,
+          "latency_sum": 338.9584217632289,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9629629629629629,
+          "avg_latency": 13.036862375508804
+        },
+        "6": {
+          "attempts": 40,
+          "successes": 37,
+          "latency_sum": 895.427588561593,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.925,
+          "avg_latency": 24.20074563679981
+        }
+      },
+      "wall_time_sec": 0.023384610999983124
+    },
+    {
+      "seed": 19,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 338,
+      "success_rate": 0.845,
+      "avg_latency": 31.706757025498998,
+      "latency_components": {
+        "trans_time_mean": 1.4386221752878914,
+        "wait_time_mean": 12.733384244433905,
+        "exe_time_mean": 18.973372781065088
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 30,
+        "TimeoutError": 28
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 30,
+        "TimeoutError": 22
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 30,
+        "TimeoutError": 28,
+        "NetCongestionError": 4
+      },
+      "n_errors": 62,
+      "node_choice_count": {
+        "0": 36,
+        "1": 51,
+        "2": 38,
+        "3": 34,
+        "4": 46,
+        "5": 28,
+        "6": 37,
+        "7": 49,
+        "8": 44,
+        "9": 37
+      },
+      "node_outcomes": {
+        "0": {
+          "attempts": 36,
+          "successes": 34,
+          "latency_sum": 482.14692737629025,
+          "error_counts": {
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9444444444444444,
+          "avg_latency": 14.180791981655595
+        },
+        "8": {
+          "attempts": 44,
+          "successes": 20,
+          "latency_sum": 1796.1038324420676,
+          "error_counts": {
+            "TimeoutError": 22,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.45454545454545453,
+          "avg_latency": 89.80519162210338
+        },
+        "1": {
+          "attempts": 51,
+          "successes": 49,
+          "latency_sum": 1584.8799005112712,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9607843137254902,
+          "avg_latency": 32.344487765536144
+        },
+        "3": {
+          "attempts": 34,
+          "successes": 25,
+          "latency_sum": 778.3445780944173,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 7,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.7352941176470589,
+          "avg_latency": 31.133783123776695
+        },
+        "6": {
+          "attempts": 37,
+          "successes": 36,
+          "latency_sum": 667.1551507025804,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.972972972972973,
+          "avg_latency": 18.53208751951612
+        },
+        "5": {
+          "attempts": 28,
+          "successes": 25,
+          "latency_sum": 1093.3800029629544,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.8928571428571429,
+          "avg_latency": 43.73520011851818
+        },
+        "4": {
+          "attempts": 46,
+          "successes": 42,
+          "latency_sum": 886.0905692690897,
+          "error_counts": {
+            "InsufficientBufferError": 4
+          },
+          "success_rate": 0.9130434782608695,
+          "avg_latency": 21.097394506406896
+        },
+        "9": {
+          "attempts": 37,
+          "successes": 34,
+          "latency_sum": 1399.2153600721192,
+          "error_counts": {
+            "TimeoutError": 2,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.918918918918919,
+          "avg_latency": 41.153392943297625
+        },
+        "2": {
+          "attempts": 38,
+          "successes": 35,
+          "latency_sum": 1416.6926886022884,
+          "error_counts": {
+            "TimeoutError": 2,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9210526315789473,
+          "avg_latency": 40.47693396006538
+        },
+        "7": {
+          "attempts": 49,
+          "successes": 38,
+          "latency_sum": 612.8748645855818,
+          "error_counts": {
+            "InsufficientBufferError": 11
+          },
+          "success_rate": 0.7755102040816326,
+          "avg_latency": 16.12828591014689
+        }
+      },
+      "wall_time_sec": 0.023383909000131098
+    },
+    {
+      "seed": 20,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 330,
+      "success_rate": 0.825,
+      "avg_latency": 35.53462056270986,
+      "latency_components": {
+        "trans_time_mean": 1.578745835152103,
+        "wait_time_mean": 16.204317532406833,
+        "exe_time_mean": 19.330303030303032
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 9,
+        "InsufficientBufferError": 34,
+        "TimeoutError": 27
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 9,
+        "InsufficientBufferError": 34,
+        "TimeoutError": 19
+      },
+      "logged_failure_counts": {
+        "NetCongestionError": 9,
+        "InsufficientBufferError": 34,
+        "TimeoutError": 27
+      },
+      "n_errors": 70,
+      "node_choice_count": {
+        "0": 38,
+        "1": 50,
+        "2": 47,
+        "3": 43,
+        "4": 50,
+        "5": 32,
+        "6": 34,
+        "7": 34,
+        "8": 42,
+        "9": 30
+      },
+      "node_outcomes": {
+        "2": {
+          "attempts": 47,
+          "successes": 43,
+          "latency_sum": 2115.9644520803145,
+          "error_counts": {
+            "TimeoutError": 2,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.9148936170212766,
+          "avg_latency": 49.20847562977475
+        },
+        "4": {
+          "attempts": 50,
+          "successes": 46,
+          "latency_sum": 924.9557068675027,
+          "error_counts": {
+            "InsufficientBufferError": 3,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.92,
+          "avg_latency": 20.10773275798919
+        },
+        "1": {
+          "attempts": 50,
+          "successes": 48,
+          "latency_sum": 1627.3107427045222,
+          "error_counts": {
+            "TimeoutError": 1,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.96,
+          "avg_latency": 33.902307139677546
+        },
+        "5": {
+          "attempts": 32,
+          "successes": 27,
+          "latency_sum": 1314.4965714408293,
+          "error_counts": {
+            "TimeoutError": 2,
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.84375,
+          "avg_latency": 48.68505820151219
+        },
+        "9": {
+          "attempts": 30,
+          "successes": 28,
+          "latency_sum": 1439.6035612535616,
+          "error_counts": {
+            "InsufficientBufferError": 1,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9333333333333333,
+          "avg_latency": 51.41441290191291
+        },
+        "0": {
+          "attempts": 38,
+          "successes": 36,
+          "latency_sum": 434.11809395228715,
+          "error_counts": {
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.9473684210526315,
+          "avg_latency": 12.058835943119087
+        },
+        "6": {
+          "attempts": 34,
+          "successes": 32,
+          "latency_sum": 593.0139919541838,
+          "error_counts": {
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.9411764705882353,
+          "avg_latency": 18.531687248568243
+        },
+        "7": {
+          "attempts": 34,
+          "successes": 27,
+          "latency_sum": 594.1155542336446,
+          "error_counts": {
+            "InsufficientBufferError": 5,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.7941176470588235,
+          "avg_latency": 22.004279786431283
+        },
+        "3": {
+          "attempts": 43,
+          "successes": 25,
+          "latency_sum": 1075.3397927203102,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 16,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.5813953488372093,
+          "avg_latency": 43.01359170881241
+        },
+        "8": {
+          "attempts": 42,
+          "successes": 18,
+          "latency_sum": 1607.506318487098,
+          "error_counts": {
+            "TimeoutError": 20,
+            "InsufficientBufferError": 4
+          },
+          "success_rate": 0.42857142857142855,
+          "avg_latency": 89.30590658261656
+        }
+      },
+      "wall_time_sec": 0.026321391000010408
+    },
+    {
+      "seed": 21,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 328,
+      "success_rate": 0.82,
+      "avg_latency": 34.86692519343882,
+      "latency_components": {
+        "trans_time_mean": 1.5607417830836348,
+        "wait_time_mean": 15.470583730024181,
+        "exe_time_mean": 19.396341463414632
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 37,
+        "TimeoutError": 28
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 37,
+        "TimeoutError": 26
+      },
+      "logged_failure_counts": {
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 37,
+        "TimeoutError": 28
+      },
+      "n_errors": 72,
+      "node_choice_count": {
+        "0": 39,
+        "1": 36,
+        "2": 47,
+        "3": 41,
+        "4": 31,
+        "5": 33,
+        "6": 49,
+        "7": 41,
+        "8": 41,
+        "9": 42
+      },
+      "node_outcomes": {
+        "2": {
+          "attempts": 47,
+          "successes": 38,
+          "latency_sum": 1998.6444786253057,
+          "error_counts": {
+            "NetCongestionError": 2,
+            "TimeoutError": 6,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.8085106382978723,
+          "avg_latency": 52.595907332244884
+        },
+        "6": {
+          "attempts": 49,
+          "successes": 49,
+          "latency_sum": 1027.648624645413,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 20.97242091113088
+        },
+        "4": {
+          "attempts": 31,
+          "successes": 31,
+          "latency_sum": 394.43940056236187,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 12.723851631043932
+        },
+        "7": {
+          "attempts": 41,
+          "successes": 31,
+          "latency_sum": 565.0060057873385,
+          "error_counts": {
+            "InsufficientBufferError": 10
+          },
+          "success_rate": 0.7560975609756098,
+          "avg_latency": 18.22600018668834
+        },
+        "3": {
+          "attempts": 41,
+          "successes": 29,
+          "latency_sum": 955.4194921152574,
+          "error_counts": {
+            "InsufficientBufferError": 11,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.7073170731707317,
+          "avg_latency": 32.945499728112324
+        },
+        "8": {
+          "attempts": 41,
+          "successes": 20,
+          "latency_sum": 1939.2533379852275,
+          "error_counts": {
+            "TimeoutError": 16,
+            "InsufficientBufferError": 5
+          },
+          "success_rate": 0.4878048780487805,
+          "avg_latency": 96.96266689926138
+        },
+        "0": {
+          "attempts": 39,
+          "successes": 34,
+          "latency_sum": 633.4031495015313,
+          "error_counts": {
+            "NetCongestionError": 3,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.8717948717948718,
+          "avg_latency": 18.62950439710386
+        },
+        "5": {
+          "attempts": 33,
+          "successes": 24,
+          "latency_sum": 1300.3871816354167,
+          "error_counts": {
+            "TimeoutError": 3,
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.7272727272727273,
+          "avg_latency": 54.18279923480903
+        },
+        "9": {
+          "attempts": 42,
+          "successes": 37,
+          "latency_sum": 1830.06877983128,
+          "error_counts": {
+            "TimeoutError": 2,
+            "InsufficientBufferError": 2,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8809523809523809,
+          "avg_latency": 49.46131837381838
+        },
+        "1": {
+          "attempts": 36,
+          "successes": 35,
+          "latency_sum": 792.0810127587989,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9722222222222222,
+          "avg_latency": 22.630886078822826
+        }
+      },
+      "wall_time_sec": 0.02467612299983557
+    },
+    {
+      "seed": 22,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 318,
+      "success_rate": 0.795,
+      "avg_latency": 33.843818014666425,
+      "latency_components": {
+        "trans_time_mean": 1.5220449136684175,
+        "wait_time_mean": 13.840673360578375,
+        "exe_time_mean": 20.00314465408805
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 46,
+        "TimeoutError": 31
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 46,
+        "TimeoutError": 30
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 46,
+        "TimeoutError": 31,
+        "NetCongestionError": 5
+      },
+      "n_errors": 82,
+      "node_choice_count": {
+        "0": 42,
+        "1": 40,
+        "2": 42,
+        "3": 43,
+        "4": 40,
+        "5": 41,
+        "6": 37,
+        "7": 32,
+        "8": 47,
+        "9": 36
+      },
+      "node_outcomes": {
+        "2": {
+          "attempts": 42,
+          "successes": 41,
+          "latency_sum": 1046.5160878828544,
+          "error_counts": {
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9761904761904762,
+          "avg_latency": 25.52478263128913
+        },
+        "3": {
+          "attempts": 43,
+          "successes": 29,
+          "latency_sum": 1158.9009969734368,
+          "error_counts": {
+            "InsufficientBufferError": 14
+          },
+          "success_rate": 0.6744186046511628,
+          "avg_latency": 39.962103343911615
+        },
+        "0": {
+          "attempts": 42,
+          "successes": 36,
+          "latency_sum": 632.2926467755374,
+          "error_counts": {
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.8571428571428571,
+          "avg_latency": 17.563684632653818
+        },
+        "9": {
+          "attempts": 36,
+          "successes": 31,
+          "latency_sum": 1200.766551010983,
+          "error_counts": {
+            "TimeoutError": 2,
+            "InsufficientBufferError": 1,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.8611111111111112,
+          "avg_latency": 38.734404871322035
+        },
+        "7": {
+          "attempts": 32,
+          "successes": 27,
+          "latency_sum": 472.9012559450332,
+          "error_counts": {
+            "InsufficientBufferError": 5
+          },
+          "success_rate": 0.84375,
+          "avg_latency": 17.514861331297524
+        },
+        "1": {
+          "attempts": 40,
+          "successes": 35,
+          "latency_sum": 1060.4818106044645,
+          "error_counts": {
+            "TimeoutError": 3,
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.875,
+          "avg_latency": 30.2994803029847
+        },
+        "5": {
+          "attempts": 41,
+          "successes": 26,
+          "latency_sum": 2094.5675829653896,
+          "error_counts": {
+            "InsufficientBufferError": 11,
+            "TimeoutError": 4
+          },
+          "success_rate": 0.6341463414634146,
+          "avg_latency": 80.56029165251499
+        },
+        "4": {
+          "attempts": 40,
+          "successes": 39,
+          "latency_sum": 860.3573293191643,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.975,
+          "avg_latency": 22.060444341517034
+        },
+        "8": {
+          "attempts": 47,
+          "successes": 17,
+          "latency_sum": 1670.2982848232848,
+          "error_counts": {
+            "TimeoutError": 21,
+            "InsufficientBufferError": 6,
+            "NetCongestionError": 3
+          },
+          "success_rate": 0.3617021276595745,
+          "avg_latency": 98.25284028372263
+        },
+        "6": {
+          "attempts": 37,
+          "successes": 37,
+          "latency_sum": 565.2515823637747,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 15.277069793615532
+        }
+      },
+      "wall_time_sec": 0.023523631999978534
+    },
+    {
+      "seed": 23,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 337,
+      "success_rate": 0.8425,
+      "avg_latency": 30.66848860130241,
+      "latency_components": {
+        "trans_time_mean": 1.476881147117659,
+        "wait_time_mean": 12.398458927711907,
+        "exe_time_mean": 18.270029673590503
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 39,
+        "TimeoutError": 20
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 39,
+        "TimeoutError": 20
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 39,
+        "TimeoutError": 20,
+        "NetCongestionError": 4
+      },
+      "n_errors": 63,
+      "node_choice_count": {
+        "0": 43,
+        "1": 42,
+        "2": 38,
+        "3": 32,
+        "4": 45,
+        "5": 35,
+        "6": 44,
+        "7": 36,
+        "8": 42,
+        "9": 43
+      },
+      "node_outcomes": {
+        "4": {
+          "attempts": 45,
+          "successes": 44,
+          "latency_sum": 873.9309098139537,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9777777777777777,
+          "avg_latency": 19.86206613213531
+        },
+        "1": {
+          "attempts": 42,
+          "successes": 42,
+          "latency_sum": 1230.6220398822497,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 29.300524759101183
+        },
+        "0": {
+          "attempts": 43,
+          "successes": 37,
+          "latency_sum": 620.4783451128762,
+          "error_counts": {
+            "InsufficientBufferError": 5,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8604651162790697,
+          "avg_latency": 16.76968500305071
+        },
+        "9": {
+          "attempts": 43,
+          "successes": 31,
+          "latency_sum": 1507.3124329776504,
+          "error_counts": {
+            "TimeoutError": 3,
+            "InsufficientBufferError": 7,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.7209302325581395,
+          "avg_latency": 48.622981708956466
+        },
+        "6": {
+          "attempts": 44,
+          "successes": 44,
+          "latency_sum": 1113.6164298825397,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 25.309464315512265
+        },
+        "8": {
+          "attempts": 42,
+          "successes": 22,
+          "latency_sum": 1733.1131344403789,
+          "error_counts": {
+            "TimeoutError": 13,
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.5238095238095238,
+          "avg_latency": 78.77786974728996
+        },
+        "5": {
+          "attempts": 35,
+          "successes": 26,
+          "latency_sum": 1401.536182025737,
+          "error_counts": {
+            "InsufficientBufferError": 5,
+            "TimeoutError": 4
+          },
+          "success_rate": 0.7428571428571429,
+          "avg_latency": 53.90523777022065
+        },
+        "2": {
+          "attempts": 38,
+          "successes": 38,
+          "latency_sum": 779.7554400525114,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 20.51988000138188
+        },
+        "3": {
+          "attempts": 32,
+          "successes": 23,
+          "latency_sum": 582.5773633808868,
+          "error_counts": {
+            "InsufficientBufferError": 9
+          },
+          "success_rate": 0.71875,
+          "avg_latency": 25.32945058177769
+        },
+        "7": {
+          "attempts": 36,
+          "successes": 30,
+          "latency_sum": 492.33838107012843,
+          "error_counts": {
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.8333333333333334,
+          "avg_latency": 16.41127936900428
+        }
+      },
+      "wall_time_sec": 0.024022141000159536
+    },
+    {
+      "seed": 24,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 321,
+      "success_rate": 0.8025,
+      "avg_latency": 35.27958711284402,
+      "latency_components": {
+        "trans_time_mean": 1.4317024063948676,
+        "wait_time_mean": 15.547499885429687,
+        "exe_time_mean": 19.73208722741433
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 52,
+        "TimeoutError": 23
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 52,
+        "TimeoutError": 23
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 52,
+        "NetCongestionError": 4,
+        "TimeoutError": 23
+      },
+      "n_errors": 79,
+      "node_choice_count": {
+        "0": 28,
+        "1": 38,
+        "2": 48,
+        "3": 52,
+        "4": 46,
+        "5": 39,
+        "6": 28,
+        "7": 43,
+        "8": 36,
+        "9": 42
+      },
+      "node_outcomes": {
+        "6": {
+          "attempts": 28,
+          "successes": 28,
+          "latency_sum": 548.9089101291938,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 19.60388964747121
+        },
+        "9": {
+          "attempts": 42,
+          "successes": 40,
+          "latency_sum": 1587.9963199405474,
+          "error_counts": {
+            "InsufficientBufferError": 1,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9523809523809523,
+          "avg_latency": 39.69990799851369
+        },
+        "2": {
+          "attempts": 48,
+          "successes": 41,
+          "latency_sum": 1980.9902286036472,
+          "error_counts": {
+            "NetCongestionError": 2,
+            "TimeoutError": 5
+          },
+          "success_rate": 0.8541666666666666,
+          "avg_latency": 48.316834843991394
+        },
+        "3": {
+          "attempts": 52,
+          "successes": 31,
+          "latency_sum": 1269.8056663935572,
+          "error_counts": {
+            "InsufficientBufferError": 19,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.5961538461538461,
+          "avg_latency": 40.96147310946959
+        },
+        "1": {
+          "attempts": 38,
+          "successes": 38,
+          "latency_sum": 932.8522217828574,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 24.54874267849625
+        },
+        "4": {
+          "attempts": 46,
+          "successes": 43,
+          "latency_sum": 811.1938910843282,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9347826086956522,
+          "avg_latency": 18.864974211263448
+        },
+        "0": {
+          "attempts": 28,
+          "successes": 26,
+          "latency_sum": 343.509685610873,
+          "error_counts": {
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.9285714285714286,
+          "avg_latency": 13.211910985033578
+        },
+        "7": {
+          "attempts": 43,
+          "successes": 29,
+          "latency_sum": 627.5286521910506,
+          "error_counts": {
+            "InsufficientBufferError": 14
+          },
+          "success_rate": 0.6744186046511628,
+          "avg_latency": 21.63891904107071
+        },
+        "8": {
+          "attempts": 36,
+          "successes": 18,
+          "latency_sum": 1520.8382359446189,
+          "error_counts": {
+            "TimeoutError": 13,
+            "InsufficientBufferError": 5
+          },
+          "success_rate": 0.5,
+          "avg_latency": 84.49101310803438
+        },
+        "5": {
+          "attempts": 39,
+          "successes": 27,
+          "latency_sum": 1701.123651542256,
+          "error_counts": {
+            "TimeoutError": 4,
+            "InsufficientBufferError": 8
+          },
+          "success_rate": 0.6923076923076923,
+          "avg_latency": 63.004579686750226
+        }
+      },
+      "wall_time_sec": 0.024219282999865754
+    },
+    {
+      "seed": 25,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 319,
+      "success_rate": 0.7975,
+      "avg_latency": 34.42310029077064,
+      "latency_components": {
+        "trans_time_mean": 1.508889488501451,
+        "wait_time_mean": 14.981094021178166,
+        "exe_time_mean": 19.442006269592476
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 42,
+        "TimeoutError": 34
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 42,
+        "TimeoutError": 34
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 42,
+        "TimeoutError": 34,
+        "NetCongestionError": 5
+      },
+      "n_errors": 81,
+      "node_choice_count": {
+        "0": 47,
+        "1": 52,
+        "2": 39,
+        "3": 27,
+        "4": 38,
+        "5": 35,
+        "6": 37,
+        "7": 37,
+        "8": 44,
+        "9": 44
+      },
+      "node_outcomes": {
+        "6": {
+          "attempts": 37,
+          "successes": 36,
+          "latency_sum": 760.7421489113785,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.972972972972973,
+          "avg_latency": 21.131726358649402
+        },
+        "0": {
+          "attempts": 47,
+          "successes": 40,
+          "latency_sum": 552.9357275965588,
+          "error_counts": {
+            "InsufficientBufferError": 7
+          },
+          "success_rate": 0.851063829787234,
+          "avg_latency": 13.823393189913968
+        },
+        "3": {
+          "attempts": 27,
+          "successes": 26,
+          "latency_sum": 777.4904680516775,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9629629629629629,
+          "avg_latency": 29.903479540449133
+        },
+        "4": {
+          "attempts": 38,
+          "successes": 35,
+          "latency_sum": 666.3616600696312,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9210526315789473,
+          "avg_latency": 19.038904573418034
+        },
+        "7": {
+          "attempts": 37,
+          "successes": 26,
+          "latency_sum": 366.69781934061916,
+          "error_counts": {
+            "InsufficientBufferError": 11
+          },
+          "success_rate": 0.7027027027027027,
+          "avg_latency": 14.103762282331505
+        },
+        "9": {
+          "attempts": 44,
+          "successes": 34,
+          "latency_sum": 1645.1713121561768,
+          "error_counts": {
+            "TimeoutError": 3,
+            "InsufficientBufferError": 5,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.7727272727272727,
+          "avg_latency": 48.3873915340052
+        },
+        "1": {
+          "attempts": 52,
+          "successes": 50,
+          "latency_sum": 1346.8204237419072,
+          "error_counts": {
+            "TimeoutError": 2
+          },
+          "success_rate": 0.9615384615384616,
+          "avg_latency": 26.936408474838146
+        },
+        "8": {
+          "attempts": 44,
+          "successes": 18,
+          "latency_sum": 1822.6849819221845,
+          "error_counts": {
+            "TimeoutError": 20,
+            "InsufficientBufferError": 5,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.4090909090909091,
+          "avg_latency": 101.26027677345469
+        },
+        "5": {
+          "attempts": 35,
+          "successes": 20,
+          "latency_sum": 1258.7483058608059,
+          "error_counts": {
+            "InsufficientBufferError": 10,
+            "TimeoutError": 5
+          },
+          "success_rate": 0.5714285714285714,
+          "avg_latency": 62.937415293040296
+        },
+        "2": {
+          "attempts": 39,
+          "successes": 34,
+          "latency_sum": 1783.316145104895,
+          "error_counts": {
+            "TimeoutError": 4,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8717948717948718,
+          "avg_latency": 52.450474856026325
+        }
+      },
+      "wall_time_sec": 0.024037229999976262
+    },
+    {
+      "seed": 26,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 324,
+      "success_rate": 0.81,
+      "avg_latency": 32.84246795327963,
+      "latency_components": {
+        "trans_time_mean": 1.579986520834236,
+        "wait_time_mean": 13.688146965625313,
+        "exe_time_mean": 19.15432098765432
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 41,
+        "TimeoutError": 28
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 7,
+        "InsufficientBufferError": 41,
+        "TimeoutError": 28
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 41,
+        "NetCongestionError": 7,
+        "TimeoutError": 28
+      },
+      "n_errors": 76,
+      "node_choice_count": {
+        "0": 51,
+        "1": 39,
+        "2": 36,
+        "3": 40,
+        "4": 36,
+        "5": 33,
+        "6": 41,
+        "7": 38,
+        "8": 37,
+        "9": 49
+      },
+      "node_outcomes": {
+        "3": {
+          "attempts": 40,
+          "successes": 24,
+          "latency_sum": 1165.1001188301504,
+          "error_counts": {
+            "InsufficientBufferError": 15,
+            "TimeoutError": 1
+          },
+          "success_rate": 0.6,
+          "avg_latency": 48.5458382845896
+        },
+        "6": {
+          "attempts": 41,
+          "successes": 39,
+          "latency_sum": 652.0177520068465,
+          "error_counts": {
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.9512195121951219,
+          "avg_latency": 16.71840389761145
+        },
+        "9": {
+          "attempts": 49,
+          "successes": 35,
+          "latency_sum": 2137.0041146761737,
+          "error_counts": {
+            "TimeoutError": 8,
+            "NetCongestionError": 1,
+            "InsufficientBufferError": 5
+          },
+          "success_rate": 0.7142857142857143,
+          "avg_latency": 61.05726041931925
+        },
+        "8": {
+          "attempts": 37,
+          "successes": 16,
+          "latency_sum": 1420.178526645768,
+          "error_counts": {
+            "TimeoutError": 17,
+            "InsufficientBufferError": 4
+          },
+          "success_rate": 0.43243243243243246,
+          "avg_latency": 88.7611579153605
+        },
+        "0": {
+          "attempts": 51,
+          "successes": 43,
+          "latency_sum": 642.6232006316873,
+          "error_counts": {
+            "InsufficientBufferError": 6,
+            "NetCongestionError": 2
+          },
+          "success_rate": 0.8431372549019608,
+          "avg_latency": 14.94472559608575
+        },
+        "2": {
+          "attempts": 36,
+          "successes": 34,
+          "latency_sum": 1034.3989481292137,
+          "error_counts": {
+            "TimeoutError": 1,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9444444444444444,
+          "avg_latency": 30.42349847438864
+        },
+        "7": {
+          "attempts": 38,
+          "successes": 32,
+          "latency_sum": 572.6204863095854,
+          "error_counts": {
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.8421052631578947,
+          "avg_latency": 17.894390197174545
+        },
+        "5": {
+          "attempts": 33,
+          "successes": 29,
+          "latency_sum": 1117.1629332363582,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 2,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8787878787878788,
+          "avg_latency": 38.52285976677097
+        },
+        "4": {
+          "attempts": 36,
+          "successes": 33,
+          "latency_sum": 719.7777712163714,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9166666666666666,
+          "avg_latency": 21.811447612617314
+        },
+        "1": {
+          "attempts": 39,
+          "successes": 39,
+          "latency_sum": 1180.0757651804458,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 30.258352953344765
+        }
+      },
+      "wall_time_sec": 0.0252455249999457
+    },
+    {
+      "seed": 27,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 335,
+      "success_rate": 0.8375,
+      "avg_latency": 31.857469073280225,
+      "latency_components": {
+        "trans_time_mean": 1.675550927174086,
+        "wait_time_mean": 12.618663103130967,
+        "exe_time_mean": 19.238805970149254
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 34,
+        "TimeoutError": 26
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 5,
+        "InsufficientBufferError": 34,
+        "TimeoutError": 21
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 34,
+        "NetCongestionError": 5,
+        "TimeoutError": 26
+      },
+      "n_errors": 65,
+      "node_choice_count": {
+        "0": 42,
+        "1": 45,
+        "2": 38,
+        "3": 37,
+        "4": 41,
+        "5": 41,
+        "6": 34,
+        "7": 44,
+        "8": 43,
+        "9": 35
+      },
+      "node_outcomes": {
+        "7": {
+          "attempts": 44,
+          "successes": 40,
+          "latency_sum": 771.7744529112992,
+          "error_counts": {
+            "InsufficientBufferError": 4
+          },
+          "success_rate": 0.9090909090909091,
+          "avg_latency": 19.294361322782482
+        },
+        "4": {
+          "attempts": 41,
+          "successes": 40,
+          "latency_sum": 688.7878585847317,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.975609756097561,
+          "avg_latency": 17.21969646461829
+        },
+        "3": {
+          "attempts": 37,
+          "successes": 25,
+          "latency_sum": 893.3520354928262,
+          "error_counts": {
+            "InsufficientBufferError": 11,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.6756756756756757,
+          "avg_latency": 35.73408141971305
+        },
+        "1": {
+          "attempts": 45,
+          "successes": 44,
+          "latency_sum": 1216.2137974320974,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9777777777777777,
+          "avg_latency": 27.641222668911304
+        },
+        "8": {
+          "attempts": 43,
+          "successes": 17,
+          "latency_sum": 1848.9761029411766,
+          "error_counts": {
+            "TimeoutError": 22,
+            "InsufficientBufferError": 4
+          },
+          "success_rate": 0.3953488372093023,
+          "avg_latency": 108.76330017301039
+        },
+        "5": {
+          "attempts": 41,
+          "successes": 27,
+          "latency_sum": 1231.5279278835008,
+          "error_counts": {
+            "InsufficientBufferError": 10,
+            "TimeoutError": 3,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.6585365853658537,
+          "avg_latency": 45.61214547716669
+        },
+        "6": {
+          "attempts": 34,
+          "successes": 33,
+          "latency_sum": 715.5663812537398,
+          "error_counts": {
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9705882352941176,
+          "avg_latency": 21.68382973496181
+        },
+        "2": {
+          "attempts": 38,
+          "successes": 38,
+          "latency_sum": 1273.8531468998967,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 33.52245123420781
+        },
+        "9": {
+          "attempts": 35,
+          "successes": 30,
+          "latency_sum": 1446.9296724780595,
+          "error_counts": {
+            "TimeoutError": 1,
+            "InsufficientBufferError": 3,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.8571428571428571,
+          "avg_latency": 48.23098908260199
+        },
+        "0": {
+          "attempts": 42,
+          "successes": 41,
+          "latency_sum": 585.270763671547,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9761904761904762,
+          "avg_latency": 14.27489667491578
+        }
+      },
+      "wall_time_sec": 0.022545168999840826
+    },
+    {
+      "seed": 28,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 322,
+      "success_rate": 0.805,
+      "avg_latency": 32.84680614638321,
+      "latency_components": {
+        "trans_time_mean": 1.507128344371319,
+        "wait_time_mean": 12.874756456942213,
+        "exe_time_mean": 19.972049689440993
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 50,
+        "TimeoutError": 24
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 4,
+        "InsufficientBufferError": 50,
+        "TimeoutError": 24
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 50,
+        "TimeoutError": 24,
+        "NetCongestionError": 4
+      },
+      "n_errors": 78,
+      "node_choice_count": {
+        "0": 37,
+        "1": 38,
+        "2": 39,
+        "3": 48,
+        "4": 40,
+        "5": 40,
+        "6": 47,
+        "7": 34,
+        "8": 46,
+        "9": 31
+      },
+      "node_outcomes": {
+        "1": {
+          "attempts": 38,
+          "successes": 38,
+          "latency_sum": 865.6923879416337,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 22.78137863004299
+        },
+        "2": {
+          "attempts": 39,
+          "successes": 38,
+          "latency_sum": 1418.649789030988,
+          "error_counts": {
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9743589743589743,
+          "avg_latency": 37.332889185026
+        },
+        "8": {
+          "attempts": 46,
+          "successes": 19,
+          "latency_sum": 1792.861838101035,
+          "error_counts": {
+            "TimeoutError": 21,
+            "InsufficientBufferError": 5,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.41304347826086957,
+          "avg_latency": 94.36114937373868
+        },
+        "9": {
+          "attempts": 31,
+          "successes": 28,
+          "latency_sum": 924.3672123011413,
+          "error_counts": {
+            "NetCongestionError": 2,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9032258064516129,
+          "avg_latency": 33.01311472504076
+        },
+        "3": {
+          "attempts": 48,
+          "successes": 25,
+          "latency_sum": 1216.7894975591782,
+          "error_counts": {
+            "InsufficientBufferError": 21,
+            "TimeoutError": 2
+          },
+          "success_rate": 0.5208333333333334,
+          "avg_latency": 48.67157990236713
+        },
+        "7": {
+          "attempts": 34,
+          "successes": 26,
+          "latency_sum": 572.6758717201687,
+          "error_counts": {
+            "InsufficientBufferError": 7,
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.7647058823529411,
+          "avg_latency": 22.025995066160338
+        },
+        "6": {
+          "attempts": 47,
+          "successes": 47,
+          "latency_sum": 905.1010312571964,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 19.257468750153116
+        },
+        "0": {
+          "attempts": 37,
+          "successes": 31,
+          "latency_sum": 457.03766369387364,
+          "error_counts": {
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.8378378378378378,
+          "avg_latency": 14.743150441737859
+        },
+        "5": {
+          "attempts": 40,
+          "successes": 32,
+          "latency_sum": 1779.4017238108788,
+          "error_counts": {
+            "InsufficientBufferError": 8
+          },
+          "success_rate": 0.8,
+          "avg_latency": 55.60630386908996
+        },
+        "4": {
+          "attempts": 40,
+          "successes": 38,
+          "latency_sum": 644.0945637192997,
+          "error_counts": {
+            "InsufficientBufferError": 2
+          },
+          "success_rate": 0.95,
+          "avg_latency": 16.949856939981572
+        }
+      },
+      "wall_time_sec": 0.029060549999940122
+    },
+    {
+      "seed": 29,
+      "n_tasks": 400,
+      "n_logged": 400,
+      "n_success": 330,
+      "success_rate": 0.825,
+      "avg_latency": 35.941293057066744,
+      "latency_components": {
+        "trans_time_mean": 1.6147257070922265,
+        "wait_time_mean": 16.40492942070311,
+        "exe_time_mean": 19.536363636363635
+      },
+      "error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 41,
+        "TimeoutError": 26
+      },
+      "caught_error_counts": {
+        "DuplicateTaskIdError": 0,
+        "NetworkXNoPathError": 0,
+        "IsolatedWirelessNode": 0,
+        "NetCongestionError": 3,
+        "InsufficientBufferError": 41,
+        "TimeoutError": 26
+      },
+      "logged_failure_counts": {
+        "InsufficientBufferError": 41,
+        "TimeoutError": 26,
+        "NetCongestionError": 3
+      },
+      "n_errors": 70,
+      "node_choice_count": {
+        "0": 42,
+        "1": 39,
+        "2": 38,
+        "3": 58,
+        "4": 42,
+        "5": 43,
+        "6": 39,
+        "7": 25,
+        "8": 40,
+        "9": 34
+      },
+      "node_outcomes": {
+        "8": {
+          "attempts": 40,
+          "successes": 22,
+          "latency_sum": 1933.3474201474203,
+          "error_counts": {
+            "TimeoutError": 15,
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.55,
+          "avg_latency": 87.8794281885191
+        },
+        "1": {
+          "attempts": 39,
+          "successes": 38,
+          "latency_sum": 927.2886714874306,
+          "error_counts": {
+            "TimeoutError": 1
+          },
+          "success_rate": 0.9743589743589743,
+          "avg_latency": 24.402333460195543
+        },
+        "5": {
+          "attempts": 43,
+          "successes": 33,
+          "latency_sum": 1859.238869507892,
+          "error_counts": {
+            "TimeoutError": 4,
+            "InsufficientBufferError": 6
+          },
+          "success_rate": 0.7674418604651163,
+          "avg_latency": 56.340571803269455
+        },
+        "9": {
+          "attempts": 34,
+          "successes": 31,
+          "latency_sum": 1305.349611293793,
+          "error_counts": {
+            "NetCongestionError": 2,
+            "InsufficientBufferError": 1
+          },
+          "success_rate": 0.9117647058823529,
+          "avg_latency": 42.10805197721913
+        },
+        "4": {
+          "attempts": 42,
+          "successes": 42,
+          "latency_sum": 964.7764849411279,
+          "error_counts": {},
+          "success_rate": 1.0,
+          "avg_latency": 22.970868689074475
+        },
+        "6": {
+          "attempts": 39,
+          "successes": 38,
+          "latency_sum": 977.7985189426847,
+          "error_counts": {
+            "NetCongestionError": 1
+          },
+          "success_rate": 0.9743589743589743,
+          "avg_latency": 25.731539972175913
+        },
+        "0": {
+          "attempts": 42,
+          "successes": 39,
+          "latency_sum": 439.5228283337295,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.9285714285714286,
+          "avg_latency": 11.26981611112127
+        },
+        "7": {
+          "attempts": 25,
+          "successes": 22,
+          "latency_sum": 368.66240970050364,
+          "error_counts": {
+            "InsufficientBufferError": 3
+          },
+          "success_rate": 0.88,
+          "avg_latency": 16.7573822591138
+        },
+        "3": {
+          "attempts": 58,
+          "successes": 31,
+          "latency_sum": 1423.7549894625656,
+          "error_counts": {
+            "TimeoutError": 2,
+            "InsufficientBufferError": 25
+          },
+          "success_rate": 0.5344827586206896,
+          "avg_latency": 45.92758030524405
+        },
+        "2": {
+          "attempts": 38,
+          "successes": 34,
+          "latency_sum": 1660.8869050148792,
+          "error_counts": {
+            "TimeoutError": 4
+          },
+          "success_rate": 0.8947368421052632,
+          "avg_latency": 48.849614853378796
+        }
+      },
+      "wall_time_sec": 0.023642516000109026
+    }
+  ]
+}

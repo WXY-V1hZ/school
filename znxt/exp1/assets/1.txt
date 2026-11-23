@@ -1,0 +1,16 @@
+# 卸载模型
+ollama stop EntropyYue/chatglm3
+
+# 确认模型已不在运行列表中
+ollama ps
+
+# 发送请求（注意：keep_alive 设置为 0 或较短时间，防止请求后模型驻留影响后续测试）
+curl -s http://127.0.0.1:11434/api/generate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "EntropyYue/chatglm3",
+    "prompt": "请简要解释什么是大语言模型推理。",
+    "stream": false,
+    "keep_alive": "0",
+    "options": {"num_predict": 128}
+  }'
