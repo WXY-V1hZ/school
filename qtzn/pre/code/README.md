@@ -1,4 +1,52 @@
-# 实验一 · 无 LLM 预实验
+# 实验一 · 在线调整 GA 参数
+
+当前方案见 [实验设计](../experiment-1-design.md)。A 固定，B 人工连续调节，C 使用种群反馈，D 只使用进度和历史参数。
+
+## 运行
+
+在本目录的 [.env](.env) 中填写 `DEEPSEEK_API_KEY=` 等号右侧的值。该文件已被 Git 忽略，进程环境中同名变量优先。本机已安装依赖，从项目目录执行以下命令即可完成模型预实验与正式测试。
+
+```sh
+cd code
+.venv/bin/python experiment.py run
+```
+
+**会产生 API 费用。** 先运行 108 次预实验请求，再运行 1,080 次正式请求。只想先看预实验时用 `.venv/bin/python experiment.py run --pilot-only`。之后执行完整命令会跳过已保存的运行。请勿同时启动多个批次写入同一目录。中断时未完成的一次 GA 运行会从头计算，最多重复该次的 9 个请求。
+
+新环境从本目录执行（本机验证使用 Python 3.15）：
+
+```sh
+uv venv --python 3.15
+uv pip install -r requirements.txt
+# 若没有 .env，创建它并填写 DEEPSEEK_API_KEY
+.venv/bin/python -m pytest -q
+```
+
+## 运行约定
+
+- `.venv/bin/python experiment.py calibrate` 仅离线选参，完整命令也会自动执行并复用结果。网格粗筛种子 401–410，前五名复测 411–440，同分按 pc、pm 升序。人工规则用 441–460，模型预实验用 461–463，正式测试用 101–110。
+- 本机复测选出 A 为 (0.2, 0.6)，Mean Gap 18.93%。B 在最近 100 代改善至少 1% 时向 A 恢复一半。其余情况下取停滞代数除以 20 再减 1、以及 1 减多样性除以 0.05 的较大值，限制在 [0,1] 作为向 (0.7, 0.4) 移动的比例。B 的筛选成绩和 A 的复测使用不同种子，不作正式比较。
+- 通过 [OpenAI Python SDK](https://api-docs.deepseek.com/zh-cn/) 调用 deepseek-flash，关闭思考，温度 0，JSON 输出，最多 384 个输出 Token。超时设置 45 秒，关闭 SDK 重试。鉴权、余额或配置错误会中止。超时、临时请求错误或不合规 JSON 会沿用原参数并记录失败。
+- 一次运行的 9 次请求全部失败时保存记录并暂停。预实验 C 或 D 任一组失败超过 5/54 时暂停正式测试。排查时先查看对应运行的 JSON。若需修复配置后重做，先将整个 experiment1-results 目录改名归档，再重新运行，避免混用。仅网络中断则直接续跑。
+- 主要报告配对差值及逐例分布，不默认进行显著性检验。费用按[官方定价](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)给出已返回用量的空闲和高峰估算（元）。每百万 Token 空闲时缓存命中 0.02、未命中 1、输出 4，高峰翻倍。未返回用量的调用未计入，以账单为准。
+
+## 查看结果
+
+`experiment1-results/` 保存离线网格、复测、人工规则明细、热力图及选定配置。首次模型运行写入 manifest.json，记录模型选项、提示词、种子与版本摘要。pilot 和 test 分开保存：
+
+| 文件 | 内容 |
+|---|---|
+| summary.csv、pairs.csv | 实例均值、总均值与每个种子的配对 Gap 差，C 减对照为负表示 C 更好 |
+| runs.csv、history.csv | 每次运行结果及每 100 代的状态，pc、pm 对应刚完成的区间 |
+| decisions.csv | 决策点、下一阶段参数、理由、失败与用量 |
+| convergence.png、cost.csv | 收敛曲线、GA 耗时、模型等待时间、调用与失败次数、Token 和估算费用 |
+| 每次运行的 JSON | 完整轨迹、原始响应与重放所需决策 |
+
+运行 `.venv/bin/python experiment.py replay` 可离线核对已保存的轨迹。新实验的输出与下方历史预实验完全分开。
+
+---
+
+## 历史记录 · 无 LLM 预实验
 
 [TSPLIB 镜像](https://github.com/mastqe/tsplib) 的 14 个实例均采用 EUC_2D 逐边取整，含回程。预实验仅运行 eil51 和 kroA100。[分组与最优长度](data/optimal.json) 依据[公开基准表](https://www.mat.uc.pt/preprints/ps/p2453.pdf#page=6)及 [berlin52 参考值](https://tachsin.github.io/genoxide/examples/tsp_berlin52/)。
 

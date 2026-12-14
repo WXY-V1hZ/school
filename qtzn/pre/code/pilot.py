@@ -48,10 +48,11 @@ def diversity(pop):
     return 1-sum(c*(c-1) for c in freq.values())/(len(pop)*(len(pop)-1)*n)
 
 
-def run(task, initial=None):
+def run(task, initial=None, *, observe=None):
     name, seed, group, config = task
     size, limit, period = config
     d = distances(name)
+    optimum = OPT[name] if name in OPT else SPLITS["test"][name]
     cities = range(len(d))
     init, sel, trigger, cuts, flips, params = [random.Random(seed*10+i) for i in range(6)]
 
@@ -62,17 +63,23 @@ def run(task, initial=None):
     pop = [evaluate(init.sample(cities, len(d))) for _ in range(size)]
     pc, pm = initial or ((.6, .6) if group == "static" else (.8, .2))
     best, last = math.inf, 0
+    changes = 0
     rows = []
     for t in range(limit+1):
         pop.sort(key=lambda pair: pair[0])
         if pop[0][0] < best:
+            changes += int(t > 0)
             best, last = pop[0][0], t
-        if t % 5 == 0 or t == limit:
+        if t % (period if observe else 5) == 0 or t == limit:
             div = diversity([x for _,x in pop])
             stall = t-last
             old = pc, pm
             action = "-"
-            if t and t < limit and t % period == 0:
+            if observe:
+                pc, pm = observe(t, len(d), old, best, mean(p[0] for p in pop),
+                                 div, stall, changes)
+                changes = 0
+            elif t and t < limit and t % period == 0:
                 if group.startswith("B") or group.startswith("new"):
                     explore = stall >= 20 or div < .15
                     if group.startswith("new"):
@@ -89,9 +96,9 @@ def run(task, initial=None):
                     pc, pm = params.uniform(.5,1), params.uniform(.05,.8)
                 elif group in ("low","high"):
                     pc, pm = (.9,.1) if group=="low" else (.6,.6)
-            assert best >= OPT[name]
+            assert best >= optimum
             rows.append([name, seed, group, t, size+t*(size-2), best,
-                         mean(p[0] for p in pop), 100*(best/OPT[name]-1),
+                         mean(p[0] for p in pop), 100*(best/optimum-1),
                          div, stall, *old, action, pc, pm])
         if t == limit:
             break
