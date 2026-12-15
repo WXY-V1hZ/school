@@ -1,0 +1,894 @@
+{
+  "instance": "berlin52",
+  "seed": 2,
+  "group": "Adaptive",
+  "size": 16,
+  "generations": 9599,
+  "model": null,
+  "effort": null,
+  "seconds": 4.105,
+  "optimal": 7542,
+  "best": 8318.0,
+  "solution": [
+    44,
+    31,
+    21,
+    0,
+    48,
+    35,
+    34,
+    33,
+    38,
+    39,
+    36,
+    37,
+    47,
+    23,
+    4,
+    14,
+    5,
+    3,
+    11,
+    50,
+    10,
+    51,
+    13,
+    12,
+    46,
+    25,
+    26,
+    27,
+    24,
+    45,
+    43,
+    15,
+    28,
+    49,
+    19,
+    29,
+    41,
+    1,
+    6,
+    16,
+    20,
+    22,
+    30,
+    17,
+    2,
+    40,
+    7,
+    8,
+    9,
+    32,
+    42,
+    18
+  ],
+  "curve": [
+    [
+      0,
+      28435.0
+    ],
+    [
+      1,
+      27641.0
+    ],
+    [
+      2,
+      24714.0
+    ],
+    [
+      3,
+      24031.0
+    ],
+    [
+      6,
+      24002.0
+    ],
+    [
+      7,
+      23806.0
+    ],
+    [
+      8,
+      22483.0
+    ],
+    [
+      17,
+      22250.0
+    ],
+    [
+      18,
+      22085.0
+    ],
+    [
+      20,
+      22018.0
+    ],
+    [
+      23,
+      21867.0
+    ],
+    [
+      26,
+      21808.0
+    ],
+    [
+      27,
+      21668.0
+    ],
+    [
+      28,
+      20891.0
+    ],
+    [
+      30,
+      20860.0
+    ],
+    [
+      31,
+      20426.0
+    ],
+    [
+      32,
+      20162.0
+    ],
+    [
+      38,
+      19707.0
+    ],
+    [
+      39,
+      19203.0
+    ],
+    [
+      40,
+      18903.0
+    ],
+    [
+      42,
+      18736.0
+    ],
+    [
+      43,
+      18718.0
+    ],
+    [
+      45,
+      18610.0
+    ],
+    [
+      46,
+      17642.0
+    ],
+    [
+      50,
+      17416.0
+    ],
+    [
+      53,
+      17388.0
+    ],
+    [
+      55,
+      17190.0
+    ],
+    [
+      57,
+      16803.0
+    ],
+    [
+      59,
+      16549.0
+    ],
+    [
+      62,
+      16258.0
+    ],
+    [
+      63,
+      15568.0
+    ],
+    [
+      67,
+      15320.0
+    ],
+    [
+      78,
+      15006.0
+    ],
+    [
+      82,
+      14978.0
+    ],
+    [
+      83,
+      14805.0
+    ],
+    [
+      85,
+      14777.0
+    ],
+    [
+      97,
+      14619.0
+    ],
+    [
+      101,
+      14551.0
+    ],
+    [
+      104,
+      14240.0
+    ],
+    [
+      106,
+      13916.0
+    ],
+    [
+      122,
+      13747.0
+    ],
+    [
+      126,
+      13711.0
+    ],
+    [
+      128,
+      13709.0
+    ],
+    [
+      140,
+      13316.0
+    ],
+    [
+      148,
+      13156.0
+    ],
+    [
+      153,
+      13146.0
+    ],
+    [
+      162,
+      13043.0
+    ],
+    [
+      165,
+      13033.0
+    ],
+    [
+      174,
+      12853.0
+    ],
+    [
+      178,
+      12293.0
+    ],
+    [
+      197,
+      12263.0
+    ],
+    [
+      200,
+      12246.0
+    ],
+    [
+      212,
+      12218.0
+    ],
+    [
+      214,
+      12201.0
+    ],
+    [
+      216,
+      12199.0
+    ],
+    [
+      221,
+      12108.0
+    ],
+    [
+      225,
+      12051.0
+    ],
+    [
+      229,
+      12037.0
+    ],
+    [
+      232,
+      12025.0
+    ],
+    [
+      234,
+      11880.0
+    ],
+    [
+      235,
+      11829.0
+    ],
+    [
+      242,
+      11741.0
+    ],
+    [
+      268,
+      11599.0
+    ],
+    [
+      276,
+      11486.0
+    ],
+    [
+      286,
+      11279.0
+    ],
+    [
+      299,
+      11235.0
+    ],
+    [
+      303,
+      11233.0
+    ],
+    [
+      305,
+      11148.0
+    ],
+    [
+      307,
+      10657.0
+    ],
+    [
+      314,
+      10623.0
+    ],
+    [
+      315,
+      10232.0
+    ],
+    [
+      318,
+      9953.0
+    ],
+    [
+      327,
+      9951.0
+    ],
+    [
+      342,
+      9935.0
+    ],
+    [
+      344,
+      9851.0
+    ],
+    [
+      351,
+      9841.0
+    ],
+    [
+      354,
+      9813.0
+    ],
+    [
+      356,
+      9810.0
+    ],
+    [
+      364,
+      9767.0
+    ],
+    [
+      369,
+      9745.0
+    ],
+    [
+      373,
+      9652.0
+    ],
+    [
+      374,
+      9629.0
+    ],
+    [
+      381,
+      9617.0
+    ],
+    [
+      382,
+      9482.0
+    ],
+    [
+      388,
+      9354.0
+    ],
+    [
+      391,
+      9319.0
+    ],
+    [
+      392,
+      9269.0
+    ],
+    [
+      469,
+      9231.0
+    ],
+    [
+      480,
+      9217.0
+    ],
+    [
+      485,
+      9182.0
+    ],
+    [
+      486,
+      9168.0
+    ],
+    [
+      551,
+      9105.0
+    ],
+    [
+      555,
+      8913.0
+    ],
+    [
+      594,
+      8896.0
+    ],
+    [
+      610,
+      8871.0
+    ],
+    [
+      639,
+      8847.0
+    ],
+    [
+      664,
+      8808.0
+    ],
+    [
+      837,
+      8751.0
+    ],
+    [
+      892,
+      8714.0
+    ],
+    [
+      969,
+      8694.0
+    ],
+    [
+      1046,
+      8690.0
+    ],
+    [
+      1122,
+      8661.0
+    ],
+    [
+      1492,
+      8627.0
+    ],
+    [
+      1568,
+      8551.0
+    ],
+    [
+      2055,
+      8534.0
+    ],
+    [
+      2094,
+      8521.0
+    ],
+    [
+      2128,
+      8501.0
+    ],
+    [
+      2334,
+      8499.0
+    ],
+    [
+      2431,
+      8494.0
+    ],
+    [
+      2587,
+      8436.0
+    ],
+    [
+      3196,
+      8426.0
+    ],
+    [
+      3298,
+      8415.0
+    ],
+    [
+      3318,
+      8412.0
+    ],
+    [
+      5789,
+      8361.0
+    ],
+    [
+      6462,
+      8342.0
+    ],
+    [
+      8174,
+      8318.0
+    ]
+  ],
+  "periods": [
+    {
+      "state": {
+        "generation": 0,
+        "remaining": 9599,
+        "best": 28435.0,
+        "mean": 30077.0,
+        "diversity": 0.9592948717948718,
+        "stagnation": 0,
+        "fitness_cv": 0.04470065351567697,
+        "improvements": 0
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "保持基线参数",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 480,
+        "remaining": 9119,
+        "best": 9217.0,
+        "mean": 9627.625,
+        "diversity": 0.04871794871794877,
+        "stagnation": 0,
+        "fitness_cv": 0.06389631720538548,
+        "improvements": 88
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "保持基线参数",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 960,
+        "remaining": 8639,
+        "best": 8714.0,
+        "mean": 9944.25,
+        "diversity": 0.13381410256410253,
+        "stagnation": 68,
+        "fitness_cv": 0.11400876311735643,
+        "improvements": 98
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 1440,
+        "remaining": 8159,
+        "best": 8661.0,
+        "mean": 9976.4375,
+        "diversity": 0.14086538461538467,
+        "stagnation": 318,
+        "fitness_cv": 0.1103755343048654,
+        "improvements": 101
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 1920,
+        "remaining": 7679,
+        "best": 8551.0,
+        "mean": 9884.0,
+        "diversity": 0.13862179487179482,
+        "stagnation": 352,
+        "fitness_cv": 0.11605608561172022,
+        "improvements": 103
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 2400,
+        "remaining": 7199,
+        "best": 8499.0,
+        "mean": 10376.0,
+        "diversity": 0.18333333333333335,
+        "stagnation": 66,
+        "fitness_cv": 0.09579157169101217,
+        "improvements": 107
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 2880,
+        "remaining": 6719,
+        "best": 8436.0,
+        "mean": 9933.5625,
+        "diversity": 0.14070512820512826,
+        "stagnation": 293,
+        "fitness_cv": 0.1490614924813933,
+        "improvements": 109
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 3360,
+        "remaining": 6239,
+        "best": 8412.0,
+        "mean": 8780.3125,
+        "diversity": 0.028685897435897445,
+        "stagnation": 42,
+        "fitness_cv": 0.1100840772313375,
+        "improvements": 112
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 3840,
+        "remaining": 5759,
+        "best": 8412.0,
+        "mean": 9954.3125,
+        "diversity": 0.17660256410256414,
+        "stagnation": 522,
+        "fitness_cv": 0.11397467566814294,
+        "improvements": 112
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 4320,
+        "remaining": 5279,
+        "best": 8412.0,
+        "mean": 9753.5,
+        "diversity": 0.15592948717948718,
+        "stagnation": 1002,
+        "fitness_cv": 0.11695484966968367,
+        "improvements": 112
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 4800,
+        "remaining": 4799,
+        "best": 8412.0,
+        "mean": 8967.1875,
+        "diversity": 0.07051282051282048,
+        "stagnation": 1482,
+        "fitness_cv": 0.10003596589222394,
+        "improvements": 112
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 5280,
+        "remaining": 4319,
+        "best": 8412.0,
+        "mean": 9947.0,
+        "diversity": 0.19935897435897432,
+        "stagnation": 1962,
+        "fitness_cv": 0.10153403376120032,
+        "improvements": 112
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 5760,
+        "remaining": 3839,
+        "best": 8412.0,
+        "mean": 9987.6875,
+        "diversity": 0.1495192307692308,
+        "stagnation": 2442,
+        "fitness_cv": 0.13427492072537006,
+        "improvements": 112
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 6240,
+        "remaining": 3359,
+        "best": 8361.0,
+        "mean": 9305.6875,
+        "diversity": 0.08253205128205132,
+        "stagnation": 451,
+        "fitness_cv": 0.13517861867713843,
+        "improvements": 113
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 6720,
+        "remaining": 2879,
+        "best": 8342.0,
+        "mean": 9246.3125,
+        "diversity": 0.11073717948717954,
+        "stagnation": 258,
+        "fitness_cv": 0.11921566523537516,
+        "improvements": 114
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 7200,
+        "remaining": 2399,
+        "best": 8342.0,
+        "mean": 11144.125,
+        "diversity": 0.294551282051282,
+        "stagnation": 738,
+        "fitness_cv": 0.19021084303675087,
+        "improvements": 114
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 7680,
+        "remaining": 1919,
+        "best": 8342.0,
+        "mean": 11090.3125,
+        "diversity": 0.2842948717948718,
+        "stagnation": 1218,
+        "fitness_cv": 0.11562993420366768,
+        "improvements": 114
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 8160,
+        "remaining": 1439,
+        "best": 8342.0,
+        "mean": 8446.9375,
+        "diversity": 0.019230769230769273,
+        "stagnation": 1698,
+        "fitness_cv": 0.043989786068913746,
+        "improvements": 114
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 8640,
+        "remaining": 959,
+        "best": 8318.0,
+        "mean": 10931.9375,
+        "diversity": 0.2940705128205128,
+        "stagnation": 466,
+        "fitness_cv": 0.13623652231496058,
+        "improvements": 115
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 9120,
+        "remaining": 479,
+        "best": 8318.0,
+        "mean": 8548.625,
+        "diversity": 0.04823717948717954,
+        "stagnation": 946,
+        "fitness_cv": 0.04330294965729912,
+        "improvements": 115
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.3,
+        "reason": "连续至少 10 代未改进，提高变异率",
+        "strategy": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[project]
+name = "ga-seminar"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["openai>=2,<3", "pydantic>=2.10,<3", "python-dotenv>=1,<2"]

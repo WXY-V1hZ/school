@@ -1,0 +1,1907 @@
+{
+  "instance": "lin105",
+  "seed": 2,
+  "group": "LLM",
+  "size": 16,
+  "generations": 9599,
+  "model": "deepseek-flash",
+  "effort": "high",
+  "seconds": 47.466,
+  "optimal": 14379,
+  "best": 16519.0,
+  "solution": [
+    86,
+    87,
+    93,
+    94,
+    99,
+    98,
+    97,
+    89,
+    88,
+    74,
+    80,
+    73,
+    69,
+    68,
+    75,
+    72,
+    79,
+    85,
+    92,
+    101,
+    100,
+    96,
+    95,
+    91,
+    90,
+    84,
+    82,
+    83,
+    78,
+    76,
+    63,
+    71,
+    81,
+    77,
+    70,
+    67,
+    66,
+    58,
+    104,
+    56,
+    53,
+    55,
+    54,
+    49,
+    48,
+    39,
+    44,
+    47,
+    43,
+    46,
+    50,
+    51,
+    45,
+    42,
+    40,
+    36,
+    25,
+    24,
+    17,
+    15,
+    16,
+    35,
+    103,
+    32,
+    26,
+    23,
+    18,
+    11,
+    19,
+    22,
+    27,
+    29,
+    30,
+    31,
+    20,
+    21,
+    28,
+    102,
+    14,
+    10,
+    9,
+    6,
+    5,
+    1,
+    0,
+    2,
+    7,
+    8,
+    4,
+    3,
+    12,
+    13,
+    33,
+    34,
+    37,
+    38,
+    41,
+    52,
+    57,
+    62,
+    61,
+    60,
+    59,
+    64,
+    65
+  ],
+  "curve": [
+    [
+      0,
+      108788.0
+    ],
+    [
+      1,
+      106397.0
+    ],
+    [
+      3,
+      103290.0
+    ],
+    [
+      4,
+      100749.0
+    ],
+    [
+      5,
+      99700.0
+    ],
+    [
+      7,
+      99577.0
+    ],
+    [
+      8,
+      97361.0
+    ],
+    [
+      9,
+      96148.0
+    ],
+    [
+      10,
+      94640.0
+    ],
+    [
+      13,
+      93873.0
+    ],
+    [
+      14,
+      93141.0
+    ],
+    [
+      16,
+      92203.0
+    ],
+    [
+      17,
+      92187.0
+    ],
+    [
+      18,
+      89661.0
+    ],
+    [
+      23,
+      89231.0
+    ],
+    [
+      27,
+      88678.0
+    ],
+    [
+      29,
+      88583.0
+    ],
+    [
+      31,
+      88110.0
+    ],
+    [
+      32,
+      87191.0
+    ],
+    [
+      37,
+      86135.0
+    ],
+    [
+      38,
+      83850.0
+    ],
+    [
+      40,
+      82201.0
+    ],
+    [
+      41,
+      81631.0
+    ],
+    [
+      45,
+      80380.0
+    ],
+    [
+      46,
+      79979.0
+    ],
+    [
+      47,
+      79060.0
+    ],
+    [
+      48,
+      77319.0
+    ],
+    [
+      51,
+      74058.0
+    ],
+    [
+      52,
+      73219.0
+    ],
+    [
+      54,
+      72225.0
+    ],
+    [
+      60,
+      71159.0
+    ],
+    [
+      65,
+      70491.0
+    ],
+    [
+      66,
+      69929.0
+    ],
+    [
+      67,
+      69136.0
+    ],
+    [
+      68,
+      68907.0
+    ],
+    [
+      69,
+      68591.0
+    ],
+    [
+      72,
+      67554.0
+    ],
+    [
+      76,
+      66028.0
+    ],
+    [
+      81,
+      66019.0
+    ],
+    [
+      82,
+      63932.0
+    ],
+    [
+      84,
+      63829.0
+    ],
+    [
+      85,
+      63279.0
+    ],
+    [
+      86,
+      63262.0
+    ],
+    [
+      88,
+      62716.0
+    ],
+    [
+      89,
+      62549.0
+    ],
+    [
+      90,
+      60886.0
+    ],
+    [
+      95,
+      60534.0
+    ],
+    [
+      98,
+      58736.0
+    ],
+    [
+      106,
+      57963.0
+    ],
+    [
+      107,
+      57140.0
+    ],
+    [
+      112,
+      56519.0
+    ],
+    [
+      114,
+      56392.0
+    ],
+    [
+      115,
+      55912.0
+    ],
+    [
+      120,
+      55606.0
+    ],
+    [
+      129,
+      55373.0
+    ],
+    [
+      132,
+      55213.0
+    ],
+    [
+      140,
+      55187.0
+    ],
+    [
+      141,
+      55027.0
+    ],
+    [
+      144,
+      54744.0
+    ],
+    [
+      145,
+      54603.0
+    ],
+    [
+      146,
+      54544.0
+    ],
+    [
+      148,
+      54302.0
+    ],
+    [
+      153,
+      54169.0
+    ],
+    [
+      161,
+      53783.0
+    ],
+    [
+      168,
+      53113.0
+    ],
+    [
+      187,
+      52960.0
+    ],
+    [
+      188,
+      52941.0
+    ],
+    [
+      197,
+      52597.0
+    ],
+    [
+      200,
+      52573.0
+    ],
+    [
+      201,
+      52255.0
+    ],
+    [
+      202,
+      52231.0
+    ],
+    [
+      203,
+      52045.0
+    ],
+    [
+      209,
+      51938.0
+    ],
+    [
+      210,
+      51879.0
+    ],
+    [
+      220,
+      50427.0
+    ],
+    [
+      224,
+      50117.0
+    ],
+    [
+      227,
+      50104.0
+    ],
+    [
+      228,
+      49956.0
+    ],
+    [
+      249,
+      48757.0
+    ],
+    [
+      253,
+      48730.0
+    ],
+    [
+      255,
+      48575.0
+    ],
+    [
+      258,
+      48548.0
+    ],
+    [
+      259,
+      48374.0
+    ],
+    [
+      261,
+      48306.0
+    ],
+    [
+      262,
+      47534.0
+    ],
+    [
+      271,
+      46994.0
+    ],
+    [
+      274,
+      46667.0
+    ],
+    [
+      282,
+      45894.0
+    ],
+    [
+      283,
+      45860.0
+    ],
+    [
+      284,
+      45808.0
+    ],
+    [
+      285,
+      45634.0
+    ],
+    [
+      286,
+      45239.0
+    ],
+    [
+      287,
+      44644.0
+    ],
+    [
+      306,
+      44456.0
+    ],
+    [
+      309,
+      44020.0
+    ],
+    [
+      329,
+      43967.0
+    ],
+    [
+      335,
+      43858.0
+    ],
+    [
+      341,
+      43748.0
+    ],
+    [
+      344,
+      43484.0
+    ],
+    [
+      351,
+      43276.0
+    ],
+    [
+      353,
+      43068.0
+    ],
+    [
+      354,
+      42752.0
+    ],
+    [
+      363,
+      42470.0
+    ],
+    [
+      370,
+      42433.0
+    ],
+    [
+      373,
+      42364.0
+    ],
+    [
+      378,
+      42134.0
+    ],
+    [
+      384,
+      42088.0
+    ],
+    [
+      385,
+      42058.0
+    ],
+    [
+      393,
+      41923.0
+    ],
+    [
+      418,
+      41657.0
+    ],
+    [
+      427,
+      41232.0
+    ],
+    [
+      437,
+      41138.0
+    ],
+    [
+      440,
+      40924.0
+    ],
+    [
+      446,
+      40850.0
+    ],
+    [
+      448,
+      40357.0
+    ],
+    [
+      449,
+      40195.0
+    ],
+    [
+      457,
+      40145.0
+    ],
+    [
+      463,
+      39815.0
+    ],
+    [
+      471,
+      39727.0
+    ],
+    [
+      473,
+      38976.0
+    ],
+    [
+      477,
+      38828.0
+    ],
+    [
+      485,
+      38799.0
+    ],
+    [
+      493,
+      37954.0
+    ],
+    [
+      504,
+      37919.0
+    ],
+    [
+      507,
+      37830.0
+    ],
+    [
+      516,
+      37568.0
+    ],
+    [
+      520,
+      37384.0
+    ],
+    [
+      521,
+      37360.0
+    ],
+    [
+      530,
+      37345.0
+    ],
+    [
+      533,
+      37338.0
+    ],
+    [
+      535,
+      37236.0
+    ],
+    [
+      540,
+      37129.0
+    ],
+    [
+      551,
+      37128.0
+    ],
+    [
+      552,
+      37005.0
+    ],
+    [
+      554,
+      36908.0
+    ],
+    [
+      556,
+      36400.0
+    ],
+    [
+      564,
+      35472.0
+    ],
+    [
+      573,
+      35236.0
+    ],
+    [
+      577,
+      35051.0
+    ],
+    [
+      619,
+      35035.0
+    ],
+    [
+      621,
+      35023.0
+    ],
+    [
+      640,
+      34683.0
+    ],
+    [
+      643,
+      34350.0
+    ],
+    [
+      648,
+      33510.0
+    ],
+    [
+      654,
+      33460.0
+    ],
+    [
+      655,
+      32672.0
+    ],
+    [
+      666,
+      32255.0
+    ],
+    [
+      673,
+      32245.0
+    ],
+    [
+      689,
+      31939.0
+    ],
+    [
+      710,
+      31783.0
+    ],
+    [
+      715,
+      31704.0
+    ],
+    [
+      720,
+      31680.0
+    ],
+    [
+      728,
+      31679.0
+    ],
+    [
+      729,
+      30605.0
+    ],
+    [
+      766,
+      30399.0
+    ],
+    [
+      769,
+      30166.0
+    ],
+    [
+      773,
+      29856.0
+    ],
+    [
+      777,
+      29825.0
+    ],
+    [
+      795,
+      29782.0
+    ],
+    [
+      797,
+      29378.0
+    ],
+    [
+      805,
+      28443.0
+    ],
+    [
+      815,
+      28283.0
+    ],
+    [
+      825,
+      27354.0
+    ],
+    [
+      834,
+      27140.0
+    ],
+    [
+      847,
+      27077.0
+    ],
+    [
+      851,
+      26673.0
+    ],
+    [
+      935,
+      26458.0
+    ],
+    [
+      984,
+      26457.0
+    ],
+    [
+      986,
+      26317.0
+    ],
+    [
+      1017,
+      26143.0
+    ],
+    [
+      1023,
+      26115.0
+    ],
+    [
+      1037,
+      26016.0
+    ],
+    [
+      1040,
+      26013.0
+    ],
+    [
+      1042,
+      25811.0
+    ],
+    [
+      1046,
+      25740.0
+    ],
+    [
+      1050,
+      25592.0
+    ],
+    [
+      1055,
+      25510.0
+    ],
+    [
+      1069,
+      25379.0
+    ],
+    [
+      1076,
+      25168.0
+    ],
+    [
+      1101,
+      25080.0
+    ],
+    [
+      1106,
+      25039.0
+    ],
+    [
+      1130,
+      25006.0
+    ],
+    [
+      1159,
+      24770.0
+    ],
+    [
+      1161,
+      24757.0
+    ],
+    [
+      1215,
+      24751.0
+    ],
+    [
+      1216,
+      24457.0
+    ],
+    [
+      1239,
+      24450.0
+    ],
+    [
+      1264,
+      24243.0
+    ],
+    [
+      1289,
+      24110.0
+    ],
+    [
+      1300,
+      24011.0
+    ],
+    [
+      1318,
+      24002.0
+    ],
+    [
+      1341,
+      23997.0
+    ],
+    [
+      1347,
+      23980.0
+    ],
+    [
+      1353,
+      23701.0
+    ],
+    [
+      1381,
+      23679.0
+    ],
+    [
+      1385,
+      23255.0
+    ],
+    [
+      1400,
+      23252.0
+    ],
+    [
+      1404,
+      23169.0
+    ],
+    [
+      1435,
+      23122.0
+    ],
+    [
+      1437,
+      23056.0
+    ],
+    [
+      1467,
+      22946.0
+    ],
+    [
+      1518,
+      22912.0
+    ],
+    [
+      1568,
+      22778.0
+    ],
+    [
+      1591,
+      22512.0
+    ],
+    [
+      1620,
+      22480.0
+    ],
+    [
+      1645,
+      22469.0
+    ],
+    [
+      1650,
+      22365.0
+    ],
+    [
+      1657,
+      22324.0
+    ],
+    [
+      1666,
+      22235.0
+    ],
+    [
+      1669,
+      22203.0
+    ],
+    [
+      1675,
+      22140.0
+    ],
+    [
+      1731,
+      20956.0
+    ],
+    [
+      1780,
+      20904.0
+    ],
+    [
+      1797,
+      20860.0
+    ],
+    [
+      1805,
+      20806.0
+    ],
+    [
+      1855,
+      20775.0
+    ],
+    [
+      1869,
+      20723.0
+    ],
+    [
+      1965,
+      20717.0
+    ],
+    [
+      1978,
+      20677.0
+    ],
+    [
+      2007,
+      20569.0
+    ],
+    [
+      2054,
+      20463.0
+    ],
+    [
+      2212,
+      20430.0
+    ],
+    [
+      2416,
+      20112.0
+    ],
+    [
+      2457,
+      20065.0
+    ],
+    [
+      2476,
+      20057.0
+    ],
+    [
+      2488,
+      20046.0
+    ],
+    [
+      2493,
+      19964.0
+    ],
+    [
+      2509,
+      19953.0
+    ],
+    [
+      2545,
+      19823.0
+    ],
+    [
+      2587,
+      19518.0
+    ],
+    [
+      2639,
+      19454.0
+    ],
+    [
+      2702,
+      19446.0
+    ],
+    [
+      2716,
+      19445.0
+    ],
+    [
+      2738,
+      19385.0
+    ],
+    [
+      2756,
+      19359.0
+    ],
+    [
+      2774,
+      19168.0
+    ],
+    [
+      2802,
+      18683.0
+    ],
+    [
+      2945,
+      18664.0
+    ],
+    [
+      2957,
+      18599.0
+    ],
+    [
+      2962,
+      18580.0
+    ],
+    [
+      2991,
+      18458.0
+    ],
+    [
+      3113,
+      18405.0
+    ],
+    [
+      3148,
+      18347.0
+    ],
+    [
+      3314,
+      18299.0
+    ],
+    [
+      3365,
+      18281.0
+    ],
+    [
+      3410,
+      18157.0
+    ],
+    [
+      3534,
+      18116.0
+    ],
+    [
+      3650,
+      17860.0
+    ],
+    [
+      3806,
+      17705.0
+    ],
+    [
+      3987,
+      17678.0
+    ],
+    [
+      4066,
+      17660.0
+    ],
+    [
+      4106,
+      17595.0
+    ],
+    [
+      4226,
+      17546.0
+    ],
+    [
+      4280,
+      17498.0
+    ],
+    [
+      4359,
+      17482.0
+    ],
+    [
+      4590,
+      17352.0
+    ],
+    [
+      4704,
+      17304.0
+    ],
+    [
+      5002,
+      17293.0
+    ],
+    [
+      5007,
+      17168.0
+    ],
+    [
+      5627,
+      17153.0
+    ],
+    [
+      7485,
+      16802.0
+    ],
+    [
+      7737,
+      16777.0
+    ],
+    [
+      8121,
+      16728.0
+    ],
+    [
+      8358,
+      16663.0
+    ],
+    [
+      8363,
+      16605.0
+    ],
+    [
+      8596,
+      16519.0
+    ]
+  ],
+  "periods": [
+    {
+      "state": {
+        "generation": 0,
+        "remaining": 9599,
+        "best": 108788.0,
+        "mean": 121585.5625,
+        "diversity": 0.9825396825396825,
+        "stagnation": 0,
+        "fitness_cv": 0.05438970551285852,
+        "improvements": 0
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.25,
+        "reason": "初始阶段多样性较高且尚无历史反馈，采用接近参考的交叉率并略增变异，保持广泛探索。",
+        "strategy": "explore"
+      },
+      "usage": {
+        "completion_tokens": 321,
+        "prompt_tokens": 750,
+        "total_tokens": 1071,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 202,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 238
+      }
+    },
+    {
+      "state": {
+        "generation": 480,
+        "remaining": 9119,
+        "best": 38828.0,
+        "mean": 41171.8125,
+        "diversity": 0.07738095238095233,
+        "stagnation": 3,
+        "fitness_cv": 0.05841924157574882,
+        "improvements": 120
+      },
+      "action": {
+        "crossover_rate": 0.85,
+        "mutation_rate": 0.35,
+        "reason": "前期改善显著、停滞短，但多样性已大幅塌缩，宜在开发优良结构的同时提高逆转变异以恢复多样性。",
+        "strategy": "exploit"
+      },
+      "usage": {
+        "completion_tokens": 898,
+        "prompt_tokens": 1226,
+        "total_tokens": 2124,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 775,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 202
+      }
+    },
+    {
+      "state": {
+        "generation": 960,
+        "remaining": 8639,
+        "best": 26458.0,
+        "mean": 32144.625,
+        "diversity": 0.159047619047619,
+        "stagnation": 25,
+        "fitness_cv": 0.11779783020520165,
+        "improvements": 166
+      },
+      "action": {
+        "crossover_rate": 0.85,
+        "mutation_rate": 0.4,
+        "reason": "多样性有所恢复但仍偏低且已停滞25代，后周期仍充足，宜略增变异继续探索。",
+        "strategy": "explore"
+      },
+      "usage": {
+        "completion_tokens": 414,
+        "prompt_tokens": 2278,
+        "total_tokens": 2692,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 296,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2048
+        },
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 230
+      }
+    },
+    {
+      "state": {
+        "generation": 1440,
+        "remaining": 8159,
+        "best": 23056.0,
+        "mean": 26480.625,
+        "diversity": 0.11888888888888893,
+        "stagnation": 3,
+        "fitness_cv": 0.10913739804162273,
+        "improvements": 199
+      },
+      "action": {
+        "crossover_rate": 0.85,
+        "mutation_rate": 0.4,
+        "reason": "最优与均值仍显著改善且停滞已清零，但多样性继续下滑；维持当前组合以平衡开发与扰动。",
+        "strategy": "maintain"
+      },
+      "usage": {
+        "completion_tokens": 283,
+        "prompt_tokens": 2847,
+        "total_tokens": 3130,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 163,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2688
+        },
+        "prompt_cache_hit_tokens": 2688,
+        "prompt_cache_miss_tokens": 159
+      }
+    },
+    {
+      "state": {
+        "generation": 1920,
+        "remaining": 7679,
+        "best": 20723.0,
+        "mean": 25529.5,
+        "diversity": 0.1328571428571429,
+        "stagnation": 51,
+        "fitness_cv": 0.11540758959561725,
+        "improvements": 216
+      },
+      "action": {
+        "crossover_rate": 0.8,
+        "mutation_rate": 0.45,
+        "reason": "均值改善已明显放缓且停滞升至51代，需降低交叉、提高逆转变异以跳出局部区域。",
+        "strategy": "explore"
+      },
+      "usage": {
+        "completion_tokens": 301,
+        "prompt_tokens": 3286,
+        "total_tokens": 3587,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 182,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3072
+        },
+        "prompt_cache_hit_tokens": 3072,
+        "prompt_cache_miss_tokens": 214
+      }
+    },
+    {
+      "state": {
+        "generation": 2400,
+        "remaining": 7199,
+        "best": 20430.0,
+        "mean": 27895.8125,
+        "diversity": 0.16468253968253965,
+        "stagnation": 188,
+        "fitness_cv": 0.11071286456045293,
+        "improvements": 221
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.25,
+        "reason": "高变异探索仅带来微弱最优改善却使均值恶化、停滞达188代，转为高强度交叉和低变异集中开发当前最优。",
+        "strategy": "exploit"
+      },
+      "usage": {
+        "completion_tokens": 287,
+        "prompt_tokens": 3744,
+        "total_tokens": 4031,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 163,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3584
+        },
+        "prompt_cache_hit_tokens": 3584,
+        "prompt_cache_miss_tokens": 160
+      }
+    },
+    {
+      "state": {
+        "generation": 2880,
+        "remaining": 6719,
+        "best": 18683.0,
+        "mean": 23205.5625,
+        "diversity": 0.10420634920634919,
+        "stagnation": 78,
+        "fitness_cv": 0.09123316728972791,
+        "improvements": 236
+      },
+      "action": {
+        "crossover_rate": 0.88,
+        "mutation_rate": 0.3,
+        "reason": "上一周期开发收益显著，但多样性下降且停滞78代；略增变异并保持高交叉以延续开发并防早熟。",
+        "strategy": "exploit"
+      },
+      "usage": {
+        "completion_tokens": 367,
+        "prompt_tokens": 4188,
+        "total_tokens": 4555,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 243,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3968
+        },
+        "prompt_cache_hit_tokens": 3968,
+        "prompt_cache_miss_tokens": 220
+      }
+    },
+    {
+      "state": {
+        "generation": 3360,
+        "remaining": 6239,
+        "best": 18299.0,
+        "mean": 22853.6875,
+        "diversity": 0.1071428571428571,
+        "stagnation": 46,
+        "fitness_cv": 0.21643988108529072,
+        "improvements": 243
+      },
+      "action": {
+        "crossover_rate": 0.88,
+        "mutation_rate": 0.3,
+        "reason": "最优与均值仍小幅改善、多样性基本稳定但适应度离散度偏高，暂时维持现有开发强度。",
+        "strategy": "maintain"
+      },
+      "usage": {
+        "completion_tokens": 236,
+        "prompt_tokens": 4712,
+        "total_tokens": 4948,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 118,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4480
+        },
+        "prompt_cache_hit_tokens": 4480,
+        "prompt_cache_miss_tokens": 232
+      }
+    },
+    {
+      "state": {
+        "generation": 3840,
+        "remaining": 5759,
+        "best": 17705.0,
+        "mean": 24094.5625,
+        "diversity": 0.13341269841269843,
+        "stagnation": 34,
+        "fitness_cv": 0.16410946392211812,
+        "improvements": 248
+      },
+      "action": {
+        "crossover_rate": 0.88,
+        "mutation_rate": 0.3,
+        "reason": "最优继续改善且多样性回升，均值波动主要来自较差个体；维持参数以保留当前搜索平衡。",
+        "strategy": "maintain"
+      },
+      "usage": {
+        "completion_tokens": 289,
+        "prompt_tokens": 5105,
+        "total_tokens": 5394,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 172,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4864
+        },
+        "prompt_cache_hit_tokens": 4864,
+        "prompt_cache_miss_tokens": 241
+      }
+    },
+    {
+      "state": {
+        "generation": 4320,
+        "remaining": 5279,
+        "best": 17498.0,
+        "mean": 25210.0,
+        "diversity": 0.16968253968253966,
+        "stagnation": 40,
+        "fitness_cv": 0.14045371098963852,
+        "improvements": 253
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.25,
+        "reason": "多样性已升至0.17而最优改善收窄、均值走弱，宜收窄搜索并加强当前优解附近的组合开发。",
+        "strategy": "exploit"
+      },
+      "usage": {
+        "completion_tokens": 234,
+        "prompt_tokens": 5550,
+        "total_tokens": 5784,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 110,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5376
+        },
+        "prompt_cache_hit_tokens": 5376,
+        "prompt_cache_miss_tokens": 174
+      }
+    },
+    {
+      "state": {
+        "generation": 4800,
+        "remaining": 4799,
+        "best": 17304.0,
+        "mean": 17380.25,
+        "diversity": 0.0023809523809523725,
+        "stagnation": 96,
+        "fitness_cv": 0.016991411524478393,
+        "improvements": 256
+      },
+      "action": {
+        "crossover_rate": 0.7,
+        "mutation_rate": 0.6,
+        "reason": "种群多样性已坍缩至0.002且停滞96代，必须大幅提高变异并降低交叉，迅速重建多样性以避免早熟。",
+        "strategy": "explore"
+      },
+      "usage": {
+        "completion_tokens": 370,
+        "prompt_tokens": 5941,
+        "total_tokens": 6311,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 246,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5760
+        },
+        "prompt_cache_hit_tokens": 5760,
+        "prompt_cache_miss_tokens": 181
+      }
+    },
+    {
+      "state": {
+        "generation": 5280,
+        "remaining": 4319,
+        "best": 17168.0,
+        "mean": 24816.9375,
+        "diversity": 0.1383333333333333,
+        "stagnation": 273,
+        "fitness_cv": 0.16700831428141696,
+        "improvements": 258
+      },
+      "action": {
+        "crossover_rate": 0.85,
+        "mutation_rate": 0.35,
+        "reason": "多样性已恢复至0.14，但高变异使均值显著恶化且停滞273代；转为中等交叉与变异，在保留多样性的同时开发优解。",
+        "strategy": "exploit"
+      },
+      "usage": {
+        "completion_tokens": 251,
+        "prompt_tokens": 6468,
+        "total_tokens": 6719,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 121,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 6272
+        },
+        "prompt_cache_hit_tokens": 6272,
+        "prompt_cache_miss_tokens": 196
+      }
+    },
+    {
+      "state": {
+        "generation": 5760,
+        "remaining": 3839,
+        "best": 17153.0,
+        "mean": 20378.3125,
+        "diversity": 0.07706349206349206,
+        "stagnation": 133,
+        "fitness_cv": 0.15436700155681732,
+        "improvements": 259
+      },
+      "action": {
+        "crossover_rate": 0.8,
+        "mutation_rate": 0.45,
+        "reason": "最优几乎停滞且多样性再次降至0.077，需适度增强变异和降低交叉以维持持续探索。",
+        "strategy": "explore"
+      },
+      "usage": {
+        "completion_tokens": 263,
+        "prompt_tokens": 6877,
+        "total_tokens": 7140,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 145,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 6656
+        },
+        "prompt_cache_hit_tokens": 6656,
+        "prompt_cache_miss_tokens": 221
+      }
+    },
+    {
+      "state": {
+        "generation": 6240,
+        "remaining": 3359,
+        "best": 17153.0,
+        "mean": 20323.9375,
+        "diversity": 0.08253968253968258,
+        "stagnation": 613,
+        "fitness_cv": 0.11733013762828778,
+        "improvements": 259
+      },
+      "action": {
+        "crossover_rate": 0.7,
+        "mutation_rate": 0.6,
+        "reason": "已连续613代无最优改善且多样性偏低，当前中等变异不足以跳出平台，需再次强扰动。",
+        "strategy": "explore"
+      },
+      "usage": {
+        "completion_tokens": 330,
+        "prompt_tokens": 7293,
+        "total_tokens": 7623,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 212,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 7040
+        },
+        "prompt_cache_hit_tokens": 7040,
+        "prompt_cache_miss_tokens": 253
+      }
+    },
+    {
+      "state": {
+        "generation": 6720,
+        "remaining": 2879,
+        "best": 17153.0,
+        "mean": 21092.125,
+        "diversity": 0.09666666666666668,
+        "stagnation": 1093,
+        "fitness_cv": 0.2002621530927619,
+        "improvements": 259
+      },
+      "action": {
+        "crossover_rate": 0.6,
+        "mutation_rate": 0.75,
+        "reason": "最优已停滞超千代，常规强扰动仅小幅提升多样性；进一步降低交叉并提高片段逆转以增强局部结构重排。",
+        "strategy": "explore"
+      },
+      "usage": {
+        "completion_tokens": 582,
+        "prompt_tokens": 7775,
+        "total_tokens": 8357,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 458,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 7552
+        },
+        "prompt_cache_hit_tokens": 7552,
+        "prompt_cache_miss_tokens": 223
+      }
+    },
+    {
+      "state": {
+        "generation": 7200,
+        "remaining": 2399,
+        "best": 17153.0,
+        "mean": 22958.8125,
+        "diversity": 0.09738095238095235,
+        "stagnation": 1573,
+        "fitness_cv": 0.11517185119955298,
+        "improvements": 259
+      },
+      "action": {
+        "crossover_rate": 0.95,
+        "mutation_rate": 0.2,
+        "reason": "持续强探索未能刷新最优且均值恶化，剩余预算有限，转为高交叉低变异集中精修当前最优。",
+        "strategy": "exploit"
+      },
+      "usage": {
+        "completion_tokens": 288,
+        "prompt_tokens": 8511,
+        "total_tokens": 8799,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 168,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 8320
+        },
+        "prompt_cache_hit_tokens": 8320,
+        "prompt_cache_miss_tokens": 191
+      }
+    },
+    {
+      "state": {
+        "generation": 7680,
+        "remaining": 1919,
+        "best": 16802.0,
+        "mean": 17675.0,
+        "diversity": 0.014126984126984099,
+        "stagnation": 195,
+        "fitness_cv": 0.08135540085192149,
+        "improvements": 260
+      },
+      "action": {
+        "crossover_rate": 0.75,
+        "mutation_rate": 0.55,
+        "reason": "集中开发刷新了最优但多样性骤降至0.014，仍需一段探索防止种群完全固化，为末段开发保留候选。",
+        "strategy": "explore"
+      },
+      "usage": {
+        "completion_tokens": 358,
+        "prompt_tokens": 8955,
+        "total_tokens": 9313,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 235,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 8704
+        },
+        "prompt_cache_hit_tokens": 8704,
+        "prompt_cache_miss_tokens": 251
+      }
+    },
+    {
+      "state": {
+        "generation": 8160,
+        "remaining": 1439,
+        "best": 16728.0,
+        "mean": 20058.3125,
+        "diversity": 0.08547619047619048,
+        "stagnation": 39,
+        "fitness_cv": 0.1515789688095917,
+        "improvements": 262
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.25,
+        "reason": "探索已恢复多样性并小幅刷新最优，剩余预算进入末段，转为高交叉低变异集中精修候选解。",
+        "strategy": "exploit"
+      },
+      "usage": {
+        "completion_tokens": 257,
+        "prompt_tokens": 9470,
+        "total_tokens": 9727,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 136,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 9216
+        },
+        "prompt_cache_hit_tokens": 9216,
+        "prompt_cache_miss_tokens": 254
+      }
+    },
+    {
+      "state": {
+        "generation": 8640,
+        "remaining": 959,
+        "best": 16519.0,
+        "mean": 20482.25,
+        "diversity": 0.10785714285714287,
+        "stagnation": 44,
+        "fitness_cv": 0.13754040313130989,
+        "improvements": 265
+      },
+      "action": {
+        "crossover_rate": 0.92,
+        "mutation_rate": 0.22,
+        "reason": "末段最优仍在刷新且多样性尚可，略提高交叉、降低变异以加强收敛精修。",
+        "strategy": "exploit"
+      },
+      "usage": {
+        "completion_tokens": 208,
+        "prompt_tokens": 9882,
+        "total_tokens": 10090,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 91,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 9600
+        },
+        "prompt_cache_hit_tokens": 9600,
+        "prompt_cache_miss_tokens": 282
+      }
+    },
+    {
+      "state": {
+        "generation": 9120,
+        "remaining": 479,
+        "best": 16519.0,
+        "mean": 17122.25,
+        "diversity": 0.009444444444444478,
+        "stagnation": 524,
+        "fitness_cv": 0.06509348415436951,
+        "improvements": 265
+      },
+      "action": {
+        "crossover_rate": 0.7,
+        "mutation_rate": 0.6,
+        "reason": "仅剩最后一周期且多样性坍缩至0.009、已停滞524代；在精英保留下提高变异以争取末段跳出局部最优。",
+        "strategy": "explore"
+      },
+      "usage": {
+        "completion_tokens": 361,
+        "prompt_tokens": 10239,
+        "total_tokens": 10600,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 234,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 9984
+        },
+        "prompt_cache_hit_tokens": 9984,
+        "prompt_cache_miss_tokens": 255
+      }
+    }
+  ]
+}

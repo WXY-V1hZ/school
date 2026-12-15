@@ -1,0 +1,7 @@
+group,best,gap_percent,last_improvement,calls,total_tokens,reasoning_tokens,explore,exploit,maintain
+fixed,436,2.3474,8100,0,0,0,0,0,0
+adaptive,444,4.2254,8666,0,0,0,0,0,0
+none,451,5.8685,9307,20,70386,0,9,7,4
+low,444,4.2254,2900,20,85686,1729,11,7,2
+high,445,4.4601,3521,20,130352,5564,12,6,2
+max,445,4.4601,7473,20,341087,19015,11,9,0

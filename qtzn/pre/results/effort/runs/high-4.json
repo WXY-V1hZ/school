@@ -1,0 +1,581 @@
+{
+  "effort": "high",
+  "seed": 4,
+  "best": 437.0,
+  "solution": [
+    11,
+    46,
+    3,
+    17,
+    12,
+    40,
+    18,
+    39,
+    41,
+    43,
+    16,
+    36,
+    14,
+    44,
+    32,
+    38,
+    9,
+    29,
+    8,
+    48,
+    4,
+    37,
+    10,
+    31,
+    0,
+    21,
+    1,
+    15,
+    49,
+    33,
+    20,
+    28,
+    19,
+    34,
+    35,
+    2,
+    27,
+    30,
+    25,
+    7,
+    26,
+    47,
+    22,
+    6,
+    42,
+    23,
+    24,
+    13,
+    5,
+    50,
+    45
+  ],
+  "seconds": 35.16,
+  "decisions": [
+    {
+      "generation": 0,
+      "best": 1522.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.2,
+      "reason": "初始阶段多样性高、预算充足，按参考率广泛探索",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 245,
+        "prompt_tokens": 749,
+        "total_tokens": 994,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 89,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 237
+      }
+    },
+    {
+      "generation": 480,
+      "best": 601.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.45,
+      "reason": "多样性骤降至0.03且停滞76代，需提变异重建多样性",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 236,
+        "prompt_tokens": 1147,
+        "total_tokens": 1383,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 85,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 896
+        },
+        "prompt_cache_hit_tokens": 896,
+        "prompt_cache_miss_tokens": 251
+      }
+    },
+    {
+      "generation": 960,
+      "best": 526.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "reason": "多样性已回升至0.15，最优继续改善，降变异强化开发",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 265,
+        "prompt_tokens": 1537,
+        "total_tokens": 1802,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 117,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 1280
+        },
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 257
+      }
+    },
+    {
+      "generation": 1440,
+      "best": 478.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.45,
+      "reason": "多样性降至0.05且停滞81代，需提高变异重新探索",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 188,
+        "prompt_tokens": 1957,
+        "total_tokens": 2145,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 49,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 1792
+        },
+        "prompt_cache_hit_tokens": 1792,
+        "prompt_cache_miss_tokens": 165
+      }
+    },
+    {
+      "generation": 1920,
+      "best": 469.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "reason": "多样性0.18但均值恶化11.8%，高变异无收益，回调变异并维持平衡",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 335,
+        "prompt_tokens": 2299,
+        "total_tokens": 2634,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 183,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2048
+        },
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 251
+      }
+    },
+    {
+      "generation": 2400,
+      "best": 455.0,
+      "crossover_rate": 0.88,
+      "mutation_rate": 0.38,
+      "reason": "多样性0.055、停滞170代，温和提高变异避免均值恶化",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 224,
+        "prompt_tokens": 2788,
+        "total_tokens": 3012,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 75,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2560
+        },
+        "prompt_cache_hit_tokens": 2560,
+        "prompt_cache_miss_tokens": 228
+      }
+    },
+    {
+      "generation": 2880,
+      "best": 447.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.25,
+      "reason": "多样性0.16充足，均值因高变异退化，降变异转向精细开发",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 246,
+        "prompt_tokens": 3166,
+        "total_tokens": 3412,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 97,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2944
+        },
+        "prompt_cache_hit_tokens": 2944,
+        "prompt_cache_miss_tokens": 222
+      }
+    },
+    {
+      "generation": 3360,
+      "best": 447.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.4,
+      "reason": "停滞534代无改善，提高变异率打破平台",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 226,
+        "prompt_tokens": 3561,
+        "total_tokens": 3787,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 86,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3328
+        },
+        "prompt_cache_hit_tokens": 3328,
+        "prompt_cache_miss_tokens": 233
+      }
+    },
+    {
+      "generation": 3840,
+      "best": 443.0,
+      "crossover_rate": 0.88,
+      "mutation_rate": 0.32,
+      "reason": "最优值改善破平台，多样性0.13适中，微降变异保持平衡",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 220,
+        "prompt_tokens": 3942,
+        "total_tokens": 4162,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 74,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3712
+        },
+        "prompt_cache_hit_tokens": 3712,
+        "prompt_cache_miss_tokens": 230
+      }
+    },
+    {
+      "generation": 4320,
+      "best": 442.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.25,
+      "reason": "多样性0.18较充足，降低变异强化开发",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 184,
+        "prompt_tokens": 4317,
+        "total_tokens": 4501,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 53,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096
+        },
+        "prompt_cache_hit_tokens": 4096,
+        "prompt_cache_miss_tokens": 221
+      }
+    },
+    {
+      "generation": 4800,
+      "best": 437.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.45,
+      "reason": "多样性跌至0.015近乎完全趋同，需大幅提变异重建种群",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 221,
+        "prompt_tokens": 4655,
+        "total_tokens": 4876,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 78,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4480
+        },
+        "prompt_cache_hit_tokens": 4480,
+        "prompt_cache_miss_tokens": 175
+      }
+    },
+    {
+      "generation": 5280,
+      "best": 437.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "reason": "多样性已恢复0.18但均值恶化19%，回调变异让选择积累优势",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 291,
+        "prompt_tokens": 5025,
+        "total_tokens": 5316,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 147,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4864
+        },
+        "prompt_cache_hit_tokens": 4864,
+        "prompt_cache_miss_tokens": 161
+      }
+    },
+    {
+      "generation": 5760,
+      "best": 437.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.4,
+      "reason": "停滞1060代且cv偏高，需加强重组与变异产生新结构",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 280,
+        "prompt_tokens": 5467,
+        "total_tokens": 5747,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 129,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5248
+        },
+        "prompt_cache_hit_tokens": 5248,
+        "prompt_cache_miss_tokens": 219
+      }
+    },
+    {
+      "generation": 6240,
+      "best": 437.0,
+      "crossover_rate": 0.92,
+      "mutation_rate": 0.18,
+      "reason": "多样性0.29充足但高变异无效，改强交叉低变异深度开发",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 264,
+        "prompt_tokens": 5898,
+        "total_tokens": 6162,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 117,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5632
+        },
+        "prompt_cache_hit_tokens": 5632,
+        "prompt_cache_miss_tokens": 266
+      }
+    },
+    {
+      "generation": 6720,
+      "best": 437.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.38,
+      "reason": "多样性0.01且最优停滞2020代，属过早收敛，需提高变异逃离",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 299,
+        "prompt_tokens": 6313,
+        "total_tokens": 6612,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 152,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 6144
+        },
+        "prompt_cache_hit_tokens": 6144,
+        "prompt_cache_miss_tokens": 169
+      }
+    },
+    {
+      "generation": 7200,
+      "best": 437.0,
+      "crossover_rate": 0.8,
+      "mutation_rate": 0.25,
+      "reason": "极端参数反复无改善，采用折中参数稳步搜索，兼顾多样性与质量",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 377,
+        "prompt_tokens": 6763,
+        "total_tokens": 7140,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 221,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 6528
+        },
+        "prompt_cache_hit_tokens": 6528,
+        "prompt_cache_miss_tokens": 235
+      }
+    },
+    {
+      "generation": 7680,
+      "best": 437.0,
+      "crossover_rate": 0.6,
+      "mutation_rate": 0.45,
+      "reason": "停滞2980代、多样性0.07，换低交叉高变异组合尝试不同逃逸路径",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 329,
+        "prompt_tokens": 7290,
+        "total_tokens": 7619,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 170,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 7040
+        },
+        "prompt_cache_hit_tokens": 7040,
+        "prompt_cache_miss_tokens": 250
+      }
+    },
+    {
+      "generation": 8160,
+      "best": 437.0,
+      "crossover_rate": 0.95,
+      "mutation_rate": 0.15,
+      "reason": "剩余仅1439代，最优长期不变，强交叉低变异做最终精修",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 246,
+        "prompt_tokens": 7770,
+        "total_tokens": 8016,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 96,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 7552
+        },
+        "prompt_cache_hit_tokens": 7552,
+        "prompt_cache_miss_tokens": 218
+      }
+    },
+    {
+      "generation": 8640,
+      "best": 437.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.18,
+      "reason": "末段冲刺，持续开发缩小均值差距并争取再降最优",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 303,
+        "prompt_tokens": 8165,
+        "total_tokens": 8468,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 160,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 7936
+        },
+        "prompt_cache_hit_tokens": 7936,
+        "prompt_cache_miss_tokens": 229
+      }
+    },
+    {
+      "generation": 9120,
+      "best": 437.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.35,
+      "reason": "最后479代，精英保底不影响437，提变异做最后突破尝试",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 242,
+        "prompt_tokens": 8617,
+        "total_tokens": 8859,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 102,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 8448
+        },
+        "prompt_cache_hit_tokens": 8448,
+        "prompt_cache_miss_tokens": 169
+      }
+    }
+  ]
+}

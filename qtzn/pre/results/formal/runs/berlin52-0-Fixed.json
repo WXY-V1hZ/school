@@ -1,0 +1,934 @@
+{
+  "instance": "berlin52",
+  "seed": 0,
+  "group": "Fixed",
+  "size": 16,
+  "generations": 9599,
+  "model": null,
+  "effort": null,
+  "seconds": 3.662,
+  "optimal": 7542,
+  "best": 8077.0,
+  "solution": [
+    34,
+    48,
+    31,
+    21,
+    0,
+    43,
+    15,
+    28,
+    49,
+    19,
+    22,
+    29,
+    1,
+    6,
+    41,
+    20,
+    30,
+    17,
+    16,
+    2,
+    44,
+    18,
+    40,
+    7,
+    8,
+    9,
+    32,
+    42,
+    3,
+    24,
+    11,
+    50,
+    10,
+    51,
+    13,
+    12,
+    26,
+    27,
+    25,
+    46,
+    45,
+    47,
+    23,
+    4,
+    5,
+    14,
+    37,
+    36,
+    39,
+    38,
+    35,
+    33
+  ],
+  "curve": [
+    [
+      0,
+      27060.0
+    ],
+    [
+      1,
+      26526.0
+    ],
+    [
+      2,
+      26474.0
+    ],
+    [
+      4,
+      26005.0
+    ],
+    [
+      5,
+      24512.0
+    ],
+    [
+      6,
+      24399.0
+    ],
+    [
+      7,
+      23759.0
+    ],
+    [
+      8,
+      22735.0
+    ],
+    [
+      9,
+      22414.0
+    ],
+    [
+      10,
+      22219.0
+    ],
+    [
+      11,
+      21384.0
+    ],
+    [
+      13,
+      21323.0
+    ],
+    [
+      17,
+      21020.0
+    ],
+    [
+      18,
+      19988.0
+    ],
+    [
+      19,
+      19759.0
+    ],
+    [
+      21,
+      18892.0
+    ],
+    [
+      23,
+      18649.0
+    ],
+    [
+      24,
+      18635.0
+    ],
+    [
+      27,
+      18272.0
+    ],
+    [
+      29,
+      18259.0
+    ],
+    [
+      31,
+      17837.0
+    ],
+    [
+      38,
+      17692.0
+    ],
+    [
+      40,
+      17632.0
+    ],
+    [
+      43,
+      17590.0
+    ],
+    [
+      44,
+      17585.0
+    ],
+    [
+      45,
+      17300.0
+    ],
+    [
+      46,
+      16874.0
+    ],
+    [
+      47,
+      16635.0
+    ],
+    [
+      48,
+      16404.0
+    ],
+    [
+      54,
+      16102.0
+    ],
+    [
+      63,
+      16050.0
+    ],
+    [
+      69,
+      15786.0
+    ],
+    [
+      71,
+      15758.0
+    ],
+    [
+      74,
+      15262.0
+    ],
+    [
+      81,
+      14814.0
+    ],
+    [
+      88,
+      14654.0
+    ],
+    [
+      92,
+      14475.0
+    ],
+    [
+      97,
+      14406.0
+    ],
+    [
+      106,
+      14385.0
+    ],
+    [
+      114,
+      14375.0
+    ],
+    [
+      115,
+      14331.0
+    ],
+    [
+      118,
+      14292.0
+    ],
+    [
+      119,
+      14281.0
+    ],
+    [
+      125,
+      14196.0
+    ],
+    [
+      130,
+      14131.0
+    ],
+    [
+      138,
+      13984.0
+    ],
+    [
+      139,
+      13796.0
+    ],
+    [
+      140,
+      13757.0
+    ],
+    [
+      145,
+      13722.0
+    ],
+    [
+      153,
+      13592.0
+    ],
+    [
+      154,
+      13583.0
+    ],
+    [
+      156,
+      13541.0
+    ],
+    [
+      157,
+      13411.0
+    ],
+    [
+      162,
+      13305.0
+    ],
+    [
+      166,
+      13275.0
+    ],
+    [
+      167,
+      13219.0
+    ],
+    [
+      169,
+      13189.0
+    ],
+    [
+      177,
+      13172.0
+    ],
+    [
+      179,
+      13137.0
+    ],
+    [
+      181,
+      13120.0
+    ],
+    [
+      184,
+      13068.0
+    ],
+    [
+      188,
+      13059.0
+    ],
+    [
+      191,
+      13057.0
+    ],
+    [
+      214,
+      13022.0
+    ],
+    [
+      215,
+      12953.0
+    ],
+    [
+      224,
+      12897.0
+    ],
+    [
+      231,
+      12627.0
+    ],
+    [
+      248,
+      12478.0
+    ],
+    [
+      254,
+      12284.0
+    ],
+    [
+      262,
+      12185.0
+    ],
+    [
+      291,
+      11990.0
+    ],
+    [
+      295,
+      11862.0
+    ],
+    [
+      296,
+      11703.0
+    ],
+    [
+      300,
+      11449.0
+    ],
+    [
+      302,
+      11419.0
+    ],
+    [
+      307,
+      11414.0
+    ],
+    [
+      308,
+      11360.0
+    ],
+    [
+      312,
+      11156.0
+    ],
+    [
+      321,
+      11046.0
+    ],
+    [
+      336,
+      10917.0
+    ],
+    [
+      363,
+      10770.0
+    ],
+    [
+      387,
+      10652.0
+    ],
+    [
+      390,
+      10588.0
+    ],
+    [
+      416,
+      10537.0
+    ],
+    [
+      419,
+      10505.0
+    ],
+    [
+      426,
+      10480.0
+    ],
+    [
+      429,
+      10460.0
+    ],
+    [
+      440,
+      10423.0
+    ],
+    [
+      450,
+      10397.0
+    ],
+    [
+      465,
+      10347.0
+    ],
+    [
+      467,
+      10289.0
+    ],
+    [
+      491,
+      10259.0
+    ],
+    [
+      496,
+      10192.0
+    ],
+    [
+      499,
+      9750.0
+    ],
+    [
+      507,
+      9680.0
+    ],
+    [
+      516,
+      9443.0
+    ],
+    [
+      569,
+      9323.0
+    ],
+    [
+      581,
+      9274.0
+    ],
+    [
+      652,
+      9225.0
+    ],
+    [
+      672,
+      9205.0
+    ],
+    [
+      730,
+      9190.0
+    ],
+    [
+      780,
+      9131.0
+    ],
+    [
+      800,
+      9019.0
+    ],
+    [
+      803,
+      8985.0
+    ],
+    [
+      944,
+      8934.0
+    ],
+    [
+      957,
+      8718.0
+    ],
+    [
+      961,
+      8708.0
+    ],
+    [
+      978,
+      8656.0
+    ],
+    [
+      1060,
+      8618.0
+    ],
+    [
+      1071,
+      8593.0
+    ],
+    [
+      1089,
+      8586.0
+    ],
+    [
+      1095,
+      8477.0
+    ],
+    [
+      1135,
+      8476.0
+    ],
+    [
+      1247,
+      8461.0
+    ],
+    [
+      1288,
+      8442.0
+    ],
+    [
+      1571,
+      8432.0
+    ],
+    [
+      1631,
+      8312.0
+    ],
+    [
+      1789,
+      8289.0
+    ],
+    [
+      1891,
+      8276.0
+    ],
+    [
+      1953,
+      8269.0
+    ],
+    [
+      1956,
+      8205.0
+    ],
+    [
+      2717,
+      8173.0
+    ],
+    [
+      2732,
+      8135.0
+    ],
+    [
+      3074,
+      8121.0
+    ],
+    [
+      3380,
+      8082.0
+    ],
+    [
+      8152,
+      8077.0
+    ]
+  ],
+  "periods": [
+    {
+      "state": {
+        "generation": 0,
+        "remaining": 9599,
+        "best": 27060.0,
+        "mean": 29449.3125,
+        "diversity": 0.9647435897435898,
+        "stagnation": 0,
+        "fitness_cv": 0.04177272117966128,
+        "improvements": 0
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 480,
+        "remaining": 9119,
+        "best": 10289.0,
+        "mean": 10693.8125,
+        "diversity": 0.04022435897435894,
+        "stagnation": 13,
+        "fitness_cv": 0.05808595647310066,
+        "improvements": 90
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 960,
+        "remaining": 8639,
+        "best": 8718.0,
+        "mean": 8901.0625,
+        "diversity": 0.025000000000000022,
+        "stagnation": 3,
+        "fitness_cv": 0.02595443424413126,
+        "improvements": 105
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 1440,
+        "remaining": 8159,
+        "best": 8442.0,
+        "mean": 8595.9375,
+        "diversity": 0.023717948717948745,
+        "stagnation": 152,
+        "fitness_cv": 0.03713961369667273,
+        "improvements": 114
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 1920,
+        "remaining": 7679,
+        "best": 8276.0,
+        "mean": 8775.5,
+        "diversity": 0.06378205128205128,
+        "stagnation": 29,
+        "fitness_cv": 0.06763693384736431,
+        "improvements": 118
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 2400,
+        "remaining": 7199,
+        "best": 8205.0,
+        "mean": 9553.0,
+        "diversity": 0.11233974358974363,
+        "stagnation": 444,
+        "fitness_cv": 0.13154961571609902,
+        "improvements": 120
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 2880,
+        "remaining": 6719,
+        "best": 8135.0,
+        "mean": 10439.25,
+        "diversity": 0.23621794871794877,
+        "stagnation": 148,
+        "fitness_cv": 0.13837162609809536,
+        "improvements": 122
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 3360,
+        "remaining": 6239,
+        "best": 8121.0,
+        "mean": 8522.3125,
+        "diversity": 0.049679487179487225,
+        "stagnation": 286,
+        "fitness_cv": 0.06290183670276277,
+        "improvements": 123
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 3840,
+        "remaining": 5759,
+        "best": 8082.0,
+        "mean": 8399.875,
+        "diversity": 0.033493589743589736,
+        "stagnation": 460,
+        "fitness_cv": 0.0575299617154569,
+        "improvements": 124
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 4320,
+        "remaining": 5279,
+        "best": 8082.0,
+        "mean": 8426.5625,
+        "diversity": 0.03573717948717947,
+        "stagnation": 940,
+        "fitness_cv": 0.0760071751761118,
+        "improvements": 124
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 4800,
+        "remaining": 4799,
+        "best": 8082.0,
+        "mean": 8312.3125,
+        "diversity": 0.019230769230769273,
+        "stagnation": 1420,
+        "fitness_cv": 0.06556043176483527,
+        "improvements": 124
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 5280,
+        "remaining": 4319,
+        "best": 8082.0,
+        "mean": 9561.0,
+        "diversity": 0.18381410256410258,
+        "stagnation": 1900,
+        "fitness_cv": 0.1279899353226069,
+        "improvements": 124
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 5760,
+        "remaining": 3839,
+        "best": 8082.0,
+        "mean": 8152.6875,
+        "diversity": 0.014423076923076872,
+        "stagnation": 2380,
+        "fitness_cv": 0.01848530232894898,
+        "improvements": 124
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 6240,
+        "remaining": 3359,
+        "best": 8082.0,
+        "mean": 8245.6875,
+        "diversity": 0.023237179487179516,
+        "stagnation": 2860,
+        "fitness_cv": 0.03994016550012391,
+        "improvements": 124
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 6720,
+        "remaining": 2879,
+        "best": 8082.0,
+        "mean": 8298.6875,
+        "diversity": 0.03108974358974359,
+        "stagnation": 3340,
+        "fitness_cv": 0.034367260532323765,
+        "improvements": 124
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 7200,
+        "remaining": 2399,
+        "best": 8082.0,
+        "mean": 8357.75,
+        "diversity": 0.028365384615384626,
+        "stagnation": 3820,
+        "fitness_cv": 0.04935815326056688,
+        "improvements": 124
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 7680,
+        "remaining": 1919,
+        "best": 8082.0,
+        "mean": 9225.75,
+        "diversity": 0.15865384615384615,
+        "stagnation": 4300,
+        "fitness_cv": 0.10649904402424014,
+        "improvements": 124
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 8160,
+        "remaining": 1439,
+        "best": 8077.0,
+        "mean": 9328.8125,
+        "diversity": 0.12419871794871795,
+        "stagnation": 8,
+        "fitness_cv": 0.1525283273965291,
+        "improvements": 125
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 8640,
+        "remaining": 959,
+        "best": 8077.0,
+        "mean": 8180.4375,
+        "diversity": 0.009615384615384581,
+        "stagnation": 488,
+        "fitness_cv": 0.038154703258297146,
+        "improvements": 125
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    },
+    {
+      "state": {
+        "generation": 9120,
+        "remaining": 479,
+        "best": 8077.0,
+        "mean": 9372.375,
+        "diversity": 0.18173076923076925,
+        "stagnation": 968,
+        "fitness_cv": 0.08210955636509991,
+        "improvements": 125
+      },
+      "action": {
+        "crossover_rate": 0.9,
+        "mutation_rate": 0.2,
+        "reason": "fixed",
+        "strategy": null
+      }
+    }
+  ]
+}

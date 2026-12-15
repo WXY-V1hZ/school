@@ -1,0 +1,581 @@
+{
+  "effort": "low",
+  "seed": 3,
+  "best": 443.0,
+  "solution": [
+    47,
+    26,
+    31,
+    0,
+    21,
+    1,
+    28,
+    19,
+    34,
+    35,
+    2,
+    27,
+    30,
+    7,
+    25,
+    6,
+    22,
+    42,
+    23,
+    13,
+    24,
+    17,
+    46,
+    36,
+    16,
+    3,
+    12,
+    40,
+    18,
+    39,
+    41,
+    43,
+    14,
+    44,
+    32,
+    38,
+    9,
+    48,
+    8,
+    29,
+    33,
+    20,
+    49,
+    15,
+    10,
+    37,
+    4,
+    11,
+    45,
+    50,
+    5
+  ],
+  "seconds": 29.86,
+  "decisions": [
+    {
+      "generation": 0,
+      "best": 1433.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.25,
+      "reason": "初始代多样性高、无停滞，处探索期，略提高变异以充分搜索，保持高交叉率重组优良片段。",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 218,
+        "prompt_tokens": 749,
+        "total_tokens": 967,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 96,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 237
+      }
+    },
+    {
+      "generation": 480,
+      "best": 563.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.45,
+      "reason": "前期降幅大但多样性骤降至0.14，有早熟风险；提高变异、略降交叉以重建多样性，预算仍充足。",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 211,
+        "prompt_tokens": 1120,
+        "total_tokens": 1331,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 85,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 896
+        },
+        "prompt_cache_hit_tokens": 896,
+        "prompt_cache_miss_tokens": 224
+      }
+    },
+    {
+      "generation": 960,
+      "best": 540.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "reason": "多样性回升至0.24但均值恶化，适度回降变异以利开发，同时保持足够扰动走出停滞。",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 233,
+        "prompt_tokens": 1484,
+        "total_tokens": 1717,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 113,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 1280
+        },
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 204
+      }
+    },
+    {
+      "generation": 1440,
+      "best": 505.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "reason": "最优与均值同步改善、无停滞，多样性0.18尚可；维持当前参数继续平衡开发与扰动。",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 225,
+        "prompt_tokens": 1871,
+        "total_tokens": 2096,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 105,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 1664
+        },
+        "prompt_cache_hit_tokens": 1664,
+        "prompt_cache_miss_tokens": 207
+      }
+    },
+    {
+      "generation": 1920,
+      "best": 475.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.45,
+      "reason": "多样性降至0.08且停滞210代，有早熟迹象；提高变异、略降交叉以注入新结构。",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 159,
+        "prompt_tokens": 2251,
+        "total_tokens": 2410,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 38,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2048
+        },
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 203
+      }
+    },
+    {
+      "generation": 2400,
+      "best": 472.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "reason": "多样性回到0.18且最优刚刷新，均值因探索升高；回降变异进入稳健开发。",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 150,
+        "prompt_tokens": 2565,
+        "total_tokens": 2715,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 33,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2304
+        },
+        "prompt_cache_hit_tokens": 2304,
+        "prompt_cache_miss_tokens": 261
+      }
+    },
+    {
+      "generation": 2880,
+      "best": 462.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "reason": "最优与均值继续改善，多样性0.15可接受；维持参数稳健推进。",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 152,
+        "prompt_tokens": 2870,
+        "total_tokens": 3022,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 39,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2688
+        },
+        "prompt_cache_hit_tokens": 2688,
+        "prompt_cache_miss_tokens": 182
+      }
+    },
+    {
+      "generation": 3360,
+      "best": 457.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.45,
+      "reason": "多样性跌至0.038、种群趋同，虽均值改善但需防早熟；提升变异重建多样性。",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 150,
+        "prompt_tokens": 3176,
+        "total_tokens": 3326,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 30,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2944
+        },
+        "prompt_cache_hit_tokens": 2944,
+        "prompt_cache_miss_tokens": 232
+      }
+    },
+    {
+      "generation": 3840,
+      "best": 444.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.5,
+      "reason": "多样性回到0.126但最优已停滞387代，需更强扰动打破平台；提高变异并维持较高交叉。",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 357,
+        "prompt_tokens": 3481,
+        "total_tokens": 3838,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 237,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3200
+        },
+        "prompt_cache_hit_tokens": 3200,
+        "prompt_cache_miss_tokens": 281
+      }
+    },
+    {
+      "generation": 4320,
+      "best": 444.0,
+      "crossover_rate": 0.95,
+      "mutation_rate": 0.22,
+      "reason": "高变异未能突破最优、停滞867代但多样性已充足；改为强化开发，用高交叉低变异聚焦优良结构。",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 203,
+        "prompt_tokens": 3988,
+        "total_tokens": 4191,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 81,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3712
+        },
+        "prompt_cache_hit_tokens": 3712,
+        "prompt_cache_miss_tokens": 276
+      }
+    },
+    {
+      "generation": 4800,
+      "best": 443.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.4,
+      "reason": "强化开发使均值大幅收敛但多样性降至0.015、停滞247代；适度提高变异防完全早熟。",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 175,
+        "prompt_tokens": 4347,
+        "total_tokens": 4522,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 55,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096
+        },
+        "prompt_cache_hit_tokens": 4096,
+        "prompt_cache_miss_tokens": 251
+      }
+    },
+    {
+      "generation": 5280,
+      "best": 443.0,
+      "crossover_rate": 0.8,
+      "mutation_rate": 0.55,
+      "reason": "最优长期停滞727代、多样性仍偏低，普通扰动不足；加大变异并降交叉以跳出局部最优。",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 205,
+        "prompt_tokens": 4671,
+        "total_tokens": 4876,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 86,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4480
+        },
+        "prompt_cache_hit_tokens": 4480,
+        "prompt_cache_miss_tokens": 191
+      }
+    },
+    {
+      "generation": 5760,
+      "best": 443.0,
+      "crossover_rate": 0.95,
+      "mutation_rate": 0.2,
+      "reason": "多样性已升至0.24，具备重组材料；切回强化开发，用高交叉低变异精炼新结构。",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 175,
+        "prompt_tokens": 5026,
+        "total_tokens": 5201,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 54,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4864
+        },
+        "prompt_cache_hit_tokens": 4864,
+        "prompt_cache_miss_tokens": 162
+      }
+    },
+    {
+      "generation": 6240,
+      "best": 443.0,
+      "crossover_rate": 0.75,
+      "mutation_rate": 0.6,
+      "reason": "最优停滞1687代，周期式小幅探索无法突破；进一步降低交叉、提高变异以开辟新搜索区域。",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 232,
+        "prompt_tokens": 5351,
+        "total_tokens": 5583,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 112,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5120
+        },
+        "prompt_cache_hit_tokens": 5120,
+        "prompt_cache_miss_tokens": 231
+      }
+    },
+    {
+      "generation": 6720,
+      "best": 443.0,
+      "crossover_rate": 0.92,
+      "mutation_rate": 0.28,
+      "reason": "探索后多样性0.18，进入开发精炼；保留略高变异以避免过早同质化。",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 304,
+        "prompt_tokens": 5733,
+        "total_tokens": 6037,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 187,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5504
+        },
+        "prompt_cache_hit_tokens": 5504,
+        "prompt_cache_miss_tokens": 229
+      }
+    },
+    {
+      "generation": 7200,
+      "best": 443.0,
+      "crossover_rate": 0.95,
+      "mutation_rate": 0.2,
+      "reason": "开发期均值改善偏慢，多样性仍0.15；加强交叉、降低变异以加速向优良结构收敛。",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 186,
+        "prompt_tokens": 6188,
+        "total_tokens": 6374,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 66,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 6016
+        },
+        "prompt_cache_hit_tokens": 6016,
+        "prompt_cache_miss_tokens": 172
+      }
+    },
+    {
+      "generation": 7680,
+      "best": 443.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "reason": "当前多样性0.30过高、均值反弹，需收敛；回到前期持续改进的0.9/0.3平衡设置。",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 746,
+        "prompt_tokens": 6524,
+        "total_tokens": 7270,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 623,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 6272
+        },
+        "prompt_cache_hit_tokens": 6272,
+        "prompt_cache_miss_tokens": 252
+      }
+    },
+    {
+      "generation": 8160,
+      "best": 443.0,
+      "crossover_rate": 0.95,
+      "mutation_rate": 0.2,
+      "reason": "多样性0.21、均值仍高，接近尾声需收敛；高交叉低变异聚焦优良片段，力争精炼突破。",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 233,
+        "prompt_tokens": 7421,
+        "total_tokens": 7654,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 111,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 7168
+        },
+        "prompt_cache_hit_tokens": 7168,
+        "prompt_cache_miss_tokens": 253
+      }
+    },
+    {
+      "generation": 8640,
+      "best": 443.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.4,
+      "reason": "种群多样性接近0.01，已完全同质；剩余两周期先适度探索注入变异，为末轮开发提供材料。",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 352,
+        "prompt_tokens": 7803,
+        "total_tokens": 8155,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 229,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 7552
+        },
+        "prompt_cache_hit_tokens": 7552,
+        "prompt_cache_miss_tokens": 251
+      }
+    },
+    {
+      "generation": 9120,
+      "best": 443.0,
+      "crossover_rate": 0.95,
+      "mutation_rate": 0.2,
+      "reason": "最后一周期，多样性已恢复至0.14；以高交叉低变异收敛精炼，争取末轮刷新最优。",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 158,
+        "prompt_tokens": 8304,
+        "total_tokens": 8462,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 37,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 8064
+        },
+        "prompt_cache_hit_tokens": 8064,
+        "prompt_cache_miss_tokens": 240
+      }
+    }
+  ]
+}

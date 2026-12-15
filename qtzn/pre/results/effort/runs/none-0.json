@@ -1,0 +1,481 @@
+{
+  "effort": "none",
+  "seed": 0,
+  "best": 451.0,
+  "solution": [
+    8,
+    48,
+    37,
+    1,
+    15,
+    49,
+    33,
+    20,
+    28,
+    19,
+    34,
+    35,
+    2,
+    27,
+    30,
+    21,
+    0,
+    31,
+    10,
+    4,
+    11,
+    46,
+    45,
+    50,
+    26,
+    47,
+    7,
+    25,
+    6,
+    42,
+    23,
+    22,
+    5,
+    13,
+    24,
+    17,
+    3,
+    12,
+    40,
+    18,
+    39,
+    41,
+    43,
+    16,
+    36,
+    14,
+    44,
+    32,
+    38,
+    9,
+    29
+  ],
+  "seconds": null,
+  "decisions": [
+    {
+      "generation": 0,
+      "best": 1417.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.2,
+      "reason": "初始阶段多样性高(0.96)、种群离散(cv 6.5%)，无历史反馈，沿用参考参数以维持探索广度",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 120,
+        "prompt_tokens": 729,
+        "total_tokens": 849,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 217
+      }
+    },
+    {
+      "generation": 480,
+      "best": 623.0,
+      "crossover_rate": 0.82,
+      "mutation_rate": 0.55,
+      "reason": "多样性骤降至0.068已近收敛，虽前期改善巨大但stagnation=10，需大幅提高变异、略降交叉以打散局部结构",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 124,
+        "prompt_tokens": 1007,
+        "total_tokens": 1131,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 768
+        },
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 239
+      }
+    },
+    {
+      "generation": 960,
+      "best": 542.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.4,
+      "reason": "多样性已恢复至0.21、最优继续改善13%，但均值未降(cv升至0.109)，适度回收变异、提高交叉以加强对优良片段的整合",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 126,
+        "prompt_tokens": 1290,
+        "total_tokens": 1416,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 266
+      }
+    },
+    {
+      "generation": 1440,
+      "best": 497.0,
+      "crossover_rate": 0.88,
+      "mutation_rate": 0.33,
+      "reason": "最优与均值双双改善(均值-16%)、多样性温和回落至0.15仍充足，stagnation仅4，小幅收紧变异维持整合效率",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 123,
+        "prompt_tokens": 1575,
+        "total_tokens": 1698,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 1408
+        },
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 167
+      }
+    },
+    {
+      "generation": 1920,
+      "best": 475.0,
+      "crossover_rate": 0.75,
+      "mutation_rate": 0.6,
+      "reason": "stagnation升至55、多样性停在0.15且变化近零，改善明显减弱，需强变异+降交叉注入新结构打破平台",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 121,
+        "prompt_tokens": 1858,
+        "total_tokens": 1979,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 1664
+        },
+        "prompt_cache_hit_tokens": 1664,
+        "prompt_cache_miss_tokens": 194
+      }
+    },
+    {
+      "generation": 2400,
+      "best": 474.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.28,
+      "reason": "高变异已把多样性推到0.31但均值严重退化(-31%)、最优停滞365代；应大幅降变异、提交叉以巩固精英与优良片段",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 125,
+        "prompt_tokens": 2138,
+        "total_tokens": 2263,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 1920
+        },
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 218
+      }
+    },
+    {
+      "generation": 2880,
+      "best": 468.0,
+      "crossover_rate": 0.7,
+      "mutation_rate": 0.5,
+      "reason": "均值改善32%但多样性坍缩至0.025、stagnation=347，种群已近同质，需提高变异、降低交叉重新引入边多样性",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 125,
+        "prompt_tokens": 2422,
+        "total_tokens": 2547,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2176
+        },
+        "prompt_cache_hit_tokens": 2176,
+        "prompt_cache_miss_tokens": 246
+      }
+    },
+    {
+      "generation": 3360,
+      "best": 467.0,
+      "crossover_rate": 0.88,
+      "mutation_rate": 0.3,
+      "reason": "多样性回升至0.18但均值退化-17%、最优停滞380代，探索收益递减；转回交叉主导、适度变异以逼近468附近的最优盆地",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 125,
+        "prompt_tokens": 2707,
+        "total_tokens": 2832,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2432
+        },
+        "prompt_cache_hit_tokens": 2432,
+        "prompt_cache_miss_tokens": 275
+      }
+    },
+    {
+      "generation": 3840,
+      "best": 455.0,
+      "crossover_rate": 0.85,
+      "mutation_rate": 0.26,
+      "reason": "最优降至455(4次刷新)、多样性0.23健康，但均值偏高、cv 0.143，略微收紧变异加强优良个体整合",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 121,
+        "prompt_tokens": 2990,
+        "total_tokens": 3111,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2816
+        },
+        "prompt_cache_hit_tokens": 2816,
+        "prompt_cache_miss_tokens": 174
+      }
+    },
+    {
+      "generation": 4320,
+      "best": 455.0,
+      "crossover_rate": 0.72,
+      "mutation_rate": 0.52,
+      "reason": "均值改善18%但多样性跌至0.053、最优停滞785代无刷新，已过度收敛，提高变异重启多样性",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 117,
+        "prompt_tokens": 3265,
+        "total_tokens": 3382,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3072
+        },
+        "prompt_cache_hit_tokens": 3072,
+        "prompt_cache_miss_tokens": 193
+      }
+    },
+    {
+      "generation": 4800,
+      "best": 454.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.32,
+      "reason": "进度过半，多样性恢复至0.18且最优微降至454；提高交叉、适度变异，在开发454附近盆地与保持边多样性间平衡",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 122,
+        "prompt_tokens": 3542,
+        "total_tokens": 3664,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3328
+        },
+        "prompt_cache_hit_tokens": 3328,
+        "prompt_cache_miss_tokens": 214
+      }
+    },
+    {
+      "generation": 5280,
+      "best": 454.0,
+      "crossover_rate": 0.78,
+      "mutation_rate": 0.48,
+      "reason": "均值改善7.6%但最优停滞726代、多样性回落至0.13，无法突破454；提高变异打破停滞",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 117,
+        "prompt_tokens": 3819,
+        "total_tokens": 3936,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3584
+        },
+        "prompt_cache_hit_tokens": 3584,
+        "prompt_cache_miss_tokens": 235
+      }
+    },
+    {
+      "generation": 5760,
+      "best": 452.0,
+      "crossover_rate": 0.88,
+      "mutation_rate": 0.34,
+      "reason": "最优突破至452(2次刷新)、多样性0.16尚可，但均值退化6%；提高交叉加强优良片段重组，同时保中等变异防腐",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 123,
+        "prompt_tokens": 4095,
+        "total_tokens": 4218,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3840
+        },
+        "prompt_cache_hit_tokens": 3840,
+        "prompt_cache_miss_tokens": 255
+      }
+    },
+    {
+      "generation": 6240,
+      "best": 452.0,
+      "crossover_rate": 0.92,
+      "mutation_rate": 0.22,
+      "reason": "多样性意外升到0.30且均值大幅退化(-15%)、最优停滞631代；剩余不多，应强开发：高交叉低变异收紧到精英邻域",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 126,
+        "prompt_tokens": 4372,
+        "total_tokens": 4498,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096
+        },
+        "prompt_cache_hit_tokens": 4096,
+        "prompt_cache_miss_tokens": 276
+      }
+    },
+    {
+      "generation": 6720,
+      "best": 452.0,
+      "crossover_rate": 0.75,
+      "mutation_rate": 0.5,
+      "reason": "均值改善28%但多样性塌至0.015、最优停滞1111代，种群完全同质化；提高变异重启多样性以避免早熟",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 121,
+        "prompt_tokens": 4654,
+        "total_tokens": 4775,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4480
+        },
+        "prompt_cache_hit_tokens": 4480,
+        "prompt_cache_miss_tokens": 174
+      }
+    },
+    {
+      "generation": 7200,
+      "best": 452.0,
+      "crossover_rate": 0.92,
+      "mutation_rate": 0.2,
+      "reason": "剩余仅2399代，多样性已回升0.17但均值与最优均无改善；最后阶段放弃均值、专注高交叉低变异的精细收敛以冲击452",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 126,
+        "prompt_tokens": 4931,
+        "total_tokens": 5057,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4736
+        },
+        "prompt_cache_hit_tokens": 4736,
+        "prompt_cache_miss_tokens": 195
+      }
+    },
+    {
+      "generation": 7680,
+      "best": 452.0,
+      "crossover_rate": 0.8,
+      "mutation_rate": 0.42,
+      "reason": "高交叉下多样性仍0.17、最优停滞2071代且均值无改善，说明种群陷入同一盆地；剩余不足2000代，改以中等变异做最后扰动",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 5214,
+        "total_tokens": 5342,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4992
+        },
+        "prompt_cache_hit_tokens": 4992,
+        "prompt_cache_miss_tokens": 222
+      }
+    },
+    {
+      "generation": 8160,
+      "best": 452.0,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.3,
+      "reason": "均值小幅改善2%、多样性0.15稳定但最优停滞2551代；剩余1439代，回归交叉主导的中等变异维持搜索不强求突变",
+      "strategy": "maintain",
+      "usage": {
+        "completion_tokens": 123,
+        "prompt_tokens": 5498,
+        "total_tokens": 5621,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5248
+        },
+        "prompt_cache_hit_tokens": 5248,
+        "prompt_cache_miss_tokens": 250
+      }
+    },
+    {
+      "generation": 8640,
+      "best": 452.0,
+      "crossover_rate": 0.78,
+      "mutation_rate": 0.55,
+      "reason": "最后959代，多样性已降至0.043、最优停滞3031代；因保持精英，末端用高变异做最后一次局部跳出尝试",
+      "strategy": "explore",
+      "usage": {
+        "completion_tokens": 120,
+        "prompt_tokens": 5775,
+        "total_tokens": 5895,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5504
+        },
+        "prompt_cache_hit_tokens": 5504,
+        "prompt_cache_miss_tokens": 271
+      }
+    },
+    {
+      "generation": 9120,
+      "best": 452.0,
+      "crossover_rate": 0.92,
+      "mutation_rate": 0.22,
+      "reason": "仅剩479代，高变异未带来任何最优突破且均值恶化40%；最后一周期回归高交叉低变异，确保输出收敛到已知最优452",
+      "strategy": "exploit",
+      "usage": {
+        "completion_tokens": 122,
+        "prompt_tokens": 6050,
+        "total_tokens": 6172,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5888
+        },
+        "prompt_cache_hit_tokens": 5888,
+        "prompt_cache_miss_tokens": 162
+      }
+    }
+  ]
+}

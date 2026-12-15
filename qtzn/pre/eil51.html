@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eil51 · GA 调参周期对照</title>
+<style>
+body{margin:auto;max-width:1480px;color:#132d41;font:16px/1.6 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+#figure{position:relative;cursor:crosshair}
+svg{display:block;width:100%;height:auto}
+#focus{position:absolute;top:13%;bottom:11%;width:4.15625%;background:#3281dd12;box-shadow:inset 0 0 0 1.5px #1e5ca395;pointer-events:none}
+section{margin:0 2.4% 2em}
+nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:.6em 0;border-top:1px solid #dfe7ee}
+input{flex:1;min-width:100px;accent-color:#1264ce}
+button{color:inherit;background:white;border:1px solid #cad6de;border-radius:7px;font:inherit;padding:4px 14px;cursor:pointer}
+button:disabled{opacity:.4}
+#cards{display:grid;gap:1em;grid-template-columns:repeat(2,1fr)}
+article{padding:.8em 1em;background:#f5f8fb;border-radius:8px}
+#cards article:first-child{grid-column:1/-1}h3,p{margin:0} p{margin-top:.5em}
+@media(max-width:760px){#cards{grid-template-columns:1fr}#figure{min-width:950px}header{overflow:auto}}
+@media print{section,#focus{display:none}@page{size:landscape;margin:0}}
+</style>
+<header><div id="figure">{{chart}}<div id="focus"></div></div></header>
+<section>
+<nav><strong id="period"></strong><button id="prev">上一段</button>
+<input id="slider" type="range" min="0" max="19" value="7" aria-label="选择调参周期">
+<button id="next">下一段</button></nav>
+<div id="cards" aria-live="polite"></div>
+</section>
+<script>
+const groups = __PERIODS__;
+const el = id => document.getElementById(id);
+const slider = el('slider');
+const label = {explore:'探索', exploit:'开发', maintain:'维持'};
+const names = ['固定参数','人工规则','__MODEL__'];
+const colors = ['#495872','#a05198','#1264ce'];
+function select(index){
+  const i = Math.max(0,Math.min(19,index));
+  const {start,end} = groups[0][i];
+  slider.value = i;
+  el('prev').disabled = i === 0;
+  el('next').disabled = i === 19;
+  el('period').textContent = '周期 '+(i+1)+' / 20　 第 '+start+' – '+end+' 代';
+  el('focus').style.left = (212 + 1330*start/9599)/16+'%';
+  el('cards').replaceChildren(...[2,0,1].map(k=>{
+    const d=groups[k][i], card=document.createElement('article');
+    const title=document.createElement('h3');
+    title.style.color=colors[k];
+    title.textContent=names[k]+'　'+(label[d.strategy]||'')+'　'+d.before+' → '+d.after;
+    card.append(title);
+    const metrics=document.createElement('div');
+    metrics.textContent='交叉 '+d.crossover_rate.toFixed(2)+'　变异 '+d.mutation_rate.toFixed(2)+'　平均多样性 '+d.diversity.toFixed(3);
+    card.append(metrics);
+    if(d.strategy){
+      const reason=document.createElement('p');
+      reason.textContent=d.reason;
+      card.append(reason);
+    }
+    return card;
+  }));
+}
+el('figure').onclick = e=>{
+  const box=el('figure').getBoundingClientRect();
+  const x=(e.clientX-box.left)*1600/box.width;
+  if(x>=212 && x<=1542) select(Math.floor((x-212)/1330*9599/480));
+};
+el('prev').onclick=()=>select(+slider.value-1);
+el('next').onclick=()=>select(+slider.value+1);
+slider.oninput=()=>select(+slider.value);
+select(7);
+</script>
+</html>
