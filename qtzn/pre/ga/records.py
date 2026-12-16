@@ -11,8 +11,8 @@ from .prompts import SYSTEM, TSP_CONTEXT
 from .tsp import TSP, known_optimum
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
-FIGURES = ROOT / "figures"
+RESULTS = ROOT / "results" / "exp1"
+FIGURES = ROOT / "figures" / "exp1"
 INSTANCES = ("berlin52", "pr76", "rat99", "kroC100", "kroD100", "eil101", "lin105")
 GROUPS = ("Fixed", "Adaptive", "LLM")
 SEEDS = range(5)

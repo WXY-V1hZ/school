@@ -138,7 +138,7 @@ class FrameworkTests(unittest.TestCase):
         from tempfile import TemporaryDirectory
         from ga.tsp import known_optimum
 
-        data = Path(__file__).parent / "data"
+        data = Path(__file__).resolve().parents[1] / "data"
         instances = list(data.glob("*.tsp"))
         self.assertEqual(len(instances), 14)
         for path in instances:

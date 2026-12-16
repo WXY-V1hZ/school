@@ -33,4 +33,4 @@
 
 验证中，候选规则比旧规则平均低 2.57 个百分点，但比固定 0.2 高 1.13 个百分点。相对全程 0.3 仅低 0.35 个百分点，且首段概率也不同，不能单独归因于停滞判断。保留选定规则作为人工对照，固定 0.2 仍是重要基准。剩余 7 个实例可用于正式测试，避免用验证结果反复选参。
 
-在 qtzn/pre 下依次运行 `uv run python calibrate_adaptive.py profile`、`uv run python calibrate_adaptive.py grid`、`uv run python calibrate_adaptive.py validation`。对应的 CSV 记录每次搜索的最终值、Gap、触发次数和各检查点停滞代数。threshold 为 0 表示固定组。grid 不重复运行 profile 中的旧规则。
+在 qtzn/pre 下依次运行 `uv run python -m experiments.exp1.calibrate_adaptive profile`、`uv run python -m experiments.exp1.calibrate_adaptive grid`、`uv run python -m experiments.exp1.calibrate_adaptive validation`。对应的 CSV 记录每次搜索的最终值、Gap、触发次数和各检查点停滞代数。threshold 为 0 表示固定组。grid 不重复运行 profile 中的旧规则。

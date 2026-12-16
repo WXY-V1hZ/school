@@ -8,7 +8,7 @@
 2. AlphaEvolve 如何突破这些限制？
 3. 当系统能够进化更加复杂的程序后，它取得了哪些新的成果？
 
-建议对照着[论文原文](</home/v1hz/Projects/school/qtzn/pre/papers/AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery.pdf>)阅读。
+建议对照着[论文原文](<../papers/AlphaEvolve: A Coding Agent for Scientific and Algorithmic Discovery.pdf>)阅读。
 
 ---
 
@@ -2261,7 +2261,7 @@ AlphaEvolve：
 
 Related Work 中提到了 **Surina 等人的工作**，他们进一步将基于强化学习的持续微调加入了进化流程。
 
-这正是你目录中另一篇论文 [Refining Hybrid Genetic Search for CVRP via Reinforcement Learning-Finetuned LLM](</home/v1hz/Projects/school/qtzn/pre/papers/Refining Hybrid Genetic Search for CVRP via Reinforcement Learning-Finetuned LLM.pdf>) 所涉及的研究方向。
+这正是你目录中另一篇论文 [Refining Hybrid Genetic Search for CVRP via Reinforcement Learning-Finetuned LLM](<../papers/Refining Hybrid Genetic Search for CVRP via Reinforcement Learning-Finetuned LLM.pdf>) 所涉及的研究方向。
 
 也就是说，程序进化与模型训练还可以进一步结合。
 

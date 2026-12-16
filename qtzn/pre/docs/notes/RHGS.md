@@ -14,7 +14,7 @@
 
 > 大模型能否自动设计遗传算法的交叉和变异算子？
 
-建议对照着[论文原文](</home/v1hz/Projects/school/qtzn/pre/papers/Refining Hybrid Genetic Search for CVRP via Reinforcement Learning-Finetuned LLM.pdf>)阅读。我们按照原文顺序，重点理解作者的研究动机、强化学习训练框架、奖励机制、算子优化方式和实验结论。
+建议对照着[论文原文](<../papers/Refining Hybrid Genetic Search for CVRP via Reinforcement Learning-Finetuned LLM.pdf>)阅读。我们按照原文顺序，重点理解作者的研究动机、强化学习训练框架、奖励机制、算子优化方式和实验结论。
 
 ---
 
@@ -2756,7 +2756,7 @@ RFTHGS 提出的方法可以合理地迁移到变异算子设计。
 
 # 二十八、这篇论文如何回答你的第一个课堂研讨问题？
 
-现在我们重新回到你的 [TASK.md](</home/v1hz/Projects/school/qtzn/pre/TASK.md>)。
+现在我们重新回到你的 [TASK.md](<../TASK.md>)。
 
 > **大模型能否自动设计遗传算法的交叉和变异算子？**  
 > 传统 GA 使用预先设计的算子，而 LLM 是否可以根据优化问题的特征，提出新的算子并生成相应代码？

@@ -6,10 +6,13 @@ from multiprocessing import get_context
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from calibrate import INSTANCES
 from ga.core import Action, run
+from ga.records import RESULTS, ROOT
 from ga.tsp import TSP, baseline, known_optimum
 
+from .calibrate import INSTANCES
+
+OUT = RESULTS / "adaptive"
 FIXED = (0, 0.2)
 OLD = (10, 0.4)
 SELECTED = (10, 0.3)
@@ -18,7 +21,7 @@ GRID = [pair for pair in product((10, 180, 960), (0.1, 0.3, 0.4, 0.6)) if pair !
 
 def measure(job):
     (threshold, rate), name, seed = job
-    path = Path(f"data/{name}.tsp")
+    path = ROOT / "data" / f"{name}.tsp"
     problem = TSP.from_tsplib(path)
     optimal = known_optimum(path)
     normal, changed = Action(0.9, 0.2), Action(0.9, rate)
@@ -49,11 +52,11 @@ if __name__ == "__main__":
         names, seeds = ("eil76", "kroB100", "ch130"), range(10, 15)
         configs = [FIXED, OLD, SELECTED, (0, SELECTED[1])]
 
-    Path("results").mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=12, mp_context=get_context("spawn")) as pool:
-        with NamedTemporaryFile("w", dir="results", newline="", delete=False) as f:
+        with NamedTemporaryFile("w", dir=OUT, newline="", delete=False) as f:
             writer = csv.writer(f)
             writer.writerow(["instance", "seed", "threshold", "rate", "best", "gap", "triggers",
                              *(f"stall_{g}" for g in range(480, 9600, 480))])
             writer.writerows(pool.map(measure, product(configs, names, seeds)))
-        Path(f.name).replace(f"results/adaptive-{phase}.csv")
+        Path(f.name).replace(OUT / f"adaptive-{phase}.csv")

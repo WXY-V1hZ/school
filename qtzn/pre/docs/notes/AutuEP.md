@@ -1,6 +1,6 @@
 上一篇论文验证了让 LLM 阅读优化日志、动态调整步长的可行性。这篇 AutoEP 则进一步研究如何让 LLM 理解算法的搜索状态，并据此制定系统性的调参策略。
 
-而且，它直接对应你在 [TASK.md](</home/v1hz/Projects/school/qtzn/pre/TASK.md>) 中的第二个研讨问题。
+而且，它直接对应你在 [TASK.md](<../TASK.md>) 中的第二个研讨问题。
 
 > 大模型能否自动调整遗传算法的参数？  
 > GA 在初期需要较强的探索能力，后期需要较强的局部开发能力。LLM 能否根据种群多样性、适应度变化，动态调整交叉概率和变异概率？
@@ -4500,8 +4500,8 @@ GA + AutoEP：3.1 分钟
 
 现在我们重新回到你刚刚读完的那篇论文。
 
-- Custode 等人的 [An Investigation on the Use of Large Language Models for Hyperparameter Tuning in Evolutionary Algorithms](</home/v1hz/Projects/school/qtzn/pre/papers/An Investigation on the Use of Large Language Models for Hyperparameter Tuning in Evolutionary Algorithms.pdf>)
-- Xu 等人的 [AutoEP](</home/v1hz/Projects/school/qtzn/pre/papers/AutoEP: LLMs-Driven Automation of Hyperparameter Evolution for Metaheuristic Algorithms.pdf>)
+- Custode 等人的 [An Investigation on the Use of Large Language Models for Hyperparameter Tuning in Evolutionary Algorithms](<../papers/An Investigation on the Use of Large Language Models for Hyperparameter Tuning in Evolutionary Algorithms.pdf>)
+- Xu 等人的 [AutoEP](<../papers/AutoEP: LLMs-Driven Automation of Hyperparameter Evolution for Metaheuristic Algorithms.pdf>)
 
 这两篇论文放在一起可以形成一条非常清晰的研究脉络。
 

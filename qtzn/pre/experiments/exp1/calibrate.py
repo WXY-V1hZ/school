@@ -7,8 +7,10 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from ga.core import Action, run
+from ga.records import RESULTS, ROOT
 from ga.tsp import TSP, baseline, known_optimum
 
+OUT = RESULTS / "calibration"
 INSTANCES = ("eil51", "st70", "kroA100", "pr107")
 SIZES = (11, 21, 41, 81, 161)
 BUDGETS = (6400, 12000, 24000, 48000, 96000)
@@ -16,7 +18,7 @@ BUDGETS = (6400, 12000, 24000, 48000, 96000)
 
 def measure(job):
     name, size, seed, budgets = job
-    path = Path(f"data/{name}.tsp")
+    path = ROOT / "data" / f"{name}.tsp"
     problem = TSP.from_tsplib(path)
     optimum = known_optimum(path)
 
@@ -42,11 +44,11 @@ if __name__ == "__main__":
     budgets = (12000, 24000, 48000, 96000, 144000, 192000) if extended else BUDGETS
     jobs = product(INSTANCES, sizes, range(5), [budgets])
     output = "calibration-extended" if extended else "calibration"
-    Path("results").mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=10, mp_context=get_context("spawn")) as pool:
-        with NamedTemporaryFile("w", dir="results", newline="", delete=False) as f:
+        with NamedTemporaryFile("w", dir=OUT, newline="", delete=False) as f:
             writer = csv.writer(f)
             writer.writerow(("instance", "seed", "size", "generation", "evaluations", "best", "gap"))
             for rows in pool.map(measure, jobs):
                 writer.writerows(rows)
-        Path(f.name).replace(f"results/{output}.csv")
+        Path(f.name).replace(OUT / f"{output}.csv")

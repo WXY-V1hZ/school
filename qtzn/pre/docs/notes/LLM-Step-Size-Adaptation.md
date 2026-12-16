@@ -1,6 +1,6 @@
 我们一起通读这篇论文。我会按照论文原本的章节顺序，结合公式、算法流程、实验图表来讲解，同时补充必要的背景知识，以及作者没有充分解释的地方。
 
-建议你在旁边打开[论文原文](</home/v1hz/Projects/school/qtzn/pre/papers/An Investigation on the Use of Large Language Models for Hyperparameter Tuning in Evolutionary Algorithms.pdf>)，对照着看。
+建议你在旁边打开[论文原文](<../papers/An Investigation on the Use of Large Language Models for Hyperparameter Tuning in Evolutionary Algorithms.pdf>)，对照着看。
 
 # 一、先从整体上认识这篇论文
 

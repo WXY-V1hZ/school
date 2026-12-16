@@ -2,12 +2,13 @@ import argparse
 import csv
 import json
 from math import log1p
+from pathlib import Path
 from statistics import fmean
 
 from ga.analysis import periods as decision_periods, replay
 from ga.control import EFFORTS
 from ga.graphics import Canvas
-from ga.records import END, FIGURES, RESULTS, ROOT, STEPS
+from ga.records import END, FIGURES, RESULTS, STEPS
 
 COLORS = ("#495872", "#a05198", "#1264ce")
 INK, MUTED = "#132d41", "#51677a"
@@ -96,7 +97,7 @@ def render(effort, output=FIGURES / "effort", data=RESULTS / "effort"):
     target = output / effort
     target.mkdir(parents=True, exist_ok=True)
     (target / "eil51.svg").write_text(svg)
-    template = (ROOT / "eil51.html").read_text()
+    template = (Path(__file__).parent / "templates" / "eil51.html").read_text()
     payload = json.dumps(details, ensure_ascii=False).replace("<", r"\u003c")
     html = template.replace("__MODEL__", model).replace("__PERIODS__", payload).replace("{{chart}}", svg)
     (target / "eil51.html").write_text(html)

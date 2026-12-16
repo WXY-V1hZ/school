@@ -49,7 +49,7 @@ def baseline_lengths(group):
         "fixed": ("profile", "0", "0.2"),
         "adaptive": ("grid", "10", "0.3"),
     }[group]
-    with (RESULTS / f"adaptive-{file}.csv").open() as f:
+    with (RESULTS / "adaptive" / f"adaptive-{file}.csv").open() as f:
         rows = [(int(r["seed"]), int(float(r["best"]))) for r in csv.DictReader(f)
                 if (r["instance"], r["threshold"], r["rate"]) == ("eil51", threshold, rate)]
     if sorted(seed for seed, _ in rows) != list(SEEDS):

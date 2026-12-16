@@ -1,1 +1,0 @@
-python3 -c 'from pathlib import Path; [p.write_text(p.read_text().replace(r"\[","$$").replace(r"\]","$$").replace(r"\(","$").replace(r"\)","$")) for p in Path("read").glob("*.md")]'

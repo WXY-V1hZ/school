@@ -2,7 +2,7 @@
 
 在 7 个独立测试实例上，人工规则 Adaptive 的平均最终 Gap 最低（8.82%），其次是 Fixed（9.51%）和 LLM（10.64%）。High 在 eil51 校准时领先于其他思考档位，但这次独立测试没有显示出相对两组传统基线的稳定优势。
 
-[课堂展示图](../../figures/formal/formal.pdf) · [逐次得分](scores.csv) · [分组统计](summary.csv) · [配对比较](comparisons.csv) · [收敛数据](convergence.csv) · [模型决策](decisions.csv)
+[课堂展示图](../../../figures/exp1/formal/formal.pdf) · [逐次得分](scores.csv) · [分组统计](summary.csv) · [配对比较](comparisons.csv) · [收敛数据](convergence.csv) · [模型决策](decisions.csv)
 
 ## 最终 Gap
 
@@ -41,4 +41,4 @@ LLM 在 berlin52 和 eil101 上取得最低平均 Gap。在 35 个相同实例�
 - Fixed 始终使用 0.9 交叉率和 0.2 变异率。Adaptive 每 480 代检查一次，连续至少 10 代未改善时变异率取 0.3，否则取 0.2。
 - DeepSeek Flash 使用 Basic 提示词和 High 思考强度，从第 0 代开始每 480 代调整两个概率。每次 20 个决策点，最后一段为 479 代。已知最优值只用于评分。GA 种子相同可保证同一起始种群，模型输出仍有随机性。
 - 105 次运行均核验了目标值、访问合法性、初始统计量与检查点。eil101 的种子 0 首次模型请求未得到恰好一个有效工具调用，在第一个决策生效前终止。该组以原配置补跑一次。用量只含有效运行，未计失败请求的潜在费用。
-- 在 qtzn/pre 下用 `uv run python analyze_formal.py` 和 `uv run python plot_formal.py` 离线重建统计表和 SVG。实验入口为 `uv run python experiment.py baselines` 和 `uv run python experiment.py llm`。两者跳过已保存的运行，模型组缺失时会发起付费请求。
+- 在 qtzn/pre 下用 `uv run python -m experiments.exp1.analyze_formal` 和 `uv run python -m experiments.exp1.plot_formal` 离线重建统计表和 SVG。实验入口为 `uv run python -m experiments.exp1.experiment baselines` 和 `uv run python -m experiments.exp1.experiment llm`。两者跳过已保存的运行，模型组缺失时会发起付费请求。

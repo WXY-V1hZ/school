@@ -36,4 +36,4 @@ def render(root):
 
 
 if __name__ == "__main__":
-    render(Path(__file__).resolve().parent / "figures")
+    render(Path(__file__).resolve().parents[1] / "figures" / "exp1")
