@@ -1,0 +1,13 @@
+model name	: 13th Gen Intel(R) Core(TM) i5-13500HX
+Threads available: 20 | RAM: 31.0 GiB | Compiler: 16.2.1 20261029 (Red Hat 16.2.1-3)
+L1d/L2/L3 (KiB): 48 / 1280 / 24576
+N=1024 | runs=3 | block=32 | seed=42 | single thread
+Algorithm            Run 1      Run 2      Run 3    Mean(s)    Speedup    GFLOPS   Check
+Baseline          2.858967   2.796051   2.697037   2.784018      1.00x     0.771   REF
+Unroll 1x4        0.706347   0.698435   0.692896   0.699226      3.98x     3.071   PASS
+Register 1x4      0.786172   0.766471   0.776658   0.776434      3.59x     2.766   PASS
+Register 4x4      0.447266   0.416808   0.442941   0.435672      6.39x     4.929   PASS
+IKJ               0.135591   0.137404   0.141044   0.138013     20.17x    15.560   PASS
+Blocking          0.145929   0.144130   0.144148   0.144735     19.24x    14.837   PASS
+Combined          0.117087   0.117072   0.117207   0.117122     23.77x    18.335   PASS
+output/check.csv
