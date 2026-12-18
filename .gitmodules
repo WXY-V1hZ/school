@@ -1,0 +1,3 @@
+[submodule "qtzn/pre"]
+	path = qtzn/pre
+	url = https://github.com/WXY-V1hZ/when-ga-meets-llm.git
