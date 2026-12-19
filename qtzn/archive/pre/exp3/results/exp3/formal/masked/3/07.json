@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**规则：锚定多尺度三弧拼环（AM3AR）**\n\n1. 固定 `tour[0]` 为表示锚点，消除旋转造成的重复表示；返回前用锚点两侧标签的大小关系统一朝向。这里的标签比较只用于字符串规范化，不假设编号具有几何意义。\n2. 在环上选两个内部切点，把排列分成三个非空连续弧 \\(A,B,C\\)。切点采用三种随机尺度：\n   - 单点/近端点弧：使 \\(B\\) 或 \\(C\\) 长度为 1，偏向小范围改动；\n   - 短弧：限制被交换弧的长度，保留一个很长的连续块；\n   - 宽尺度：在全部合法切点中随机，允许远距离重组。\n3. 将三段重拼为 `A + C' + B'`，其中 `C'`、`B'` 各自可独立反向。因为环是无向的，整段反向不会改变段内无向邻接，只改变三个接缝，因此保留了 \\(n-3\\) 条旧邻接，只引入新的边界连接。\n4. 随机选择四种反向组合之一；若结果与原环的边集相同，则换下一种组合。对 \\(n\\ge4\\)，不反向的 `A+C+B` 必然给出不同无向环，故有确定退化出口。该检查只判断结构等价，不做任何权重、评分或局部搜索。\n\n**与已知机制的关系**\n\n它属于 3-opt/Or-opt 一类的三段重连，与 2-opt 的“切两边、翻转一段”和双桥的“切四边、重排四段”相邻。区别在于：使用多尺度切点、允许各段独立反向但不改变段内无向边、固定锚点并规范化朝向，并在返回前结构性地排除等价环。它不依赖任何评分，因此不能判断哪条邻接“更有价值”，只能以“尽量多保留连续弧内邻接”作为代理。\n\n**反例与退化条件**\n\n- \\(n=3\\) 时所有哈密顿无向环都等价，数学上不可能产生不同环；函数原样返回。\n- \\(n=4,5\\) 时单元素弧反向无效，不同重连模式可能互相等价，甚至退化为一次 2-opt；边集比较会跳过与输入等价的候选。\n- 若真正有价值的邻接恰好位于三个切点，本次更新会破坏它们；无权重信息时无法避免。\n- 需要一次改变四条以上边界的最优移动不保证单步可达，但重复迭代可从不同切点逐步到达。\n- 无外部状态，故只能避免“与当前输入等价”，不能保证不与更早历史中的某个环重复。\n- 大 \\(n\\) 下每次进行 \\(O(n)\\) 的边集比较；这是结构化去重的代价。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # n == 3 时所有无向哈密顿环都等价，无法产生不同环。\n    if n == 3:\n        return tuple(tour)\n\n    # 选择两个内部切点 1 <= p < q <= n-1，\n    # 使 A、B、C 三段都非空。\n    cut_mode = rng.randrange(3)\n\n    if cut_mode == 0:\n        # 单点弧模式：让 B 或 C 长度为 1。\n        p = 1 + rng.randrange(n - 2)\n        if rng.randrange(2) == 0:\n            q = p + 1\n        else:\n            q = n - 1\n\n    elif cut_mode == 1:\n        # 短弧模式：让交换弧尽量短，保留一个长连续块。\n        p = 1 + rng.randrange(n - 2)\n        cap = n // 4\n        if cap < 1:\n            cap = 1\n        room = n - 1 - p\n        if room > cap:\n            room = cap\n        # q = p + 1 + rng.randrange(room)\n        q = p + 1 + rng.randrange(room)\n\n    else:\n        # 宽尺度模式：在全部合法切点中随机取一个偏斜分布。\n        p = 1 + rng.randrange(n - 2)\n        q = p + 1 + rng.randrange(n - 1 - p)\n\n    A = tour[:p]\n    B = tour[p:q]\n    C = tour[q:]\n\n    # 原环的无向边集，用于排除等价输出。\n    old_edges = set()\n    for i in range(n):\n        u = tour[i]\n        if i + 1 == n:\n            v = tour[0]\n        else:\n            v = tour[i + 1]\n        if u > v:\n            u, v = v, u\n        old_edges.add((u, v))\n\n    # 四种段内方向组合：\n    # A+C+B, A+rev(C)+B, A+C+rev(B), A+rev(C)+rev(B)\n    start_mode = rng.randrange(4)\n\n    for k in range(4):\n        mode = (start_mode + k) % 4\n\n        if mode == 0:\n            cand = A + C + B\n        elif mode == 1:\n            cand = A + C[::-1] + B\n        elif mode == 2:\n            cand = A + C + B[::-1]\n        else:\n            cand = A + C[::-1] + B[::-1]\n\n        new_edges = set()\n        for i in range(n):\n            u = cand[i]\n            if i + 1 == n:\n                v = cand[0]\n            else:\n                v = cand[i + 1]\n            if u > v:\n                u, v = v, u\n            new_edges.add((u, v))\n\n        if new_edges != old_edges:\n            # 以 cand[0] 为锚点统一反向表示。\n            # 标签比较只作无向环的规范化，不表示几何信息。\n            if cand[1] > cand[-1]:\n                cand = (cand[0],) + cand[:0:-1]\n            return tuple(cand)\n\n    # n >= 4 时理论上不会到达这里；保底仍返回 A+C+B。\n    cand = A + C + B\n    if cand[1] > cand[-1]:\n        cand = (cand[0],) + cand[:0:-1]\n    return tuple(cand)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 17181,
+    "prompt_tokens": 197,
+    "total_tokens": 17378,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 15751,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 79.22967172800054,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

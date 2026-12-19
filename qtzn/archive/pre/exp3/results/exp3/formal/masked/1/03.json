@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "## 生成规则：锚段边界回用重植\n\n把环看成首尾相接的无向邻接集合。每次更新只观察排列本身：\n\n1. 对当前环随机旋转，取一段连续锚段 \\(B\\)，长度为 \\(k\\)。\\(k\\) 在 \\([1,n-3]\\) 上按截断几何分布选取，偏向短段，使多数时候只移动一个或少数几个位置。\n2. 删除 \\(B\\) 后，剩余部分 \\(R\\) 至少有 3 个顶点。在 \\(R\\) 的线性相邻缺口 \\(R_j|R_{j+1}\\) 中选一个插入位置；不选删除后新暴露的闭合边 \\(R_{-1}|R_0\\)，以免直接复原。\n3. 以 1/3 概率优先选 \\(R\\) 的两端缺口，否则均匀选缺口。若缺口位于两端，则强制反转 \\(B\\) 后插入，使新接缝复用一条原有切口邻接；若位于内部，则随机决定是否反转。反转不会破坏 \\(B\\) 内部的任何无向邻接，只改变与外部连接的两个边界。\n4. 用无向边集合检查新环是否与旧环旋转或反向等价；若等价则重试，最多 12 次。\n5. 若重试均失败，则随机交换环上一对相邻顶点。对 \\(n\\ge4\\)，该交换必然改变无向邻接集合。\n\n因此本规则通常只破坏 2 或 3 条旧邻接，同时保留其余邻接；两端回用模式破坏 2 条，内部重植模式破坏 3 条。它不读取任何边权，也不比较候选的质量。\n\n## 与已知机制的关系\n\n- 与 **Or-opt/段重定位**、受约束的 **3-opt** 相近：移动连续段但保留段内边。\n- 与 **2-opt** 不同：不是简单反转整段，而是把段移入另一缺口；段内无向邻接保持不变。\n- 与 **double-bridge/4-opt** 相比更温和，只涉及一个锚段和至多三个剪接点。\n- “两端缺口强制反转以复用旧边界”和“等价拒绝 + 相邻交换保底”是本规则额外加入的约束。\n\n## 可能的反例与退化条件\n\n- **\\(n=3\\)**：三个标签只有一个无向哈密顿环，所有排列都旋转或反向等价，数学上不可能产生非等价输出；此时只能返回原环。\n- **\\(n=4\\)**：只有三个不同的无向环。随机重植可能撞回等价类，但保底相邻交换仍能给出不同环。\n- 若被破坏的两三条邻接恰好都是“有价值邻接”，本规则无法识别，因为它们没有权重信息；这是纯结构变异器的固有限制。\n- 单顶点锚段的“反转”没有效果；两端缺口强制反转只对长度大于 1 的段产生方向差异。\n- 几何偏置使长段移动较罕见，适合强调邻接保留；需要大跨度扰动时由小概率长段或回退交换提供。\n- 输入假定是合法排列元组；对无效输入不做修复。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # n = 3 时所有无向环都等价，无法产生非等价输出。\n    if n <= 3:\n        return tuple(tour)\n\n    # 当前环的无向邻接集合。\n    original_edges = set()\n    for i in range(n):\n        a = tour[i]\n        b = tour[(i + 1) % n]\n        if a < b:\n            original_edges.add((a, b))\n        else:\n            original_edges.add((b, a))\n\n    # 最多尝试若干次，拒绝与旧环等价的候选。\n    for _ in range(12):\n        # 截断几何分布：短段概率高，最大为 n-3，保证剩余至少 3 个顶点。\n        max_k = n - 3\n        k = 1\n        while k < max_k and rng.randrange(3) == 0:\n            k += 1\n\n        # 随机旋转，使锚段位于当前线性表示的开头。\n        s = rng.randrange(n)\n        q = list(tour[s:]) + list(tour[:s])\n        block = q[:k]\n        rem = q[k:]\n        m = len(rem)\n\n        # 1/3 概率优先选剩余链的两端缺口，否则均匀选择内部缺口。\n        # 可插入缺口为 rem[j] 与 rem[j+1]，j = 0 .. m-2；\n        # 不选择删除锚段后形成的闭合边 rem[-1] 与 rem[0]。\n        if rng.randrange(3) == 0:\n            if rng.randrange(2) == 0:\n                j = 0\n            else:\n                j = m - 2\n        else:\n            j = rng.randrange(m - 1)\n\n        flip = (rng.randrange(2) != 0)\n\n        # 在两端缺口处强制反转锚段，以复用一条原有切口邻接。\n        if j == 0 or j == m - 2:\n            flip = True\n\n        if flip:\n            candidate = rem[:j + 1] + block[::-1] + rem[j + 1:]\n        else:\n            candidate = rem[:j + 1] + block + rem[j + 1:]\n\n        # 计算候选环的无向邻接集合。\n        candidate_edges = set()\n        for i in range(n):\n            a = candidate[i]\n            b = candidate[(i + 1) % n]\n            if a < b:\n                candidate_edges.add((a, b))\n            else:\n                candidate_edges.add((b, a))\n\n        # 对简单环而言，无向边集不同即不旋转/反向等价。\n        if candidate_edges != original_edges:\n            return tuple(candidate)\n\n    # 保底：交换环上一对相邻顶点。对 n >= 4 必然改变无向边集。\n    result = list(tour)\n    i = rng.randrange(n)\n    j = (i + 1) % n\n    result[i], result[j] = result[j], result[i]\n    return tuple(result)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 13576,
+    "prompt_tokens": 197,
+    "total_tokens": 13773,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 12182,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 63.74481408700012,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

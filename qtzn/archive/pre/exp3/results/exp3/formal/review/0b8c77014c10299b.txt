@@ -1,0 +1,76 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    original = tuple(tour)
+    t = list(original)
+
+    for _ in range(12):
+        if n == 4:
+            c = rng.randrange(n)
+            cuts = [c, (c + 2) % n]
+            k = 2
+        else:
+            if rng.randrange(100) < 35:
+                k = 2
+            else:
+                k = 3
+
+            cuts = []
+            while len(cuts) < k:
+                e = rng.randrange(n)
+                if e not in cuts:
+                    cuts.append(e)
+
+            if k == 2:
+                a, b = cuts
+                d = (b - a) % n
+                if d < 2 or n - d < 2:
+                    continue
+
+        cuts.sort()
+        k = len(cuts)
+
+        blocks = []
+        for i in range(k):
+            a = cuts[i]
+            b = cuts[(i + 1) % k]
+            length = (b - a) % n
+            block = []
+            for q in range(1, length + 1):
+                block.append(t[(a + q) % n])
+            blocks.append(block)
+
+        anchor = rng.randrange(k)
+        blocks = blocks[anchor:] + blocks[:anchor]
+
+        for j in range(1, k):
+            if rng.randrange(2) == 0:
+                blocks[j] = blocks[j][::-1]
+
+        order = list(range(1, k))
+        for i in range(len(order) - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        seq = []
+        seq.extend(blocks[0])
+        for idx in order:
+            seq.extend(blocks[idx])
+
+        candidate = tuple(seq)
+
+        po = original.index(0)
+        pc = candidate.index(0)
+        ro = original[po:] + original[:po]
+        rc = candidate[pc:] + candidate[:pc]
+        rr = (ro[0],) + ro[:0:-1]
+
+        if rc != ro and rc != rr:
+            return candidate
+
+    s = rng.randrange(n - 1)
+    fallback = list(original)
+    fallback[s], fallback[s + 1] = fallback[s + 1], fallback[s]
+    return tuple(fallback)

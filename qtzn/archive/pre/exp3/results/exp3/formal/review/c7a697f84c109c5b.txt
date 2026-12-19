@@ -1,0 +1,240 @@
+def mutate(tour, rng):
+    n = len(tour)
+    base = list(tour)
+
+    if n <= 3:
+        return tuple(tour)
+
+    def rand_below(k):
+        return int(rng.random() * k)
+
+    def same_ring(a, b):
+        # a, b are permutations; compare up to rotation and reversal.
+        idx = -1
+        for i in range(n):
+            if a[i] == b[0]:
+                idx = i
+                break
+        if idx < 0:
+            return False
+
+        forward = True
+        for k in range(n):
+            if b[k] != a[(idx + k) % n]:
+                forward = False
+                break
+        if forward:
+            return True
+
+        backward = True
+        for k in range(n):
+            if b[k] != a[(idx - k) % n]:
+                backward = False
+                break
+        return backward
+
+    def is_coprime(a, b):
+        while b:
+            a, b = b, a % b
+        return a == 1
+
+    arr = list(tour)
+
+    # Number of seeds.  Every interval between consecutive seeds is at
+    # least two positional steps, so every seed has a nonempty wave gap.
+    cap = n // 2
+    if cap < 2:
+        return tuple(tour)
+
+    if cap == 2:
+        seed_count = 2
+    else:
+        choices = cap - 2
+        if choices > 4:
+            choices = 4
+        seed_count = 3 + rand_below(choices)
+
+    gaps = [2] * seed_count
+    remaining_gap = n - 2 * seed_count
+
+    for i in range(seed_count - 1):
+        if remaining_gap > 0:
+            add = rand_below(remaining_gap + 1)
+            gaps[i] += add
+            remaining_gap -= add
+    gaps[seed_count - 1] += remaining_gap
+
+    start = rand_below(n)
+    seeds = []
+    pos = start
+    for g in gaps:
+        seeds.append(pos)
+        pos = (pos + g) % n
+
+    owner = [-1] * n
+    birth = [-1] * n
+    parent = [-1] * n
+
+    for sid, p in enumerate(seeds):
+        owner[p] = sid
+        birth[p] = 0
+        parent[p] = -1
+
+    front = seeds[:]
+    remaining = n - seed_count
+    events = []
+    round_no = 1
+
+    # Synchronous control-plane propagation.  Payload rotations occur only
+    # after all claims of the round have been decided.
+    while remaining > 0 and front:
+        proposals = {}
+
+        for p in front:
+            op = owner[p]
+
+            left = (p - 1) % n
+            if owner[left] == -1:
+                if left in proposals:
+                    proposals[left].append((op, p))
+                else:
+                    proposals[left] = [(op, p)]
+
+            right = (p + 1) % n
+            if right != left and owner[right] == -1:
+                if right in proposals:
+                    proposals[right].append((op, p))
+                else:
+                    proposals[right] = [(op, p)]
+
+        if not proposals:
+            break
+
+        new_front = []
+        collided = False
+        tie_count = 0
+
+        # Deterministic local tie resolution: lexicographically smallest
+        # (owner, parent-position).  No payload label is consulted.
+        for q, cand in proposals.items():
+            first_owner = cand[0][0]
+            best = cand[0]
+            different_owner = False
+
+            for c in cand[1:]:
+                if c[0] != first_owner:
+                    different_owner = True
+                if (c[0], c[1]) < (best[0], best[1]):
+                    best = c
+
+            if different_owner:
+                collided = True
+                tie_count += 1
+
+            owner[q] = best[0]
+            birth[q] = round_no
+            parent[q] = best[1]
+            new_front.append(q)
+            remaining -= 1
+
+        # Also detect edge-centered collisions: two fronts become adjacent
+        # in the same round, or a new cell touches a different-owner cell
+        # born one round earlier.
+        for q in new_front:
+            left = (q - 1) % n
+            right = (q + 1) % n
+
+            if (owner[left] != -1 and owner[left] != owner[q] and
+                    (birth[left] == round_no or birth[left] == round_no - 1)):
+                collided = True
+
+            if (owner[right] != -1 and owner[right] != owner[q] and
+                    (birth[right] == round_no or birth[right] == round_no - 1)):
+                collided = True
+
+        if collided:
+            participants = front + new_front
+
+            if len(participants) >= 3:
+                # Control-state ordering, not cyclic interval ordering.
+                participants.sort(key=lambda p: (birth[p], owner[p], p))
+                k = len(participants)
+
+                total_owner = 0
+                total_birth = 0
+                for p in participants:
+                    total_owner += owner[p]
+                    total_birth += birth[p]
+
+                raw = (round_no * 7 + tie_count * 5 +
+                       total_owner * 3 + total_birth + start)
+                step = 1 + raw % (k - 1)
+
+                while not is_coprime(step, k):
+                    step += 1
+                    if step >= k:
+                        step = 1
+
+                if (round_no + len(new_front)) & 1:
+                    step = k - step
+
+                old_values = [arr[p] for p in participants]
+                for idx, p in enumerate(participants):
+                    arr[p] = old_values[(idx + step) % k]
+
+                events.append(participants[:])
+
+        front = new_front
+        round_no += 1
+
+    # Degenerate symmetry guard: if the result is only a rotation or reversal
+    # of the input, try another coprime rotor on an already triggered event,
+    # using the same wave-selected participant set.
+    if same_ring(base, arr):
+        fixed = False
+
+        for ev in reversed(events):
+            k = len(ev)
+            if k < 3:
+                continue
+
+            for st in range(1, k):
+                if not is_coprime(st, k):
+                    continue
+
+                trial = arr[:]
+                old_values = [arr[p] for p in ev]
+                for idx, p in enumerate(ev):
+                    trial[p] = old_values[(idx + st) % k]
+
+                if not same_ring(base, trial):
+                    arr = trial
+                    fixed = True
+                    break
+
+            if fixed:
+                break
+
+        if not fixed:
+            # Last-resort degenerate handling still uses only wave-collision
+            # participants: rotate one three-point sub-front.
+            for ev in events:
+                if len(ev) < 3:
+                    continue
+
+                sub_sets = (ev[:3], ev[-3:])
+                for sub in sub_sets:
+                    trial = arr[:]
+                    old_values = [arr[p] for p in sub]
+                    for idx, p in enumerate(sub):
+                        trial[p] = old_values[(idx + 1) % 3]
+
+                    if not same_ring(base, trial):
+                        arr = trial
+                        fixed = True
+                        break
+
+                if fixed:
+                    break
+
+    return tuple(arr)

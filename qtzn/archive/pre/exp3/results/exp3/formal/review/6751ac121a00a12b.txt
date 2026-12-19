@@ -1,0 +1,44 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    if n == 3:
+        return (tour[1], tour[2], tour[0])
+
+    start = rng.randrange(n)
+    if rng.randrange(2) == 0:
+        step = 1
+    else:
+        step = -1
+
+    arr = [tour[(start + step * i) % n] for i in range(n)]
+    mode = rng.randrange(8)
+
+    # 二断点翻转：替换两条边
+    if n < 6 or mode < 4:
+        length = 2 + rng.randrange(n - 3)
+        i = rng.randrange(n - length)
+        res = (
+            arr[:i + 1]
+            + arr[i + 1:i + 1 + length][::-1]
+            + arr[i + 1 + length:]
+        )
+        return tuple(res)
+
+    # 三段无翻面换序：A,B,C -> A,C,B，替换三条边
+    if n < 8 or mode < 7:
+        p = 2 + rng.randrange(n - 5)
+        q = p + 2 + rng.randrange(n - p - 3)
+        A = arr[:p]
+        B = arr[p:q]
+        C = arr[q:]
+        return tuple(A + C + B)
+
+    # 四段双桥变体：A,B,C,D -> A,C,rev(B),rev(D)，替换四条边
+    p = 2 + rng.randrange(n - 7)
+    q = p + 2 + rng.randrange(n - p - 5)
+    r = q + 2 + rng.randrange(n - q - 3)
+    A = arr[:p]
+    B = arr[p:q]
+    C = arr[q:r]
+    D = arr[r:]
+    return tuple(A + C + B[::-1] + D[::-1])

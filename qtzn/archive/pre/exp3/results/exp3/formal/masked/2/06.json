@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：双极性三段织环**\n\n把环看成由切点分开的三条“带”（路径），每条带内部的无向邻接关系保持不变。规则如下：\n\n1. 随机选择环上的起点，并把环切成三段 \\(A,B,C\\)。\n2. 当 \\(n\\ge 6\\) 时，强制三段长度都至少为 2，避免切边相邻；\\(4\\le n<6\\) 时只要求长度为 1 以上。\n3. 对三条带做“带符号编织”：既允许交换带序，也允许翻转某条带的书写方向。翻转一条带不会改变它内部的无向邻接，只改变其两个端点与其它带重新缝合的方式。\n4. 从六种编织方式中随机选一个起点依次尝试；用原始环的邻接表检查候选是否仍与原环等价，若不是则返回。六种方式中总包含纯块交换 \\(A,C,B\\)，对任意 \\(n\\ge4\\) 都会改变至少一条边，因此检查失败时最多轮询一轮即可，不进行任何局部搜索或质量评价。\n5. \\(n=3\\) 时所有排列都属于同一个无向三元环，无法产生非等价新环，只能原样返回。\n\n**与已知机制的关系**\n\n它是 3-opt、块交换/块转置以及“路径切片重连”的结合与变体：和普通 3-opt 一样只切断少量边并保留各段内部邻接；和单纯块交换不同，它显式利用无向环中“整段翻转不损失内部边”的性质，把端点极性也作为随机自由度，并加入了非相邻切口保护与等价性过滤。\n\n**反例与退化条件**\n\n- \\(n=3\\)：只有一个无向哈密顿环，非等价输出不存在。\n- \\(n=4,5\\)：不可能让三段都至少长 2；长度为 1 的段被翻转时等于没翻，部分候选可能与原环等价，由等价检查跳过。\n- \\(n=6\\)：三段都恰为 2，长度随机退化，但起点和编织方式仍可能变化。\n- 某些候选在块长为 1 时会偶然保留原来的切口边，这是允许的，只要整个环的边集不同。\n- 即使传入的 rng 极不随机，轮询六种方式仍会到达纯块交换，因此除 \\(n=3\\) 外不依赖随机性保证合法且不同。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    s = rng.randrange(n)\n    seq = list(tour[s:]) + list(tour[:s])\n\n    if n >= 6:\n        extra = n - 6\n        x = rng.randrange(extra + 1)\n        rest = extra - x\n        y = rng.randrange(rest + 1)\n        z = rest - y\n        la = 2 + x\n        lb = 2 + y\n        lc = 2 + z\n    else:\n        extra = n - 3\n        x = rng.randrange(extra + 1)\n        rest = extra - x\n        y = rng.randrange(rest + 1)\n        z = rest - y\n        la = 1 + x\n        lb = 1 + y\n        lc = 1 + z\n\n    a = seq[:la]\n    b = seq[la:la + lb]\n    c = seq[la + lb:la + lb + lc]\n\n    nbr = {}\n    for i in range(n):\n        u = tour[i]\n        nbr[u] = (tour[(i - 1) % n], tour[(i + 1) % n])\n\n    first = rng.randrange(6)\n    for step in range(6):\n        mode = (first + step) % 6\n\n        if mode == 0:\n            cand = a + b[::-1] + c\n        elif mode == 1:\n            cand = a + c + b\n        elif mode == 2:\n            cand = a + c[::-1] + b\n        elif mode == 3:\n            cand = a[::-1] + b + c\n        elif mode == 4:\n            cand = a + c + b[::-1]\n        else:\n            cand = a + b + c[::-1]\n\n        changed = False\n        for i in range(n):\n            u = cand[i]\n            v = cand[(i + 1) % n]\n            old = nbr[u]\n            if v != old[0] and v != old[1]:\n                changed = True\n                break\n\n        if changed:\n            return tuple(cand)\n\n    return tuple(a + c + b)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 12118,
+    "prompt_tokens": 197,
+    "total_tokens": 12315,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 11082,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 58.73856542299836,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

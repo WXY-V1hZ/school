@@ -1,0 +1,177 @@
+def mutate(tour, rng):
+    def canon(seq):
+        m = len(seq)
+        k = seq.index(0)
+        a = list(seq[k:]) + list(seq[:k])
+        b = [0] + a[:0:-1]
+        if tuple(b) < tuple(a):
+            return tuple(b)
+        return tuple(a)
+
+    C = list(canon(tour))
+    n = len(C)
+
+    # n == 3 时只有一个无向环，没有非等价输出。
+    if n == 3:
+        return tuple(C)
+
+    # 每个环位置的压力，只用于内部申索仲裁，不表示边权或评分。
+    p = [rng.random() for _ in range(n)]
+
+    # 局部压力峰：高于两个环上邻点的部分。
+    peak = [0.0] * n
+    for i in range(n):
+        d = p[i] - max(p[i - 1], p[(i + 1) % n])
+        if d > 0.0:
+            peak[i] = d
+
+    claims = []
+
+    # 原环邻接作为在位申索；保留偏置使它们通常优先。
+    for i in range(n):
+        j = (i + 1) % n
+        claims.append((0.30 + p[i] + p[j], C[i], C[j]))
+
+    # 生成来自环上对面区域的挑战申索。
+    challengers = []
+    seen = set()
+    m = n // 2
+
+    for i in range(n):
+        candidates = []
+        for j in ((i + m) % n, (i + m + 1) % n):
+            d = (j - i) % n
+            if d == 0 or d == 1 or d == n - 1:
+                continue
+            if j not in candidates:
+                candidates.append(j)
+
+        if not candidates:
+            continue
+
+        j = candidates[0]
+        best = p[j]
+        for jj in candidates[1:]:
+            if p[jj] > best:
+                best = p[jj]
+                j = jj
+
+        a, b = (i, j) if i < j else (j, i)
+        key = (a, b)
+        if key in seen:
+            continue
+        seen.add(key)
+
+        pr = p[i] + p[j] + 0.35 * (peak[i] + peak[j])
+        challengers.append([pr, C[i], C[j]])
+
+    # 强制一个种子挑战边，保证 n >= 4 时输出不等价于输入。
+    if challengers:
+        k = 0
+        for t in range(1, len(challengers)):
+            if challengers[t][0] > challengers[k][0]:
+                k = t
+        challengers[k][0] += 5.0
+        for item in challengers:
+            claims.append((item[0], item[1], item[2]))
+    else:
+        claims.append((6.0, C[0], C[2]))
+
+    claims.sort(key=lambda x: x[0], reverse=True)
+
+    parent = list(range(n))
+    size = [1] * n
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    degree = [0] * n
+    nbr = [[] for _ in range(n)]
+    accepted = 0
+
+    # 端口与无子环约束下的申索仲裁。
+    for _, u, v in claims:
+        if u == v or degree[u] >= 2 or degree[v] >= 2:
+            continue
+
+        ru = find(u)
+        rv = find(v)
+        if ru == rv:
+            continue
+
+        if size[ru] < size[rv]:
+            ru, rv = rv, ru
+        parent[rv] = ru
+        size[ru] += size[rv]
+
+        degree[u] += 1
+        degree[v] += 1
+        nbr[u].append(v)
+        nbr[v].append(u)
+        accepted += 1
+
+    # 把每条顶点压力映射回顶点编号，用于剩余端口仲裁。
+    vp = [0.0] * n
+    for i in range(n):
+        vp[C[i]] = p[i]
+
+    # 每个未占用端口一个条目；排序后从尾部取较高压力端口。
+    free = []
+    for v in range(n):
+        need = 2 - degree[v]
+        if need > 0:
+            for _ in range(need):
+                free.append((vp[v], v))
+    free.sort()
+
+    components = n - accepted
+
+    # 每次连接两个不同路径分量的空端口，分量数严格减少。
+    while components > 1:
+        u = free[-1][1]
+        ru = find(u)
+
+        idx = len(free) - 2
+        while idx >= 0 and find(free[idx][1]) == ru:
+            idx -= 1
+
+        v = free[idx][1]
+
+        free.pop()
+        free.pop(idx)
+
+        ru = find(u)
+        rv = find(v)
+        if size[ru] < size[rv]:
+            ru, rv = rv, ru
+        parent[rv] = ru
+        size[ru] += size[rv]
+
+        degree[u] += 1
+        degree[v] += 1
+        nbr[u].append(v)
+        nbr[v].append(u)
+        components -= 1
+
+    # 只剩一个分量时，它是一条覆盖所有顶点的路径；闭合它的两个端点。
+    u = free[0][1]
+    v = free[1][1]
+    degree[u] += 1
+    degree[v] += 1
+    nbr[u].append(v)
+    nbr[v].append(u)
+
+    # 遍历唯一环并规范化输出表示。
+    order = [0]
+    prev = -1
+    cur = 0
+    for _ in range(n - 1):
+        a, b = nbr[cur]
+        nxt = a if a != prev else b
+        order.append(nxt)
+        prev, cur = cur, nxt
+
+    return canon(order)

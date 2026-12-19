@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：锚段保持的稀疏多断点重接**\n\n把 `tour` 视为无向环，不解释编号大小。每次更新执行以下步骤：\n\n1. 随机选取 3 或 4 条互不相同的环边作为断点；对 `n>=6`，约 65% 选 3 个断点、35% 选 4 个，小规模则只用 3 个。断点越少，保留的原邻接越多，通常至少保留 `n-3` 或 `n-4` 条原边。\n2. 按断点把环切成若干非空弧段。弧段内部的相邻关系全部保留。\n3. 随机选一个弧段作为“锚段”，保持其原方向并放在输出序列开头；其余弧段随机排列，并可独立反向。固定锚段方向相当于利用无向环的整体反向对称性，减少重复表示。\n4. 顺序拼接所有弧段形成新环。检查它是否只是输入环的旋转或反向；若是则重试，最多 12 次。\n5. 若仍失败，则随机交换输入环中一对相邻顶点。对 `n>=4`，这相当于改变两条边的极小 2-断点更新，可保证与输入不等价。\n\n**与已知机制的关系**\n\n它是广义 k-opt／弧段重接：3 断点情形接近 3-opt 或块搬移，4 断点情形是 double-bridge 的随机化推广。与经典做法不同，它不固定重接模式，而是混合 3/4 断点、随机排列并翻转弧段，并用锚段固定与等价性剔除来消除旋转、反向造成的重复；退化算子相当于一次相邻交换型 2-opt。全程不使用边权、评分、几何位置或编号含义，也不进行局部搜索。\n\n**反例与退化条件**\n\n- `n=3` 时无向三环只有唯一等价类，不可能产生非等价输出；函数原样返回。\n- `n=4` 时只有三个无向环等价类，随机重接可能反复撞到原类，但重试后的相邻交换必定给出不同等价类。\n- 若真正重要的邻接恰被随机选为断点，仍可能丢失；没有评分信息时无法保证“有价值”边不被切。\n- 多断点重接可能重新拼出原环或其镜像，因此必须做等价性检查；检查只比较排列，不评价优劣。\n- 即使 `rng` 极端退化、总返回相同值，采样和洗牌也不会陷入无界重试；对 `n>=4`，最终相邻交换仍给出合法且非等价的环。\n- 锚段只有一个顶点或所有剩余弧段高度对称时，固定方向不能完全消除对称性，仍由等价性检查兜底。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    for _ in range(12):\n        if n >= 6 and rng.randrange(100) < 35:\n            k = 4\n        else:\n            k = 3\n\n        # 无放回抽取 k 个断点；不依赖无界拒绝采样。\n        pool = list(range(n))\n        cuts = []\n        for i in range(k):\n            m = n - i\n            j = rng.randrange(m)\n            pool[j], pool[m - 1] = pool[m - 1], pool[j]\n            cuts.append(pool[m - 1])\n            pool.pop()\n        cuts.sort()\n\n        # 断点之间形成弧段，弧段内部邻接保持不变。\n        segs = []\n        for i in range(k):\n            p = (cuts[i] + 1) % n\n            end = cuts[(i + 1) % k]\n            seg = []\n            while True:\n                seg.append(tour[p])\n                if p == end:\n                    break\n                p += 1\n                if p == n:\n                    p = 0\n            segs.append(seg)\n\n        # 选一个锚段并固定其方向，随机排列和翻转其余弧段。\n        anchor = rng.randrange(k)\n        rest = []\n        for i in range(k):\n            if i != anchor:\n                rest.append(i)\n\n        for i in range(len(rest) - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            rest[i], rest[j] = rest[j], rest[i]\n\n        order = [anchor]\n        for idx in rest:\n            order.append(idx)\n\n        out = []\n        for pos in range(k):\n            seg = segs[order[pos]]\n            reverse_it = False\n            if pos > 0 and rng.randrange(2) == 1:\n                reverse_it = True\n\n            if reverse_it:\n                q = len(seg) - 1\n                while q >= 0:\n                    out.append(seg[q])\n                    q -= 1\n            else:\n                for v in seg:\n                    out.append(v)\n\n        cand = tuple(out)\n\n        # 以 tour[0] 的唯一位置为基准，检查旋转或反向等价。\n        base = cand.index(tour[0])\n        forward = True\n        backward = True\n        for i in range(n):\n            if cand[(base + i) % n] != tour[i]:\n                forward = False\n            if cand[(base - i) % n] != tour[i]:\n                backward = False\n            if not forward and not backward:\n                break\n\n        if not forward and not backward:\n            return cand\n\n    # 兜底：随机相邻交换，对 n>=4 必定不与输入等价。\n    i = rng.randrange(n)\n    j = i + 1\n    if j == n:\n        j = 0\n    res = list(tour)\n    res[i], res[j] = res[j], res[i]\n    return tuple(res)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 14026,
+    "prompt_tokens": 197,
+    "total_tokens": 14223,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 12735,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 65.56858399299927,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

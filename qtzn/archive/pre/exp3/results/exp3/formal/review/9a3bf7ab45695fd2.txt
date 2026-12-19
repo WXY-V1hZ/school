@@ -1,0 +1,173 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # 先把输入规范到“从 0 开始，且取正反两个方向中字典序较小者”，
+    # 这只消除旋转/反向表示差异，不参与竞争规则。
+    t = tuple(tour)
+    z = t.index(0)
+    a = list(t[z:] + t[:z])
+    rev = [a[0]] + a[:0:-1]
+    if rev < a:
+        a = rev
+    original = tuple(a)
+
+    # n=3 时无向环只有一个等价类。
+    if n <= 3:
+        return original
+
+    result = None
+
+    # 仅在输出与原环等价时重试；重试条件不涉及评分或质量评价。
+    for _attempt in range(12):
+        keys = [rng.random() for _ in range(n)]
+
+        # 接缝竞技场：反复取圆周上的严格局部极大值。
+        alive = list(range(n))
+        while len(alive) > 7:
+            m = len(alive)
+            nxt = []
+            for j in range(m):
+                i = alive[j]
+                ki = keys[i]
+                kl = keys[alive[(j - 1) % m]]
+                kr = keys[alive[(j + 1) % m]]
+                if ki > kl and ki > kr:
+                    nxt.append(i)
+
+            if len(nxt) < 3 or len(nxt) >= m:
+                # 冲突过少或无法继续缩小时，保留当前最强的三个存活接缝。
+                pool = list(alive)
+                top = []
+                for _ in range(3):
+                    best_pos = 0
+                    for q in range(1, len(pool)):
+                        if keys[pool[q]] > keys[pool[best_pos]]:
+                            best_pos = q
+                    top.append(pool.pop(best_pos))
+                top.sort()
+                alive = top
+                break
+
+            alive = nxt
+
+        cuts = alive
+        k = len(cuts)
+
+        # 切开后得到 k 条开放路径片段。
+        # 片段 j 从 cuts[j] 之后开始，到 cuts[j+1] 为止。
+        frags = []
+        for j in range(k):
+            start = cuts[j]
+            end = cuts[(j + 1) % k]
+            p = (start + 1) % n
+            seq = []
+            while True:
+                seq.append(a[p])
+                if p == end:
+                    break
+                p = (p + 1) % n
+            frags.append(seq)
+
+        prio = [keys[c] for c in cuts]
+
+        # 以全局最强接缝为根，把环形存活接缝展开成线性序列。
+        root = 0
+        for j in range(1, k):
+            if prio[j] > prio[root]:
+                root = j
+
+        seq_frag = [0] * k
+        seq_prio = [0.0] * k
+        for j in range(k):
+            idx = (root + j) % k
+            seq_frag[j] = idx
+            seq_prio[j] = prio[idx]
+
+        # 区间最大值形成竞争树；两个子区间中较强者先访问。
+        order = []
+        stack = [(0, k - 1)]
+
+        while stack:
+            left, right = stack.pop()
+            if left > right:
+                continue
+
+            p = left
+            for q in range(left + 1, right + 1):
+                if seq_prio[q] > seq_prio[p]:
+                    p = q
+
+            order.append(seq_frag[p])
+
+            has_left = left <= p - 1
+            has_right = p + 1 <= right
+
+            if has_left and has_right:
+                lm = left
+                for q in range(left + 1, p):
+                    if seq_prio[q] > seq_prio[lm]:
+                        lm = q
+
+                rm = p + 1
+                for q in range(p + 2, right + 1):
+                    if seq_prio[q] > seq_prio[rm]:
+                        rm = q
+
+                # 栈后进先出：先压弱的，再压强的。
+                if seq_prio[lm] >= seq_prio[rm]:
+                    stack.append((p + 1, right))
+                    stack.append((left, p - 1))
+                else:
+                    stack.append((left, p - 1))
+                    stack.append((p + 1, right))
+            elif has_left:
+                stack.append((left, p - 1))
+            elif has_right:
+                stack.append((p + 1, right))
+
+        # 片段朝向由其两端接缝的竞争决定。
+        out = []
+        for idx in order:
+            seq = frags[idx]
+            start_cut_index = idx
+            end_cut_index = (idx + 1) % k
+
+            if prio[start_cut_index] < prio[end_cut_index]:
+                seq = seq[::-1]
+
+            out.extend(seq)
+
+        # 拼接后闭合；规范到从 0 开始的两种方向中较小者。
+        oz = out.index(0)
+        b = out[oz:] + out[:oz]
+        rb = [b[0]] + b[:0:-1]
+        if rb < b:
+            b = rb
+
+        cand = tuple(b)
+        if cand != original:
+            result = cand
+            break
+
+    if result is not None:
+        return result
+
+    # 仅在 rng 退化或极小环反复等价时使用的终止兜底。
+    # 它不参与正常核心规则，只保证返回一个不同的合法环。
+    base = list(range(n))
+    for j in range(1, n - 1):
+        b = base.copy()
+        b[j], b[j + 1] = b[j + 1], b[j]
+
+        bz = b.index(0)
+        bb = b[bz:] + b[:bz]
+        rb = [bb[0]] + bb[:0:-1]
+        if rb < bb:
+            bb = rb
+
+        cand = tuple(bb)
+        if cand != original:
+            return cand
+
+    # 理论上 n>=4 时走不到这里；仍返回合法排列。
+    return original

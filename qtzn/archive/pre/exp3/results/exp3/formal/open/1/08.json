@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**算子名称：邻接守护的符号三块重组（Adjacency-Guarded Signed Three-Block Recombination）**\n\n**生成规则**\n\n1. 将无向环等价地视为无序相邻边集合 \\(E(T)=\\{\\{v_i,v_{i+1}\\}\\}\\)；旋转或整体反向不会改变该集合。\n2. 对 \\(n\\ge 4\\)，在环上随机选择一个起点和三个非空弧段 \\(A,B,C\\)。当 \\(n\\ge 6\\) 时要求每段长度至少为 2，使每段至少保留一条内部旧邻接；较小时退化为长度至少为 1。\n3. 只允许两种块循环次序：\\(A,B,C\\) 或 \\(A,C,B\\)，并对每个块独立决定是否反向，然后拼接。反转块不会破坏块内部的**无向**邻接，故所有旧块内邻接均被保留；只重新配对三个块边界。\n4. 将候选环与原环的无序邻接边集合比较。若相同，说明只是原环的旋转或整体反向，丢弃并重试，最多 8 次。\n5. 若随机尝试全部退化，则交换环上任意一对相邻位置。对 \\(n\\ge4\\)，该操作只改变两条边界邻接且一定得到不同的无向环，因而保证退出。\n6. \\(n=3\\) 时所有排列在旋转、反向意义下属于同一个环，只能返回合法等价元组。\n\n**与已知机制的关系**\n\n它可看成广义 3-opt、块换位和块移位的随机化组合：某些方向选择会退化成 2-opt，某些会成为纯块移位。区别在于：不依赖边权或几何信息；强制切点间隔以保护块内邻接；同时随机化块次序和块方向；显式排除对称 TSP 中旋转、整体反向造成的等价解；并带有必然产生不同环的相邻交换回退。它偏向“少断边”的稀疏断点变异，同时通过反转和重排产生新的边界连接。\n\n**反例与退化条件**\n\n- \\(n=3\\)：只有一种无向哈密顿环，不可能产生非等价输出。\n- \\(n=4,5\\)：允许长度为 1 的单点块，多个符号排列可能仍然等价，需靠过滤与回退处理。\n- \\(n=6\\)：若三段都要求至少 2，则只能切成 \\(2,2,2\\)，可用重组形式较少，可能需要回退。\n- 算子无法识别真正“好”的边，只能把“保留价值”解释为保留更多现有邻接；没有历史记忆，因此不同调用之间不保证互异。\n- 若外部 `rng` 的随机序列异常，主路径可能全部被过滤，但相邻交换回退在 \\(n\\ge4\\) 时仍保证输出非等价合法环。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # n == 3 时所有无向环都等价；更小输入虽不在约定范围内也安全返回。\n    if n <= 3:\n        return tuple(tour)\n\n    def edge_key(seq):\n        edges = set()\n        for i in range(n):\n            a = seq[i]\n            b = seq[(i + 1) % n]\n            if a > b:\n                a, b = b, a\n            edges.add(a * n + b)\n        return edges\n\n    old_edges = edge_key(tour)\n\n    # n >= 6 时每块至少两个点，确保每块至少保留一条内部旧邻接。\n    min_block = 2 if n >= 6 else 1\n    extra = n - 3 * min_block\n\n    for _ in range(8):\n        # 随机把剩余长度分给三个块。\n        x = rng.randrange(extra + 1)\n        y = rng.randrange(extra - x + 1)\n        len_a = min_block + x\n        len_b = min_block + y\n\n        # 随机旋转切点，避免固定位置偏向；编号本身不作几何解释。\n        rot = rng.randrange(n)\n        seq = [tour[(rot + i) % n] for i in range(n)]\n\n        a = seq[:len_a]\n        b = seq[len_a:len_a + len_b]\n        c = seq[len_a + len_b:]\n\n        # 只取两种非平凡循环次序；再独立随机反转各块。\n        if rng.randrange(2):\n            blocks = (a, c, b)\n        else:\n            blocks = (a, b, c)\n\n        out = []\n        for block in blocks:\n            if rng.randrange(2):\n                out.extend(block[::-1])\n            else:\n                out.extend(block)\n\n        candidate = tuple(out)\n\n        # 排除旋转、整体反向产生的等价环。\n        if edge_key(candidate) != old_edges:\n            return candidate\n\n    # 对 n >= 4，交换环上一对相邻点必然改变无向邻接集合。\n    arr = list(tour)\n    i = rng.randrange(n)\n    j = (i + 1) % n\n    arr[i], arr[j] = arr[j], arr[i]\n    return tuple(arr)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 12509,
+    "prompt_tokens": 203,
+    "total_tokens": 12712,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 11367,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 60.593435905999286,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

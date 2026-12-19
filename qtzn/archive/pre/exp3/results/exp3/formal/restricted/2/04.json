@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则：层次端点嫁接\n\n把输入环先在一个由 `rng` 决定的位置切开，并随机选择沿环的一个方向读成序列 `a[0..n-1]`。这里的下标只是当前环上的位置，与顶点编号的大小或几何意义无关。\n\n随后建立一个近平衡的二叉区间树：\n\n1. 每个叶子对应一个顶点，是一条只有一个顶点的路径，两个端点都是它自己。\n2. 每次把区间在近中点处分成两段；中点允许至多偏移一个位置，且保证两段非空。\n3. 左右两段各自已经构成一条路径，并各自保留两个“空闲端点”。递归返回时，从左边两个空闲端点中选一个、从右边两个空闲端点中选一个，在这两个端点之间添加一条新边。被选中的端点被占用，剩下的两个端点成为合并后路径的空闲端点。\n4. 根节点最终留下两个空闲端点；把它们在环上闭合，就得到新的无向环。最后沿这条路径走一遍并输出顶点元组。\n\n因此随机数只决定：切口位置、读取方向、每个节点的近中点偏移，以及每个节点选用哪两个空闲端点。它不是在若干已知变异操作之间随机挑选，也不是把若干操作串行连接。整个规则是一次递归的“端点嫁接树”。\n\n该规则不读取边权、不评分、不做局部搜索，也不维护历史状态。\n\n### 与已知机制的关系\n\n它和分治构造路径、递归 Gray 折叠、层次化边重组有形式上的相似性，也类似将多个 2-边交换组织成过程。但区别在于：\n\n- 子路径不是原环上的固定片段排列，而是在递归过程中逐步合成的路径；\n- 每条新边是在两个子路径当时剩余的空闲端点之间产生的；\n- 整棵嫁接树一次性决定所有连接，不存在先切固定块再重排，也不存在对原环依次做 2-opt、反转、搬移或局部搜索；\n- 随机位不表示“这次做反转、下次做交换”之类的操作混合。\n\n由于最底层相邻的两个单点必然相连，底层原始邻接会大量保留；更高层是否保留某个原始分界，取决于该分界的两个顶点当时是否仍为空闲端点以及是否被选中。因此会保留一部分原始邻接，同时产生分布在不同层次尺度上的新连接。\n\n### 可观察的区别性质\n\n比较输入环与输出环的无向边集：\n\n- 交换两点通常只改变至多 4 条边；片段反转改变至多 2 条边；剪切再插入改变至多 3 条边；它们的旧边保留区通常是少数连续长弧。\n- 区间打乱只影响一个连续区间，区间外有长段保持不变。\n- 固定 `k` 个切口重排块，其变化集中在至多 `k` 个边界，且输出可由至多 `k` 个原连续块拼成。\n- 本规则通常会改变 Θ(n) 条边，但保留的旧边不是少数长弧，而是分散在全环的多个短段：底层常出现长度 2 的保留段，较高层偶尔将其接成长度 4、8 等不等的段；新边跨越大小不同的兄弟子树。也就是说，保留段长度和新增弦的环上距离具有多尺度、分层交错的特征，不存在固定数量的切口边界。\n\n这个“改变边数多且分布于多个嵌套尺度，同时保留段长度分层变化”的签名，把它与上述单次操作、随机混合及固定切口重排区分开。\n\n### 反例和退化条件\n\n- `n=3`：无向三点环只有一个同构类，任何排列都与输入等价，这是数学上无法避免的。\n- `n=4`：无向四环只有 3 个等价类；某次嫁接可能恰好保留了所有分界及根闭合边，从而输出原环。代码会重新生成若干次以降低该概率。\n- 若每次合并都恰好选中原始分界端点，并且根的两个空闲端点恰好闭合原来的切口边，结果会退化为原环或反向原环；正常随机的概率随 `n` 增大迅速下降。\n- 若传入的 `rng` 是退化或对抗性的（例如永远返回相同值），重试也可能一直得到等价环；代码仍保证返回合法排列，但无法突破该退化随机源。`n=3` 时无论随机源如何都不可能不等价。\n- 规则只把当前观察到的每条环边同等看待，无法知道哪一条边真正“有价值”；所谓保留是结构性的，而不是基于未知评分的判断。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    def canonical(seq):\n        s = list(seq)\n        z = s.index(0)\n        f = s[z:] + s[:z]\n        r = [f[0]] + f[:0:-1]\n        tf = tuple(f)\n        tr = tuple(r)\n        return tf if tf < tr else tr\n\n    original = canonical(tour)\n    last = None\n\n    # 重新生成只用于避开二面体等价；不是按质量筛选。\n    for _ in range(10):\n        direction = 1 if rng.randrange(2) == 0 else -1\n        shift = rng.randrange(n)\n        order_on_input_ring = [\n            tour[(shift + direction * i) % n] for i in range(n)\n        ]\n\n        # adj[i] 是递归合成路径中位置 i 的邻居列表，度不超过 2。\n        adj = [[] for _ in range(n)]\n\n        def graft(lo, hi):\n            m = hi - lo\n            if m == 1:\n                # 单点路径的两个空闲端点都是它自己。\n                return lo, lo\n\n            half = m // 2\n            jitter = rng.randrange(3) - 1\n            cut = lo + half + jitter\n            if cut <= lo:\n                cut = lo + 1\n            if cut >= hi:\n                cut = hi - 1\n\n            a0, a1 = graft(lo, cut)\n            b0, b1 = graft(cut, hi)\n\n            # 从左右子路径各选一个空闲端点进行嫁接。\n            if rng.randrange(2):\n                left_used, left_free = a1, a0\n            else:\n                left_used, left_free = a0, a1\n\n            if rng.randrange(2):\n                right_used, right_free = b1, b0\n            else:\n                right_used, right_free = b0, b1\n\n            adj[left_used].append(right_used)\n            adj[right_used].append(left_used)\n\n            # 未被使用的端点成为新路径的两个空闲端点。\n            return left_free, right_free\n\n        end0, end1 = graft(0, n)\n\n        # 沿合成出的路径走一遍；根的两个端点最终在环上相邻。\n        path_positions = []\n        prev = -1\n        cur = end0\n\n        while True:\n            path_positions.append(cur)\n            nxt = -1\n            for v in adj[cur]:\n                if v != prev:\n                    nxt = v\n                    break\n            if nxt == -1:\n                break\n            prev, cur = cur, nxt\n\n        candidate = tuple(order_on_input_ring[i] for i in path_positions)\n        last = candidate\n\n        if canonical(candidate) != original:\n            return candidate\n\n    return last\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 22421,
+    "prompt_tokens": 262,
+    "total_tokens": 22683,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 20794,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 122.10183302000041,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

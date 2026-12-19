@@ -1,0 +1,51 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    # 估算 floor(sqrt(n))，限制一次织补的规模。
+    root = 1
+    while (root + 1) * (root + 1) <= n:
+        root += 1
+
+    cap = n // 2
+    soft_cap = root + 2
+    if cap > soft_cap:
+        cap = soft_cap
+
+    # n >= 4 时 cap >= 2。
+    m = 2 + rng.randrange(cap - 1)
+
+    # 随机循环起点；旋转不改变无向环的等价类。
+    s = rng.randrange(n)
+    v = tour[s:] + tour[:s]
+
+    out = []
+    lo = 0
+    hi = m - 1
+
+    # 从两端向中心交替取出相邻配对：
+    # 左侧正向，右侧反向。
+    while lo < hi:
+        left = 2 * lo
+        out.append(v[left])
+        out.append(v[left + 1])
+
+        right = 2 * hi
+        out.append(v[right + 1])
+        out.append(v[right])
+
+        lo += 1
+        hi -= 1
+
+    # 若剩余一个中心配对，则正向接入。
+    if lo == hi:
+        center = 2 * lo
+        out.append(v[center])
+        out.append(v[center + 1])
+
+    # 未参与织补的弧保持原顺序。
+    for i in range(2 * m, n):
+        out.append(v[i])
+
+    return tuple(out)

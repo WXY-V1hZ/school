@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**规则：四弧交错重接（4-Arc Interleaved Reconnection）**\n\n1. 先把输入环做二面体规范化：旋转到 `0` 开头，并在正、反两个方向中取字典序较小者。这样旋转或反向等价的输入会落到同一个规范表示。\n2. 若 `n == 3`，无向三环只有一个等价类，只能返回规范环。\n3. 当 `n >= 4` 时，随机选一个起点，并把环切成四个非空连续弧 `A,B,C,D`。切分采用顺序随机长度，保证四段均非空。\n4. 随机选择两种非原序交错重接之一：\n   - `A + C + B + D`\n   - `A + C + D + B`\n5. 将结果再次规范化；若极少数情况下仍与输入等价，则交换规范环的第 2、3 个位置作为后备。该后备在 `n >= 4` 时必然产生不同无向环。\n\n**与已知机制的关系**\n\n- 它保留了每个弧内部的全部邻接，只改动弧边界，本质上属于 4 断点重接/双桥类算子，但随机化断点并随机选择两种交错方式。\n- 相比 2-opt/单段翻转，它通常一次引入 2 到 3 条新连接，而非只引入 2 条，且不依赖局部搜索。\n- 相比传统 double-bridge，它显式做二面体规范化并避免等价输出；同时保证至少保留 `n-3` 条旧无向边。\n- 与 Or-opt/块移动相比，它不是移动单个块，而是交换并交错多个连续块，同时保持块内顺序。\n\n**反例与退化条件**\n\n- `n == 3`：无向环只有一个等价类，任何输出都与输入等价，这是不可消除的退化。\n- `n == 4`：四段只能都是单点，算子会生成另外两种非等价四环之一；仍保证非等价。\n- 若某些弧长为 1，某个新边界可能恰好等于旧边界，例如单点 `B,C` 时 `C-B` 与原 `B-C` 相同；因此实际改动边数可能降到 2，但 `n >= 4` 时仍不会与输入等价。\n- 随机断点可能恰好切断“有价值”的邻接；该规则没有评分或局部搜索，只保证尽量保留段内邻接，不保证质量单调提升。\n- 若传入的 `rng` 严重退化，输出多样性会下降；代码没有拒绝采样，因此不会因固定随机数而陷入死循环。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    a = list(tour)\n\n    i = a.index(0)\n    a = a[i:] + a[:i]\n    r = [a[0]] + a[:0:-1]\n    if r < a:\n        a = r\n\n    if n == 3:\n        return tuple(a)\n\n    start = rng.randrange(n)\n    rot = a[start:] + a[:start]\n\n    l0 = 1 + rng.randrange(n - 3)\n    rem = n - l0\n    l1 = 1 + rng.randrange(rem - 2)\n    rem -= l1\n    l2 = 1 + rng.randrange(rem - 1)\n\n    p0 = l0\n    p1 = p0 + l1\n    p2 = p1 + l2\n\n    A = rot[:p0]\n    B = rot[p0:p1]\n    C = rot[p1:p2]\n    D = rot[p2:]\n\n    if rng.randrange(2) == 0:\n        b = A + C + B + D\n    else:\n        b = A + C + D + B\n\n    i = b.index(0)\n    b = b[i:] + b[:i]\n    r = [b[0]] + b[:0:-1]\n    if r < b:\n        b = r\n\n    if b == a:\n        b = a[:]\n        b[1], b[2] = b[2], b[1]\n        i = b.index(0)\n        b = b[i:] + b[:i]\n        r = [b[0]] + b[:0:-1]\n        if r < b:\n            b = r\n\n    return tuple(b)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 15216,
+    "prompt_tokens": 197,
+    "total_tokens": 15413,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 14243,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 66.79974653700083,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

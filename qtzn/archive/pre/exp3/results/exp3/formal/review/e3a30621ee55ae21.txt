@@ -1,0 +1,47 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # n == 3：无向三环只有一个旋转/反向等价类，无法产生非等价输出。
+    if n <= 3:
+        return tuple(tour)
+
+    # n >= 6 时，以约 1/4 概率执行双弧同步镜像翻折。
+    if n >= 6 and rng.randrange(4) == 0:
+        s = rng.randrange(n)
+        seq = list(tour[s:] + tour[:s])
+
+        # 依次确定：B1 长度、G1 长度、B2 长度，剩余为 G0 长度。
+        # B1 >= 2，B2 >= 2，G0 >= 1，G1 >= 1。
+        b1 = 2 + rng.randrange(n - 5)
+
+        rem = n - b1
+        g1 = 1 + rng.randrange(rem - 3)
+
+        rem2 = rem - g1
+        b2 = 2 + rng.randrange(rem2 - 2)
+        g0 = rem2 - b2
+
+        i = g0
+        j = i + b1
+        k = j + g1
+        l = k + b2
+
+        block1 = seq[i:j]
+        block1.reverse()
+        block2 = seq[k:l]
+        block2.reverse()
+
+        out = seq[:i] + block1 + seq[j:k] + block2 + seq[l:]
+        return tuple(out)
+
+    # 单弧镜像翻折：等价于一次非退化的 2-opt。
+    s = rng.randrange(n)
+    seq = list(tour[s:] + tour[:s])
+
+    # 2 <= b <= n-2，使被反转弧和补弧都至少含两个顶点。
+    b = 2 + rng.randrange(n - 3)
+    block = seq[:b]
+    block.reverse()
+
+    out = block + seq[b:]
+    return tuple(out)

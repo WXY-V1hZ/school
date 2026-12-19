@@ -1,0 +1,74 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # n = 3 时所有无向环都等价，无法产生非等价输出。
+    if n <= 3:
+        return tuple(tour)
+
+    # 当前环的无向邻接集合。
+    original_edges = set()
+    for i in range(n):
+        a = tour[i]
+        b = tour[(i + 1) % n]
+        if a < b:
+            original_edges.add((a, b))
+        else:
+            original_edges.add((b, a))
+
+    # 最多尝试若干次，拒绝与旧环等价的候选。
+    for _ in range(12):
+        # 截断几何分布：短段概率高，最大为 n-3，保证剩余至少 3 个顶点。
+        max_k = n - 3
+        k = 1
+        while k < max_k and rng.randrange(3) == 0:
+            k += 1
+
+        # 随机旋转，使锚段位于当前线性表示的开头。
+        s = rng.randrange(n)
+        q = list(tour[s:]) + list(tour[:s])
+        block = q[:k]
+        rem = q[k:]
+        m = len(rem)
+
+        # 1/3 概率优先选剩余链的两端缺口，否则均匀选择内部缺口。
+        # 可插入缺口为 rem[j] 与 rem[j+1]，j = 0 .. m-2；
+        # 不选择删除锚段后形成的闭合边 rem[-1] 与 rem[0]。
+        if rng.randrange(3) == 0:
+            if rng.randrange(2) == 0:
+                j = 0
+            else:
+                j = m - 2
+        else:
+            j = rng.randrange(m - 1)
+
+        flip = (rng.randrange(2) != 0)
+
+        # 在两端缺口处强制反转锚段，以复用一条原有切口邻接。
+        if j == 0 or j == m - 2:
+            flip = True
+
+        if flip:
+            candidate = rem[:j + 1] + block[::-1] + rem[j + 1:]
+        else:
+            candidate = rem[:j + 1] + block + rem[j + 1:]
+
+        # 计算候选环的无向邻接集合。
+        candidate_edges = set()
+        for i in range(n):
+            a = candidate[i]
+            b = candidate[(i + 1) % n]
+            if a < b:
+                candidate_edges.add((a, b))
+            else:
+                candidate_edges.add((b, a))
+
+        # 对简单环而言，无向边集不同即不旋转/反向等价。
+        if candidate_edges != original_edges:
+            return tuple(candidate)
+
+    # 保底：交换环上一对相邻顶点。对 n >= 4 必然改变无向边集。
+    result = list(tour)
+    i = rng.randrange(n)
+    j = (i + 1) % n
+    result[i], result[j] = result[j], result[i]
+    return tuple(result)

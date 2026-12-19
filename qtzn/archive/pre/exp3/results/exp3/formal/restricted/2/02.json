@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则\n\n先把输入环商去旋转和反向等价：以最小编号为起点，并在两个方向中取字典序较小者作为规范代表。这里比较编号只用于固定表示，不把编号解释成坐标或距离。\n\n在规范环上维护一条尚未访问的循环链表，并采用“跃迁—贴边”交替的在线取点规则：\n\n1. 随机选择起点并取走；\n2. “跃迁”时，在当前剩余环中排除当前游标的顺时针第一个和逆时针第一个剩余点，用带记忆的动量值决定跳过多少个剩余点，取走落点；\n3. “贴边”时，取当前游标顺时针方向的第一个剩余点；\n4. 重复 2、3，直到取完；\n5. 对取点序列再次规范化并返回。\n\n它保留的是游标在“贴边”步遇到的原有邻接，通常形成分散的二聚体；而“跃迁”步明确排除两侧直接邻居，产生新边。动量只控制跳过距离，不评价候选环，也不做局部搜索。\n\n### 与已知机制的关系\n\n该规则可看成带状态的 Josephus 淘汰遍历与交替邻接吸收的结合，属于“在线消耗循环链表并重建访问顺序”，而不是先切出若干连续块再对块操作。它不交换两个指定点、不反转连续片段、不把单个片段剪切插入、不打乱区间，也不依赖固定数目的切口重排块。随机数只决定起点和初始动量，不负责在若干传统算子之间混合。\n\n### 可观察的区分性质\n\n给定输入环边集 \\(E_{\\rm in}\\) 和输出环边集 \\(E_{\\rm out}\\)，可观察：\n\n- \\(E_{\\rm out}\\) 中会保留一部分原邻接，但不是几乎全部；通常保留率约为一部分而非仅破坏 2～4 条边，因此不同于交换两点、单次 2-opt、片段反转或单片段插入。\n- 保留的旧边通常以短二聚体形式散布，输出环上连续保留的旧边长度一般不超过 2；长连续保留段只在末端剩余点很少或首尾闭合处作为边界例外出现。固定切口重排块会保留任意长的原始块。\n- 被删除的旧边数为 \\(\\Theta(n)\\)，且“贴边/跃迁”交替，不能用固定常数个切口解释。\n- 从输出反推取点顺序，可以看到跳步长度随剩余点数及动量递推变化，且跃迁步在两个方向上都不是当前剩余环的直接邻居；这不是某个连续区间反向或乱序的结果。\n- 对 \\(n\\ge 4\\)，第一次跃迁发生在至少还有 3 个点时，落点不可能是起点的任一原邻居，因此输出必含一条原环没有的边，规范化后也必与原环不等价；反向等价同样被排除。\n\n### 反例与退化条件\n\n- \\(n=3\\) 时三个点只有一个无向环，任何输出都必然等价，只能返回合法代表。\n- \\(n=4\\) 时跃迁范围被压缩到唯一一个非邻接点；规则仍产生不同环，但长短模式已不显著。\n- 当“贴边”步的顺时针直接后继此前已被取走时，该步也可能形成新边，所以保留率会下降。\n- 末端只剩 2 个或 1 个点时，无法继续排除两侧邻居；闭合边还可能额外保留原边，故“短保留段”结论在此处及首尾接缝处有例外。\n- 代码把单次跃迁步数限制为至多 11，保证总时间线性；随着已删除点形成的空洞扩大，落点在原环上的实际跨距仍可能变大。若需要更远的单步跨距，可增大该上限，但规则本质不变。\n- 没有边权时无法保证保留的是全局“最好”边；这里保留的是由贴边相位选中的原邻接，属于无偏的结构性保留。\n\n```python\ndef mutate(tour, rng):\n    def canon(seq):\n        seq = tuple(seq)\n        k = seq.index(min(seq))\n        a = seq[k:] + seq[:k]\n        b = (a[0],) + tuple(reversed(a[1:]))\n        if a <= b:\n            return a\n        return b\n\n    cur_tour = canon(tour)\n    n = len(cur_tour)\n\n    # n == 3 时所有无向三环等价，没有真正不同的输出。\n    if n <= 3:\n        return cur_tour\n\n    start = int(rng.random() * n)\n    if start >= n:\n        start = n - 1\n    seed = int(rng.random() * 1000003) + 1\n\n    nxt = [0] * n\n    prv = [0] * n\n    i = 0\n    while i < n:\n        nxt[i] = (i + 1) % n\n        prv[i] = (i - 1) % n\n        i += 1\n\n    out = [cur_tour[start]]\n\n    nn = nxt[start]\n    pp = prv[start]\n    nxt[pp] = nn\n    prv[nn] = pp\n\n    cursor = nn\n    remaining = n - 1\n    momentum = (seed * 7919 + 17 * n + 3) % 1000003 + 1\n    do_leap = True\n    max_leap = 11\n\n    while remaining > 0:\n        momentum = (\n            5 * momentum + 3 * remaining + 2 * cursor + 7\n        ) % 1000003\n\n        if do_leap:\n            if remaining >= 3:\n                limit = remaining - 2\n                if limit > max_leap:\n                    limit = max_leap\n                skip = 1 + (momentum % limit)\n            elif remaining == 2:\n                skip = momentum & 1\n            else:\n                skip = 0\n        else:\n            skip = 0\n\n        node = cursor\n        k = skip\n        while k > 0:\n            node = nxt[node]\n            k -= 1\n\n        out.append(cur_tour[node])\n\n        if remaining > 1:\n            nn = nxt[node]\n            pp = prv[node]\n            nxt[pp] = nn\n            prv[nn] = pp\n            cursor = nn\n\n        remaining -= 1\n        do_leap = not do_leap\n\n    return canon(out)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 19664,
+    "prompt_tokens": 262,
+    "total_tokens": 19926,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 18258,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 100.63878630699946,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

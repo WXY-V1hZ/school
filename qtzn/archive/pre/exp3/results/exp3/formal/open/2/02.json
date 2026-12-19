@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "生成规则可概括为“邻接锁定的分层 k-opt 扰动”：\n\n1. 把输入视为无向环，只记录无向边集 \\(\\{ \\{\\,t_i,t_{i+1}\\,\\}\\}\\)；该边集相同即旋转或反向等价。\n2. 每次随机选择一种不同尺度的扰动：\n   - **2-opt 微扰**：随机取长度为 \\(2\\ldots\\lfloor n/2\\rfloor\\) 的循环段并反转，只改变两条边界邻接，保留其余 \\(n-2\\) 条邻接。\n   - **块迁移/Or-opt**：取一个不超过 \\(n/2\\) 的连续块，保持块内方向移到另一个环边处，通常只改变三条边界邻接。\n   - **双桥式 4-opt 扰动**（仅 \\(n\\ge 8\\)）：把环切成四段长度至少为 2 的路径 \\(A,B,C,D\\)，重接为 \\(A+C^{rev}+B+D^{rev}\\)，保留各段内部邻接，改变四条边界邻接。\n3. 每次生成候选后比较无向边集；若与原环等价则丢弃并重试。旋转候选使输出仍以原排列第一个元素开头，减少旋转表示冗余。\n4. 若有限次随机尝试都未成功，对 \\(n\\ge4\\) 使用确定性的“反转前两个元素”2-opt 回退，保证输出合法且与原环不等价。\n\n与已知机制的关系：它本质上是 2-opt、Or-opt 块迁移和双桥式 4-opt kick 的无权重混合变体。这里的改进点是无评分、无几何假设下的可变阶数邻接保留，以及基于无向边集的反等价过滤。它不是局部搜索，也不依据任何边权选择改进方向。\n\n可能的反例和退化条件：\n- \\(n=3\\) 时所有排列都表示同一个三角形无向环，不可能产生不等价输出；只能返回合法原环。\n- \\(n=4,5\\) 时不能使用四段双桥；某些块迁移会退化成只改变两条边，但仍是合法扰动。\n- 任意对称切法都可能偶然产生与原环相同的边集；边集过滤会拒绝并重试，最后有确定性 2-opt 回退。\n- 没有边权信息，无法保证新邻接更优；若随机切点恰好切断高价值邻接，该次变异可能变差，只能依靠“少量改边”降低破坏概率，并由后续选择保留好结果。\n- 若传入的 `rng` 退化或随机序列很差，随机重试可能总选中对称候选，但 \\(n\\ge4\\) 的确定性回退仍能保证非等价输出。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    t = list(tour)\n\n    if n <= 3:\n        return tuple(tour)\n\n    anchor = t[0]\n\n    def edge_set(seq):\n        s = set()\n        m = len(seq)\n        for i in range(m):\n            a = seq[i]\n            b = seq[(i + 1) % m]\n            if a > b:\n                a, b = b, a\n            s.add((a, b))\n        return s\n\n    base_edges = edge_set(t)\n\n    def rotate_to_anchor(seq):\n        k = 0\n        while seq[k] != anchor:\n            k += 1\n        if k == 0:\n            return tuple(seq)\n        return tuple(seq[k:] + seq[:k])\n\n    for _ in range(36):\n        cand = None\n        r = rng.randrange(100)\n\n        if n >= 8:\n            if r < 58:\n                mode = 0          # 2-opt\n            elif r < 82:\n                mode = 1          # block relocation\n            else:\n                mode = 2          # double-bridge-like 4-opt\n        else:\n            mode = 0 if r < 72 else 1\n\n        if mode == 0:\n            max_len = n // 2\n            if max_len >= 2:\n                length = 2 + rng.randrange(max_len - 1)\n                start = rng.randrange(n)\n                seq = t[start:] + t[:start]\n                cand = seq[:length][::-1] + seq[length:]\n\n        elif mode == 1:\n            cap = n // 2\n            if cap > n - 2:\n                cap = n - 2\n\n            if cap >= 1:\n                length = 1 + rng.randrange(cap)\n                start = rng.randrange(n)\n                seq = t[start:] + t[:start]\n\n                block = seq[:length]\n                rest = seq[length:]\n                m = len(rest)\n\n                if m >= 2:\n                    p = 1 + rng.randrange(m - 1)\n                    cand = rest[:p] + block + rest[p:]\n\n        else:\n            extra = n - 8\n            e1 = rng.randrange(extra + 1)\n            e2 = rng.randrange(extra - e1 + 1)\n            e3 = rng.randrange(extra - e1 - e2 + 1)\n            e4 = extra - e1 - e2 - e3\n\n            l1 = 2 + e1\n            l2 = 2 + e2\n            l3 = 2 + e3\n            l4 = 2 + e4\n\n            start = rng.randrange(n)\n            seq = t[start:] + t[:start]\n\n            a = seq[:l1]\n            b = seq[l1:l1 + l2]\n            c = seq[l1 + l2:l1 + l2 + l3]\n            d = seq[l1 + l2 + l3:l1 + l2 + l3 + l4]\n\n            cand = a + c[::-1] + b + d[::-1]\n\n        if cand is not None and edge_set(cand) != base_edges:\n            return rotate_to_anchor(cand)\n\n    # Deterministic 2-opt fallback for n >= 4.\n    cand = [t[1], t[0]] + t[2:]\n    if edge_set(cand) != base_edges:\n        return rotate_to_anchor(cand)\n\n    # Theoretically unreachable for a valid permutation with n >= 4.\n    return tuple(tour)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 18938,
+    "prompt_tokens": 203,
+    "total_tokens": 19141,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 17533,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 83.40112256200155,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

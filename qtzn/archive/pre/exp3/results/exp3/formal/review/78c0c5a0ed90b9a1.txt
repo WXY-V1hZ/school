@@ -1,0 +1,85 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # 规范化输入环：从 0 开始，并选择使第一个邻点较小的方向
+    z = tour.index(0)
+    nxt = tour[(z + 1) % n]
+    prv = tour[(z - 1) % n]
+    if nxt < prv:
+        seq = [tour[(z + i) % n] for i in range(n)]
+    else:
+        seq = [tour[(z - i) % n] for i in range(n)]
+
+    seq_t = tuple(seq)
+    if n == 3:
+        return seq_t
+
+    # 全局可观察指纹：滚动散列、位置加权和、循环上升数
+    w = 0
+    wt = 0
+    asc = 0
+    for i in range(n):
+        v = seq[i]
+        w = (w * 257 + v + 1) % 1000003
+        wt = (wt + (i + 1) * (v + 1)) % 1000033
+        if v < seq[(i + 1) % n]:
+            asc += 1
+    sig = (w + 97 * wt + 1009 * asc) % 1000003
+
+    # 选择载体数量 m
+    if n < 6:
+        m = 3
+    else:
+        mmax = n // 2
+        root = 0
+        while (root + 1) * (root + 1) <= n:
+            root += 1
+        cap = 1 + root
+        if cap < 3:
+            cap = 3
+        if cap > mmax:
+            cap = mmax
+        m = 3 + rng.randrange(cap - 2)
+
+    # 起始位置只用于打破循环对称性，不用于评价候选
+    p = (sig + rng.randrange(n)) % n
+
+    # n=4 时步长 2 的轨道只有两个不同位置，需单独处理
+    if n == 4:
+        carriers = [(p + j) % n for j in range(3)]
+    else:
+        carriers = [(p + 2 * j) % n for j in range(m)]
+
+    # 载体层使用单个 m-循环；gcd(offset, m) == 1
+    base = 1 + rng.randrange(m - 1)
+
+    for t in range(m - 1):
+        offset = 1 + ((base - 1 + t) % (m - 1))
+
+        a = offset
+        b = m
+        while b != 0:
+            a, b = b, a % b
+        if a != 1:
+            continue
+
+        vals = [seq[idx] for idx in carriers]
+        res = list(seq)
+
+        # 所有载体标签同时沿载体环搬移 offset 步
+        for j in range(m):
+            res[carriers[(j + offset) % m]] = vals[j]
+
+        # 规范化候选输出
+        zz = res.index(0)
+        if res[(zz + 1) % n] < res[(zz - 1) % n]:
+            can = tuple(res[(zz + i) % n] for i in range(n))
+        else:
+            can = tuple(res[(zz - i) % n] for i in range(n))
+
+        # 只排除与输入旋转/反向等价的输出
+        if can != seq_t:
+            return can
+
+    # 理论上只有 n=3 无法产生非等价环；此处保证任意输入均有合法返回
+    return seq_t

@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "该算子可称为**对称安全的多弧编带变异**：不评价边权，只把当前环看成无向圆环，随机选择 3 条或 4 条边界切线，把环分成若干连续“弧段”；弧段内部邻接保持不变，只随机置换弧段次序并独立决定是否翻转弧段。翻转弧段不会改变其内部无向邻接，只会改变切点附近的连接，因此能在保留大量原有邻接的同时引入新的边界连接。\n\n生成规则如下：\n\n1. 先把输入环规范化为“从 0 开始，并在正反两个方向中取字典序较小者”，仅用于消除旋转和反向等价，不涉及评分。\n2. \\(n=3\\) 时只有一个无向环等价类，无法产生非等价新环，直接返回合法输入。\n3. \\(n\\ge 4\\) 时，先随机旋转规范环以避免固定锚点偏差，再随机选取两个切点分成三个非空弧段；随机交换其中两段，并独立随机翻转各弧段。若所有操作恰好都是空操作，则强制交换弧段。\n4. 对较大的 \\(n\\)，偶尔改用四个弧段和更复杂的编带顺序，形成类似双桥/四点交换的较强扰动。\n5. 候选环再次规范化；若与输入环等价则拒绝并重试。重试耗尽时交换规范环中第 1、2 个位置，这会改变 0 的邻居，因而对 \\(n\\ge4\\) 保证得到不同等价类。\n\n与已知机制的关系：单弧段翻转对应对称 TSP 的 2-opt；弧段换位接近 Or-opt/3-opt；四弧段分支接近双桥或 4-opt。区别在于它不固定使用某一种邻域，而是随机混合不同弧段数、切点、翻转位和编带顺序，并显式进行圆环对称等价拒绝。\n\n可能的反例与退化条件：\n\n- \\(n=3\\) 时任意两个合法表示都属于同一无向环，无法避免等价输出。\n- \\(n=4,5\\) 时弧段很短，翻转长度为 1 的弧段或交换相同端点可能产生退化；等价拒绝和兜底交换保证最终仍给出不同环类。\n- 好的邻接可能恰好位于随机切点上而被破坏；由于禁止访问边权，这是不可避免的统计性风险。\n- 若随机源退化，代码中的切点修正和重试次数均有界，不会死循环；最坏由兜底交换返回。\n- 该算子每次至多改变约 3～4 条边界连接，不能保证跨越任意局部最优，但适合作为偏保留邻接的 GA 变异。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    t = tuple(tour)\n\n    # n=3 时无向圆环只有一个等价类，无法避免等价输出。\n    if n <= 3:\n        return t\n\n    # 规范化输入：从 0 开始，并在正反两个方向中取字典序较小者。\n    z0 = t.index(0)\n    fwd = tuple(t[(z0 + i) % n] for i in range(n))\n    rev = tuple(t[(z0 - i) % n] for i in range(n))\n    base = fwd if fwd < rev else rev\n\n    for _ in range(24):\n        # 随机旋转，避免固定以 0 后面的位置为切点而產生偏差。\n        o = int(rng.random() * n)\n        s = base[o:] + base[:o]\n\n        # 大环上偶尔使用四弧段编带，提供更强的探索扰动。\n        if n >= 8 and rng.random() < 0.22:\n            c1 = 1 + int(rng.random() * (n - 1))\n            c2 = 1 + int(rng.random() * (n - 1))\n            if c2 == c1:\n                c2 = 1 + (((c2 - 1) + 1) % (n - 1))\n\n            c3 = 1 + int(rng.random() * (n - 1))\n            if c3 == c1 or c3 == c2:\n                c3 = 1 + (((c3 - 1) + 1) % (n - 1))\n                if c3 == c1 or c3 == c2:\n                    c3 = 1 + (((c3 - 1) + 1) % (n - 1))\n\n            if c1 > c2:\n                c1, c2 = c2, c1\n            if c2 > c3:\n                c2, c3 = c3, c2\n            if c1 > c2:\n                c1, c2 = c2, c1\n\n            A = s[:c1]\n            B = s[c1:c2]\n            C = s[c2:c3]\n            D = s[c3:]\n\n            if rng.random() < 0.5:\n                A = A[::-1]\n            if rng.random() < 0.5:\n                B = B[::-1]\n            if rng.random() < 0.5:\n                C = C[::-1]\n            if rng.random() < 0.5:\n                D = D[::-1]\n\n            if rng.random() < 0.5:\n                cand = A + C + B + D\n            else:\n                cand = A + C + D + B\n\n        else:\n            # 三弧段编带：等价于随机混合 2-opt、弧段翻转和弧段换位。\n            c1 = 1 + int(rng.random() * (n - 1))\n            c2 = 1 + int(rng.random() * (n - 1))\n            if c2 == c1:\n                c2 = 1 + (((c2 - 1) + 1) % (n - 1))\n            if c1 > c2:\n                c1, c2 = c2, c1\n\n            A = s[:c1]\n            B = s[c1:c2]\n            C = s[c2:]\n\n            swap = 1 if rng.random() < 0.5 else 0\n            fa = 1 if rng.random() < 0.5 else 0\n            fb = 1 if rng.random() < 0.5 else 0\n            fc = 1 if rng.random() < 0.5 else 0\n\n            # 强制至少发生一种非显然变化。\n            if swap == 0 and fa == 0 and fb == 0 and fc == 0:\n                swap = 1\n\n            if fa:\n                A = A[::-1]\n            if fb:\n                B = B[::-1]\n            if fc:\n                C = C[::-1]\n\n            if swap:\n                cand = A + C + B\n            else:\n                cand = A + B + C\n\n        # 对候选环做同样的旋转/反向规范化，并拒绝与原环等价的候选。\n        z = cand.index(0)\n        cf = tuple(cand[(z + i) % n] for i in range(n))\n        cr = tuple(cand[(z - i) % n] for i in range(n))\n        cc = cf if cf < cr else cr\n\n        if cc != base:\n            return cc\n\n    # 兜底：交换规范环的第 1、2 个位置。\n    # 这会改变 0 的一个邻居；由于元素互异，对 n>=4 必不与原环等价。\n    lst = list(base)\n    lst[1], lst[2] = lst[2], lst[1]\n    return tuple(lst)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 19503,
+    "prompt_tokens": 203,
+    "total_tokens": 19706,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 17823,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 82.86314516399943,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

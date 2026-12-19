@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "生成规则（记作“锚定多块洗牌—随机定向”算子）：\n\n1. 把当前环视为首尾相接的循环序列，随机切开 2 或 3 条边；\\(n\\ge5\\) 时以约 \\(35\\%\\) 概率切 2 条、约 \\(65\\%\\) 概率切 3 条。\\(n=4\\) 时固定切两条相对的边；\\(n=3\\) 时无任何非等价环可生成。\n2. 切开后得到 2 或 3 个连续块。随机选一个块作为“锚块”，保持锚块方向不变；其余块各自以 \\(1/2\\) 概率翻转，并随机洗牌排列。拼接后仍是一个合法哈密顿环。\n3. 所有块内部邻接均被保留，只重接块边界；切 2 条边保留约 \\(n-2\\) 个旧邻接，切 3 条边保留约 \\(n-3\\) 个旧邻接。\n4. 对候选环，用标签 0 对齐后比较正向与反向序列，排除与父代旋转或反向等价的输出；最多尝试 12 次。\n5. 若均失败，且 \\(n\\ge4\\)，执行一次随机相邻二点交换（即长度 2 的 2-opt），它保证产生非等价环；\\(n=3\\) 返回原环。\n\n与已知机制的关系：切两刀并翻转一块等价于 2-opt；切三刀后的块重排/独立定向涵盖 3-opt、块交换和双桥的若干变体。本算子的区别在于随机选择刀数、随机锚定块、对其余块独立翻转和洗牌，并显式排除二面体等价输出。\n\n可能的反例和退化条件：\\(n=3\\) 只有一种无向哈密顿环，任何合法输出都等价；\\(n=4\\) 仅有三类环，代码用对边切割和回退处理；某个块为单点时翻转它没有效果，若重排也恰好为恒等排列则会生成等价环，此时会被检查拒绝并重试/回退。由于看不到边权，保留父代邻接只是结构启发式；若父代保留的恰是差边，则不能保证改善评分。大 \\(n\\) 时一次只改 2 或 3 个连接，若最优解距离较远，需要多次迭代累积。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    original = tuple(tour)\n    t = list(original)\n\n    for _ in range(12):\n        if n == 4:\n            c = rng.randrange(n)\n            cuts = [c, (c + 2) % n]\n            k = 2\n        else:\n            if rng.randrange(100) < 35:\n                k = 2\n            else:\n                k = 3\n\n            cuts = []\n            while len(cuts) < k:\n                e = rng.randrange(n)\n                if e not in cuts:\n                    cuts.append(e)\n\n            if k == 2:\n                a, b = cuts\n                d = (b - a) % n\n                if d < 2 or n - d < 2:\n                    continue\n\n        cuts.sort()\n        k = len(cuts)\n\n        blocks = []\n        for i in range(k):\n            a = cuts[i]\n            b = cuts[(i + 1) % k]\n            length = (b - a) % n\n            block = []\n            for q in range(1, length + 1):\n                block.append(t[(a + q) % n])\n            blocks.append(block)\n\n        anchor = rng.randrange(k)\n        blocks = blocks[anchor:] + blocks[:anchor]\n\n        for j in range(1, k):\n            if rng.randrange(2) == 0:\n                blocks[j] = blocks[j][::-1]\n\n        order = list(range(1, k))\n        for i in range(len(order) - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        seq = []\n        seq.extend(blocks[0])\n        for idx in order:\n            seq.extend(blocks[idx])\n\n        candidate = tuple(seq)\n\n        po = original.index(0)\n        pc = candidate.index(0)\n        ro = original[po:] + original[:po]\n        rc = candidate[pc:] + candidate[:pc]\n        rr = (ro[0],) + ro[:0:-1]\n\n        if rc != ro and rc != rr:\n            return candidate\n\n    s = rng.randrange(n - 1)\n    fallback = list(original)\n    fallback[s], fallback[s + 1] = fallback[s + 1], fallback[s]\n    return tuple(fallback)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 11892,
+    "prompt_tokens": 203,
+    "total_tokens": 12095,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 10812,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 53.608367835000536,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

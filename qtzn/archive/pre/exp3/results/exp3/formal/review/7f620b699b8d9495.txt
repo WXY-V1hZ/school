@@ -1,0 +1,77 @@
+def mutate(tour, rng):
+    t = tuple(tour)
+    n = len(t)
+
+    # n=3 时只有一个无向哈密顿环的等价类，无法产生非等价输出。
+    if n == 3:
+        return (t[1], t[2], t[0])
+
+    # 将无向环规范到“从 0 开始，并取正反方向中字典序较小者”。
+    def canon(a):
+        p = a.index(0)
+        f = a[p:] + a[:p]
+        r = f[:1] + f[:0:-1]
+        return f if f <= r else r
+
+    original = canon(t)
+
+    # 选择切割规模：小尺度高概率，大尺度低概率。
+    choice = rng.randrange(100)
+    if choice < 68:
+        k = 2
+    elif choice < 90:
+        k = 3
+    else:
+        k = 4
+
+    for _ in range(16):
+        # 选择互不相同的切边位置；切边 i 表示 t[i] 与 t[i+1] 之间的边。
+        cuts = []
+        while len(cuts) < k:
+            c = rng.randrange(n)
+            if c not in cuts:
+                cuts.append(c)
+        cuts.sort()
+
+        # 从第一条切边之后开始排列，保证块与块之间的边界清楚。
+        start = (cuts[0] + 1) % n
+        seq = t[start:] + t[:start]
+
+        # 计算各连续块长度；所有块均非空且总和为 n。
+        lengths = []
+        for i in range(k - 1):
+            lengths.append(cuts[i + 1] - cuts[i])
+        lengths.append(n - cuts[-1] + cuts[0])
+
+        blocks = []
+        pos = 0
+        for length in lengths:
+            blocks.append(seq[pos:pos + length])
+            pos += length
+
+        # Fisher-Yates 随机排列块。
+        perm = list(range(k))
+        for i in range(k - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            perm[i], perm[j] = perm[j], perm[i]
+
+        # 每个块独立决定是否反向；块内无向邻接不受影响。
+        rev = []
+        for _j in range(k):
+            rev.append(rng.randrange(2))
+
+        out = []
+        for i in range(k):
+            bi = perm[i]
+            block = blocks[bi]
+            if rev[bi]:
+                out.extend(block[::-1])
+            else:
+                out.extend(block)
+        candidate = tuple(out)
+
+        if canon(candidate) != original:
+            return candidate
+
+    # 后备：对前三个位置做固定非平凡 2-opt，n>=4 时必与原环不等价。
+    return (t[0], t[2], t[1]) + t[3:]

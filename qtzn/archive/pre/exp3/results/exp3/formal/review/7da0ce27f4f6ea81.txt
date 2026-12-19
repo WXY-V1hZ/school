@@ -1,0 +1,126 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    a = list(tour)
+    pos = [0] * n
+    for i, v in enumerate(a):
+        pos[v] = i
+
+    nb = [None] * n
+    for i, v in enumerate(a):
+        nb[v] = (a[(i - 1) % n], a[(i + 1) % n])
+
+    # Random priorities are used only as construction order, never as scores.
+    pri = [rng.random() for _ in range(n)]
+    ranked = [(pri[v], pos[v], v) for v in range(n)]
+    ranked.sort()
+    order = [v for _, _, v in ranked]
+
+    # Choose a seed vertex and a non-neighbor seed vertex.
+    s = a[rng.randrange(n)]
+    sn0, sn1 = nb[s]
+    t = -1
+    for v in order:
+        if v != s and v != sn0 and v != sn1:
+            t = v
+            break
+
+    used = [False] * n
+    used[s] = True
+    used[t] = True
+
+    # The growing sequence is:
+    # reversed(left_added) + [s, t] + right_added
+    left_added = []
+    right_added = []
+    L = s
+    R = t
+
+    remaining = n - 2
+    step = 0
+    phase = rng.randrange(2)
+    qptr = 0
+
+    while remaining > 0:
+        l0, l1 = nb[L]
+        r0, r1 = nb[R]
+
+        lu0 = not used[l0]
+        lu1 = not used[l1]
+        ru0 = not used[r0]
+        ru1 = not used[r1]
+
+        left_has = lu0 or lu1
+        right_has = ru0 or ru1
+        prefer_left = ((step + phase) & 1) == 0
+
+        side = -1
+        if prefer_left:
+            if left_has:
+                side = 0
+            elif right_has:
+                side = 1
+        else:
+            if right_has:
+                side = 1
+            elif left_has:
+                side = 0
+
+        if side == 0:
+            if lu0 and lu1:
+                x, y = l0, l1
+                if (pri[x], pos[x]) <= (pri[y], pos[y]):
+                    v = x
+                else:
+                    v = y
+            elif lu0:
+                v = l0
+            else:
+                v = l1
+
+            used[v] = True
+            left_added.append(v)
+            L = v
+            remaining -= 1
+
+        elif side == 1:
+            if ru0 and ru1:
+                x, y = r0, r1
+                if (pri[x], pos[x]) <= (pri[y], pos[y]):
+                    v = x
+                else:
+                    v = y
+            elif ru0:
+                v = r0
+            else:
+                v = r1
+
+            used[v] = True
+            right_added.append(v)
+            R = v
+            remaining -= 1
+
+        else:
+            # Both ends are dead: make a priority bridge.
+            while qptr < n and used[order[qptr]]:
+                qptr += 1
+
+            v = order[qptr]
+            used[v] = True
+            qptr += 1
+
+            if prefer_left:
+                left_added.append(v)
+                L = v
+            else:
+                right_added.append(v)
+                R = v
+
+            remaining -= 1
+
+        step += 1
+
+    seq = left_added[::-1] + [s, t] + right_added
+    return tuple(seq)

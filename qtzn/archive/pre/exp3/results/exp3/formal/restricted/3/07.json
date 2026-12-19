@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则：镜像拉链重排\n\n先把输入环规范化为唯一的二元表示：从编号 0 开始，在正向与反向两个序列中取字典序较小者。这一步只消除旋转、反向造成的表示差异，不把编号大小当作几何位置或评分。\n\n对规范化后的环 `a[0..n-1]`：\n\n1. 随机选一个枢轴顶点 `c = a[p]`。\n2. 沿环的两个方向读取两段“手臂”：\n   - 左臂：`L_j = a[p-j]`\n   - 右臂：`R_j = a[p+j]`\n3. 对 `n >= 6`，只取 `l,r ∈ {2,3}`，并保证 `l+r <= n-2`，即在两臂之外至少留下一个顶点的完整补路径。限制到 2 或 3 是为了避免破坏过多原邻接。\n4. 新环从枢轴开始，按半径交错编织两臂：\n   `c, L1, R1, L2, R2, ...`\n   某一臂耗尽后，剩余元素直接接入。\n5. 原环中两臂之外的补路径保持为一整段，以与最后接入的一臂在外侧相邻的端点开始接入；因此补路径内部的原邻接全部保留。\n6. 将结果再次规范化为从 0 开始、正向/反向字典序较小的二元表示。若与输入环等价则重选；有限次随机选择失败后使用确定性的 `(p,l,r)=(0,2,2)` 保底。\n7. 对 `n=3,4,5` 使用同一“镜像配对”思想的小规模退化版本。\n\n### 与已知机制的关系\n\n它不属于单点交换、片段反转、单块剪切插入或区间乱序。它更接近“从两个方向读取局部邻域，然后按相同半径交错编织”，可称为镜像半径拉链。与 2-opt/k-opt 的关系仅在于任何环更新都可以用某种边交换序列分解来讨论；本规则的直接可观察结构不是保留块并交换少数切口，而是把两条同源手臂逐点拆开成交替的镜像对。对 `n>=6` 明确排除了 `l=1` 或 `r=1`，因为这种退化会产生单个顶点搬移的等价形式。\n\n### 可区分的可观察性质\n\n观察输出环中相对某个枢轴 `c` 的前若干个顶点，可见连续模式：\n\n`c, p-j, p+j, p-(j+1), p+(j+1), ...`\n\n即新邻接反复连接原环上位于枢轴两侧、半径相同或相邻的顶点，形成一条交替的“反对称半径梯”。同时，其余大部分顶点仍构成一条连续的原环路径。\n\n这不同于：\n\n- 单次交换两点：只影响局部两个位置，不能产生由多对左右镜像顶点组成的连续梯；\n- 反转片段：片段内部原有次序整体倒置，不会交替抽取左右两臂；\n- 剪切插入：被移动的顶点块保持连续；\n- 打乱区间：没有规定的镜像半径顺序；\n- 固定切口重排块：块内部连续，而本规则会主动拆散两臂并逐点交错。\n\n### 反例与退化条件\n\n- `n=3`：无向三环只有一种，数学上不存在非等价输出；只能返回规范化输入。\n- `n=4`：任何不同的四环都必然共享两条边，本规则退化为两次删边的重连形式；这是组合空间过小造成的，不是大环的核心机制。\n- `n=5`：为保证仍产生非等价更新，使用两臂长度均为 2、补路径为空的特例。\n- `n=6`：只能采用 `(2,2)`，且补路径只有一个顶点，交错梯较短。\n- `n>=8`：可随机使用 `(2,2),(2,3),(3,2),(3,3)`，完整结构最明显。\n- 随机源若恰好连续给出不合法长度组合，确定性保底会介入；不会死循环。重复运行不保证不同调用之间不碰撞，因为函数无外部状态；但返回前已规范化，并且能避免返回与输入等价的表示。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    p0 = tour.index(0)\n    fwd = tuple(tour[(p0 + i) % n] for i in range(n))\n    rev = tuple(tour[(p0 - i) % n] for i in range(n))\n    base = fwd if fwd < rev else rev\n\n    if n == 3:\n        return base\n\n    if n == 4:\n        for p in (rng.randrange(4), 0, 1, 2, 3):\n            seq = [\n                base[p],\n                base[(p - 1) % 4],\n                base[(p + 1) % 4],\n                base[(p + 2) % 4],\n            ]\n            cand = tuple(seq)\n            q0 = cand.index(0)\n            cf = tuple(cand[(q0 + i) % 4] for i in range(4))\n            cr = tuple(cand[(q0 - i) % 4] for i in range(4))\n            out = cf if cf < cr else cr\n            if out != base:\n                return out\n        return base\n\n    if n == 5:\n        for p in (rng.randrange(5), 0, 1, 2, 3, 4):\n            seq = [\n                base[p],\n                base[(p - 1) % 5],\n                base[(p + 1) % 5],\n                base[(p - 2) % 5],\n                base[(p + 2) % 5],\n            ]\n            cand = tuple(seq)\n            q0 = cand.index(0)\n            cf = tuple(cand[(q0 + i) % 5] for i in range(5))\n            cr = tuple(cand[(q0 - i) % 5] for i in range(5))\n            out = cf if cf < cr else cr\n            if out != base:\n                return out\n        return base\n\n    cap = 2 if n == 6 else 3\n    tries = 0\n\n    while tries < 14:\n        if tries < 12:\n            p = rng.randrange(n)\n            l = 2 + rng.randrange(cap - 1)\n            r = 2 + rng.randrange(cap - 1)\n            if l + r > n - 2:\n                tries += 1\n                continue\n        else:\n            p = 0\n            l = 2\n            r = 2\n\n        seq = [base[p]]\n        reach = l if l > r else r\n\n        for j in range(1, reach + 1):\n            if j <= l:\n                seq.append(base[(p - j) % n])\n            if j <= r:\n                seq.append(base[(p + j) % n])\n\n        m = n - 1 - l - r\n\n        if l > r:\n            comp = [base[(p + r + 1 + s) % n] for s in range(m)]\n            for s in range(m - 1, -1, -1):\n                seq.append(comp[s])\n        else:\n            for s in range(m):\n                seq.append(base[(p + r + 1 + s) % n])\n\n        cand = tuple(seq)\n        q0 = cand.index(0)\n        cf = tuple(cand[(q0 + i) % n] for i in range(n))\n        cr = tuple(cand[(q0 - i) % n] for i in range(n))\n        out = cf if cf < cr else cr\n\n        if out != base:\n            return out\n\n        tries += 1\n\n    return base\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 25271,
+    "prompt_tokens": 262,
+    "total_tokens": 25533,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 23545,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 125.828075722,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

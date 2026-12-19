@@ -1,0 +1,107 @@
+def mutate(tour, rng):
+    n = len(tour)
+    base = list(tour)
+
+    if n == 3:
+        return tuple(base)
+
+    q0 = base.index(0)
+
+    for _attempt in range(18):
+        z = rng.randrange(100)
+        if n == 4:
+            k = 3 if z < 55 else 4
+        else:
+            if z < 42:
+                k = 3
+            elif z < 78:
+                k = 4
+            elif z < 94:
+                k = 5
+            else:
+                k = 6 + rng.randrange(3)
+        if k > n:
+            k = n
+        if k < 3:
+            k = 3
+
+        cuts_set = set()
+
+        if n >= 8 and rng.randrange(100) < 35:
+            max_short = n // 8
+            if max_short < 1:
+                max_short = 1
+            if max_short > 12:
+                max_short = 12
+            short_len = 1 + rng.randrange(max_short)
+            c = rng.randrange(n)
+            cuts_set.add(c)
+            cuts_set.add((c + short_len) % n)
+
+        guard = 0
+        while len(cuts_set) < k and guard < 100:
+            cuts_set.add(rng.randrange(n))
+            guard += 1
+        if len(cuts_set) < k:
+            for v in range(n):
+                if len(cuts_set) >= k:
+                    break
+                cuts_set.add(v)
+
+        cuts = sorted(cuts_set)
+        kk = len(cuts)
+
+        segments = []
+        for i in range(kk):
+            start = cuts[i] + 1
+            if i + 1 < kk:
+                stop = cuts[i + 1]
+            else:
+                stop = cuts[0] + n
+
+            seg = []
+            pos = start
+            while pos <= stop:
+                seg.append(base[pos % n])
+                pos += 1
+            segments.append(seg)
+
+        order = list(range(kk))
+        i = kk - 1
+        while i > 0:
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+            i -= 1
+
+        cand = []
+        for oi in range(kk):
+            seg = segments[order[oi]]
+            if rng.randrange(2) == 0:
+                for v in seg:
+                    cand.append(v)
+            else:
+                j = len(seg) - 1
+                while j >= 0:
+                    cand.append(seg[j])
+                    j -= 1
+
+        p0 = cand.index(0)
+        same_forward = True
+        same_reverse = True
+        i = 0
+        while i < n:
+            cv = cand[(p0 + i) % n]
+            if cv != base[(q0 + i) % n]:
+                same_forward = False
+            if cv != base[(q0 - i) % n]:
+                same_reverse = False
+            if not same_forward and not same_reverse:
+                break
+            i += 1
+
+        if not same_forward and not same_reverse:
+            return tuple(cand)
+
+    fallback = base[:]
+    fallback[0], fallback[1] = fallback[1], fallback[0]
+    return tuple(fallback)

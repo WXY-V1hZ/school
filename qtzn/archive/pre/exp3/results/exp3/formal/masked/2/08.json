@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则：锚定四弧编织\n\n对长度 \\(n\\ge 4\\) 的环，随机选择四个互不相同的断点，把无向环切成四段非空弧 \\(A,B,C,D\\)。固定 \\(A\\) 的位置和方向作为锚点，消除整体旋转和反向造成的多数重复；随机打乱 \\(B,C,D\\) 的顺序，并对每段独立决定是否反向，再依次拼接成新环。\n\n- 每段内部的邻接关系完全保留；反向一段只改变其两个端点与外部的连接，不改变段内无向邻接。\n- 因此至少保留 \\(n-4\\) 条原有邻接，只重接四个断口，属于一次最多四断口的构造式变异。\n- 随机排序和翻向同时覆盖轻量改动与较大改动：单段反向接近 2-opt，交换不同弧接近 3-opt/块移动，逆序四弧接近双桥 4-opt。\n- 用“候选首元素在输入环中的唯一位置”检查候选是否与原环旋转等价或反向等价；等价则重新生成。固定次数仍失败时，交换前三个位置中的后两个作为保底变异；对 \\(n\\ge4\\) 它必然改变环上邻接。\n- \\(n=3\\) 时所有三元无向环都互相等价，只返回一个合法排列。\n\n该规则可看作随机化的四弧广义 \\(k\\)-opt：与 2-opt、3-opt、Or-opt 和 double-bridge 同属“保留连续弧、重接端点”的机制，但不做评分、邻域枚举或局部搜索；创新点在于固定锚点、对剩余三弧同时采样顺序与翻向，并显式剔除二面体等价结果。\n\n### 反例与退化条件\n\n- \\(n=3\\)：不存在非等价输出，这是不可消除的反例。\n- \\(n=4,5,6\\)：切出的弧可能多为单元素，反向单元素弧没有效果，多个模式在旋转或反向意义下重合；等价检查可剔除，保底交换确保 \\(n\\ge4\\) 有不同连接。\n- 四个断点相邻或聚集时，变更集中在局部，且新端点可能偶然与旧邻接重合，实际改变量小于四；断点分散时改动更均匀。\n- 没有边权信息，无法识别“真正有价值”的邻接；落在四个断口上的邻接一定可能丢失。\n- 无外部状态，故无法保证连续两次调用不产生同一环；只能保证单次输出合法并尽量不等价于本次输入。\n- 若传入的 `rng` 极端退化，断点抽样仍不会死循环，但多样性会下降，最终可能依赖保底变异。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    if n == 3:\n        return (tour[1], tour[0], tour[2])\n\n    for _ in range(16):\n        pool = list(range(n))\n        for i in range(4):\n            j = i + rng.randrange(n - i)\n            pool[i], pool[j] = pool[j], pool[i]\n\n        cuts = pool[:4]\n        cuts.sort()\n\n        arcs = [\n            list(tour[cuts[0]:cuts[1]]),\n            list(tour[cuts[1]:cuts[2]]),\n            list(tour[cuts[2]:cuts[3]]),\n            list(tour[cuts[3]:]) + list(tour[:cuts[0]])\n        ]\n\n        perm = [1, 2, 3]\n        for i in range(2, 0, -1):\n            j = rng.randrange(i + 1)\n            perm[i], perm[j] = perm[j], perm[i]\n\n        out = list(arcs[0])\n        for idx in perm:\n            block = arcs[idx]\n            if rng.randrange(2):\n                out.extend(block[::-1])\n            else:\n                out.extend(block)\n\n        cand = tuple(out)\n\n        pos = tour.index(cand[0])\n\n        same = True\n        for k in range(n):\n            if cand[k] != tour[(pos + k) % n]:\n                same = False\n                break\n        if same:\n            continue\n\n        same = True\n        for k in range(n):\n            if cand[k] != tour[(pos - k) % n]:\n                same = False\n                break\n        if same:\n            continue\n\n        return cand\n\n    result = list(tour)\n    result[1], result[2] = result[2], result[1]\n    return tuple(result)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 17194,
+    "prompt_tokens": 197,
+    "total_tokens": 17391,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 16194,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 80.08885495100003,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

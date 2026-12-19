@@ -1,0 +1,90 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    pos = tour.index(0)
+    rot = list(tour[pos:]) + list(tour[:pos])
+    rev = [rot[0]] + rot[:0:-1]
+    if tuple(rev) < tuple(rot):
+        rot = rev
+    base = tuple(rot)
+
+    if n == 3:
+        return base
+
+    for _ in range(8):
+        r = rng.randrange(100)
+
+        if n == 4:
+            k = 2
+        elif n <= 5:
+            k = 2 if r < 75 else 3
+        elif n <= 7:
+            k = 2 if r < 70 else 3
+        else:
+            if r < 62:
+                k = 2
+            elif r < 88:
+                k = 3
+            else:
+                k = 4
+
+        if k == 2:
+            a = rng.randrange(n)
+            d = rng.randrange(2, n - 1)
+            b = (a + d) % n
+            cuts = sorted([a, b])
+        else:
+            pool = list(range(n))
+            for i in range(k):
+                j = i + rng.randrange(n - i)
+                pool[i], pool[j] = pool[j], pool[i]
+            cuts = sorted(pool[:k])
+
+        segments = []
+        for j in range(k):
+            idx = (cuts[j] + 1) % n
+            stop = cuts[(j + 1) % k]
+            seg = []
+            while True:
+                seg.append(rot[idx])
+                if idx == stop:
+                    break
+                idx = (idx + 1) % n
+            segments.append(seg)
+
+        if k == 2:
+            candidate_list = segments[0] + segments[1][::-1]
+        else:
+            order = list(range(k))
+            for i in range(k - 1, 0, -1):
+                j = rng.randrange(i + 1)
+                order[i], order[j] = order[j], order[i]
+
+            candidate_list = []
+            for idx in order:
+                seg = segments[idx]
+                if rng.randrange(2):
+                    candidate_list.extend(seg[::-1])
+                else:
+                    candidate_list.extend(seg)
+
+        cpos = candidate_list.index(0)
+        crot = candidate_list[cpos:] + candidate_list[:cpos]
+        crev = [crot[0]] + crot[:0:-1]
+        if tuple(crev) < tuple(crot):
+            ckey = tuple(crev)
+        else:
+            ckey = tuple(crot)
+
+        if ckey != base:
+            return ckey
+
+    fallback = rot[:]
+    fallback[1], fallback[2] = fallback[2], fallback[1]
+
+    fpos = fallback.index(0)
+    frot = fallback[fpos:] + fallback[:fpos]
+    frev = [frot[0]] + frot[:0:-1]
+    if tuple(frev) < tuple(frot):
+        return tuple(frev)
+    return tuple(frot)

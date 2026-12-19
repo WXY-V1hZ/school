@@ -1,0 +1,93 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    for _ in range(12):
+        if n >= 6 and rng.randrange(100) < 35:
+            k = 4
+        else:
+            k = 3
+
+        # 无放回抽取 k 个断点；不依赖无界拒绝采样。
+        pool = list(range(n))
+        cuts = []
+        for i in range(k):
+            m = n - i
+            j = rng.randrange(m)
+            pool[j], pool[m - 1] = pool[m - 1], pool[j]
+            cuts.append(pool[m - 1])
+            pool.pop()
+        cuts.sort()
+
+        # 断点之间形成弧段，弧段内部邻接保持不变。
+        segs = []
+        for i in range(k):
+            p = (cuts[i] + 1) % n
+            end = cuts[(i + 1) % k]
+            seg = []
+            while True:
+                seg.append(tour[p])
+                if p == end:
+                    break
+                p += 1
+                if p == n:
+                    p = 0
+            segs.append(seg)
+
+        # 选一个锚段并固定其方向，随机排列和翻转其余弧段。
+        anchor = rng.randrange(k)
+        rest = []
+        for i in range(k):
+            if i != anchor:
+                rest.append(i)
+
+        for i in range(len(rest) - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            rest[i], rest[j] = rest[j], rest[i]
+
+        order = [anchor]
+        for idx in rest:
+            order.append(idx)
+
+        out = []
+        for pos in range(k):
+            seg = segs[order[pos]]
+            reverse_it = False
+            if pos > 0 and rng.randrange(2) == 1:
+                reverse_it = True
+
+            if reverse_it:
+                q = len(seg) - 1
+                while q >= 0:
+                    out.append(seg[q])
+                    q -= 1
+            else:
+                for v in seg:
+                    out.append(v)
+
+        cand = tuple(out)
+
+        # 以 tour[0] 的唯一位置为基准，检查旋转或反向等价。
+        base = cand.index(tour[0])
+        forward = True
+        backward = True
+        for i in range(n):
+            if cand[(base + i) % n] != tour[i]:
+                forward = False
+            if cand[(base - i) % n] != tour[i]:
+                backward = False
+            if not forward and not backward:
+                break
+
+        if not forward and not backward:
+            return cand
+
+    # 兜底：随机相邻交换，对 n>=4 必定不与输入等价。
+    i = rng.randrange(n)
+    j = i + 1
+    if j == n:
+        j = 0
+    res = list(tour)
+    res[i], res[j] = res[j], res[i]
+    return tuple(res)

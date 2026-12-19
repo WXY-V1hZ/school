@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则：星形缩并—Thue–Morse 回卷\n\n把更新看成一次“缩并—商环遍历—带方向回卷”的构造，而不是在环上做局部交换。\n\n1. **表示规范化**：把环旋转到编号 0 处，并在两个方向中选择“0 的较小邻点在前”的方向。编号只用于消除旋转/反向表示的不确定性，不把数值大小当作几何距离。\n2. **交替缩并**：  \n   - 偶数长度随机选两种交替匹配之一，把相邻两点组成二点单元；  \n   - 奇数长度随机留一个单点，其余相邻点组成二点单元。  \n   每个二点单元内部的原有邻接被保留。\n3. **商环星形遍历**：缩并后有 \\(m\\) 个单元。随机选一个与 \\(m\\) 互素的步长 \\(k\\)，按\n   \\[\n   j_t=(t\\,k)\\bmod m\n   \\]\n   遍历全部单元。这一步不是排列少数块，而是把整个商环变成星形多边形次序。\n4. **方向回卷**：展开二点单元时，是否翻转由遍历步号 \\(t\\) 的二进制数位奇偶性决定，即 Thue–Morse 序列 \\(t\\mapsto \\operatorname{popcount}(t)\\bmod2\\)。当 \\(k=m-1\\) 时再异或一个反向补偿位，防止整体无意义地退化成原环的反向表示。\n5. 按上述次序和方向展开，返回元组。\n\n### 与已知机制的关系\n\n它借用了星形多边形遍历、匹配缩并/展开、图覆盖中的方向因子等思想，但核心是一个统一的“商环星形提升”：保留交替匹配，再用量子化步长和 Thue–Morse 方向因子重新连接。它不同于 2-opt/Or-opt、交换、区间打乱、固定切口块重排或 double-bridge；也不依赖边权、评分或局部搜索。\n\n### 可观察的区分性质\n\n- 旧邻接不是作为一两个长连续段保留，而是主要保留为一个覆盖全环的交替匹配；即使 \\(k=\\pm1\\)，旧邻接连续段也受 Thue–Morse 序列约束，最长只有很短的几个顶点。\n- 当 \\(k\\ne\\pm1\\) 时，新连接在缩并后的商环上呈等差步长 \\(k\\)，会产生分布在全环的多种循环间隔；少数切口重排只能改变少数切口附近的连接。\n- 二点单元的翻转序列具有 Thue–Morse 特征：不含连续三个相同值，也不是有限个连续翻转区间能形成的模式。交换、片段反转、剪切插入或固定块重排分别只会留下局部、连续或长块状的方向模式。\n\n### 反例与退化条件\n\n- \\(n=3\\) 时所有带标号三环在旋转和反向下都等价，不可能产生非等价输出。\n- 当商环单元数 \\(m\\in\\{2,3,4,6\\}\\) 等情形时，可用的互素步长很少，甚至只有 \\(\\pm1\\)，此时更新主要依靠方向回卷；变化幅度较小，但仍不等价于原环（\\(n=3\\) 除外）。\n- 没有边权可观察，“保留有价值的邻接”只能理解为保留结构化交替匹配这一先验；若高质量边恰好位于被破坏的边界上，仍可能损失它们。\n- 若传入的 `rng` 恒定不变，多样性会下降，但输出仍合法。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    i0 = tour.index(0)\n    a = tour[i0:] + tour[:i0]\n    if a[1] > a[-1]:\n        a = (a[0],) + tuple(reversed(a[1:]))\n    base = list(a)\n\n    if n & 1:\n        s = rng.randrange(n)\n        m = (n + 1) // 2\n        units = [(base[s],)]\n        for j in range(1, m):\n            p = (s + 2 * j - 1) % n\n            q = (s + 2 * j) % n\n            units.append((base[p], base[q]))\n    else:\n        s = rng.randrange(2)\n        m = n // 2\n        units = []\n        for j in range(m):\n            p = (s + 2 * j) % n\n            q = (s + 2 * j + 1) % n\n            units.append((base[p], base[q]))\n\n    cands = []\n    for k in range(1, m):\n        x = k\n        y = m\n        while y != 0:\n            x, y = y, x % y\n        if x == 1:\n            cands.append(k)\n\n    k = cands[rng.randrange(len(cands))]\n    rev = 1 if (m > 2 and k == m - 1) else 0\n\n    res = []\n    for t in range(m):\n        j = (t * k) % m\n        u = units[j]\n        if len(u) == 1:\n            res.append(u[0])\n        else:\n            z = t\n            par = 0\n            while z != 0:\n                par ^= z & 1\n                z >>= 1\n            if par ^ rev:\n                res.append(u[1])\n                res.append(u[0])\n            else:\n                res.append(u[0])\n                res.append(u[1])\n\n    return tuple(res)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 23940,
+    "prompt_tokens": 262,
+    "total_tokens": 24202,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 22714,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 120.3478047460012,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

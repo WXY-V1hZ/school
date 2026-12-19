@@ -1,0 +1,26 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n == 3:
+        return tuple(tour)
+
+    z = tour.index(0)
+    base = list(tour[z:]) + list(tour[:z])
+    if base[1] > base[-1]:
+        base = [base[0]] + base[:0:-1]
+
+    s = rng.randrange(n)
+    x = base[s:] + base[:s]
+
+    if n >= 6 and rng.randrange(3) == 0:
+        a = rng.randrange(2, n - 3)
+        b = rng.randrange(2, n - a - 1)
+        cand = x[:a] + x[a + b:][::-1] + x[a:a + b]
+    else:
+        k = rng.randrange(2, n // 2 + 1)
+        cand = [x[0]] + x[1:k + 1][::-1] + x[k + 1:]
+
+    z = cand.index(0)
+    out = cand[z:] + cand[:z]
+    if out[1] > out[-1]:
+        out = [out[0]] + out[:0:-1]
+    return tuple(out)

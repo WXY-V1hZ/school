@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则：滑窗三切口移植\n\n将该规则称为“滑窗三切口移植”：每次先从当前环中取出一段连续顶点块，再把它插入互补环的一段中，并随机选择是否翻转该块。\n\n1. 对长度 \\(n\\)：\n   - 当 \\(n=3\\) 时，所有排列都对应同一个无向三元环，不存在非等价输出，只返回一个旋转表示。\n   - 当 \\(n\\ge 4\\) 时，随机选择块长 \\(k\\in[1,n-3]\\) 和起点，使取出的块与互补部分都至少含三个顶点。\n2. 从原环中取出连续块 \\(B\\)，其余顶点保持原循环顺序组成互补部分 \\(C\\)。\n3. 在 \\(C\\) 的环边上随机选择一个插入位置，并等概率选择保持 \\(B\\) 的方向或翻转 \\(B\\)。\n4. 把 \\(B\\) 插入该位置，形成候选环。\n5. 用“无序相邻顶点对集合”表示无向环。若候选环的邻接集合与原环不同，则立即返回；否则认为它是旋转、反向或原环的重排，拒绝并重试。最多随机尝试 24 次，最后使用确定性的相邻交换作为保底。\n6. 保底操作交换排列中下标 1 和 2 的顶点；对 \\(n\\ge4\\) 它必然改变至少两条环邻接，且不依赖评分。\n\n该操作至多切断三个旧邻接并建立三个新邻接；若插回取出块后留下的缺口并翻转，则退化为只改两条边的 2-opt。因此它最多把有价值的邻接从 \\(n\\) 条减少到 \\(n-3\\) 条，同时产生不同连接。\n\n### 与已知机制的关系\n\n- 插回缺口且保持块方向时，只是原环的旋转或反向，会被邻接集合检查拒绝。\n- 插回缺口且翻转块时，等价于一次 2-opt。\n- 插入互补部分的普通边时，是带随机方向的 Or-opt/三切口 3-opt 片段移植。\n- 与固定长度 Or-opt 不同，这里块长、位置、插入边和方向同时随机化，并显式按无向环邻接集合排除等价输出。\n\n### 可能的反例与退化条件\n\n- \\(n=3\\)：只有一个无向环，任何输出都必然等价于输入。\n- \\(n=4\\)：块长只能为 1，翻转无意义；插回缺口必然等价，但其余插入位置可产生非等价环。\n- \\(k=1\\)：保持和翻转产生同一序列，方向随机位退化。\n- 随机候选连续等价是可能的，但概率低，最终由固定相邻交换保底。\n- 此规则只保证保留大量邻接，并不知道哪些邻接“更有价值”；随机部分仍可能切断好邻接。\n- 邻接集合相等是无向环等价的充要条件，因此检查不会把真正的非等价环误判为等价。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    if n <= 3:\n        if n == 3:\n            return (tour[1], tour[2], tour[0])\n        return tuple(tour)\n\n    base = tuple(tour)\n\n    original_edges = set()\n    for i in range(n):\n        a = base[i]\n        b = base[(i + 1) % n]\n        if a > b:\n            a, b = b, a\n        original_edges.add((a, b))\n\n    for _ in range(24):\n        k = 1 + rng.randrange(n - 3)\n        s = rng.randrange(n)\n        m = n - k\n\n        block = [0] * k\n        for i in range(k):\n            block[i] = base[(s + i) % n]\n\n        comp = [0] * m\n        for i in range(m):\n            comp[i] = base[(s + k + i) % n]\n\n        j = rng.randrange(m)\n\n        if rng.randrange(2):\n            seg = block[::-1]\n        else:\n            seg = block\n\n        candidate = tuple(comp[:j + 1] + seg + comp[j + 1:])\n\n        candidate_edges = set()\n        for i in range(n):\n            a = candidate[i]\n            b = candidate[(i + 1) % n]\n            if a > b:\n                a, b = b, a\n            candidate_edges.add((a, b))\n\n        if candidate_edges != original_edges:\n            return candidate\n\n    out = list(base)\n    out[1], out[2] = out[2], out[1]\n    return tuple(out)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 10222,
+    "prompt_tokens": 197,
+    "total_tokens": 10419,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 9184,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 49.36992221199944,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

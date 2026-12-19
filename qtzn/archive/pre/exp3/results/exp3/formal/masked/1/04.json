@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：双模、等价类感知的邻接保守更新**\n\n1. 把输入排列先视为无向环，不把具体起点或方向当作信息。\n2. 对 \\(n\\ge 4\\)：\n   - **主模式（约 3/4 概率）**：做一次抗退化的二边反折。随机选择一条切边，再只在区间长度 \\(L\\in[2,n-2]\\) 中选择另一条切边；反转两条切边之间的片段。这样不会选择退化长度 \\(1\\) 或 \\(n-1\\)，所以新环与原环不同，并且精确保留原来的 \\(n-2\\) 条邻接，只替换两条边。这正是无向环上的 2-opt/inversion。\n   - **探索模式（仅 \\(n\\ge 6\\)，约 1/4 概率）**：随机截取长度 \\(b\\in[2,n-3]\\) 的连续块，把它插入剩余路径的内部边中。相当于 or-opt/3-opt 类块迁移，保留块内及剩余部分中的 \\(n-3\\) 条原邻接，只替换三条边。它用于跳出纯 2-opt 反复操作可能形成的局部更新模式。\n3. 对结果做循环/反向规范化：旋转到以标签 0 开头，并在两个邻点中选择较小者作为第二个元素，以消除旋转和反向造成的重复表示。这里只用标签做表示规范化，不用编号大小参与切点选择或几何判断。\n4. \\(n=3\\) 时无向哈密顿环只有一个等价类，只能返回合法原环。\n\n**与已知机制的关系**\n\n主模式是经典 2-opt 在无向环等价类上的去退化版本；探索模式接近 or-opt/3-opt 的块重插；最后的规范化类似按二面体群 \\(D_n\\) 取规范代表。创新点在于无评分条件下采用“二边交换为主、三边块迁移为辅”的双模策略，并显式排除会产生等价环或无效边替换的切点，使每次更新保留尽可能多的现有邻接。\n\n**可能的反例与退化条件**\n\n- 若某个被随机切中的邻接实际上非常关键，本函数无法知道评分，仍可能把它切断；保留边数只是“价值”的无评分代理。\n- \\(n=3\\) 时所有排列都属于同一个无向环，不可能产生非等价输出。\n- \\(n=4,5\\) 时不启用块迁移；\\(n=4\\) 只有有限的非等价环，随机性只决定转向哪一个。\n- 若传入的 `rng` 状态退化或反复重置，重复调用可能反复选择相同切点；规则本身正确，但外部多样性会下降。\n- 标签重命名不会影响环的更新方式；规范化后的元组表示会随标签改变，但对应的无向环关系不变。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    if n <= 3:\n        return tuple(tour)\n\n    t = list(tour)\n\n    if n >= 6 and rng.randrange(4) == 0:\n        s = rng.randrange(n)\n        b = rng.randrange(2, n - 2)          # 块长 2..n-3\n        seq = [t[(s + q) % n] for q in range(n)]\n\n        block = seq[:b]\n        rest = seq[b:]\n        m = n - b\n        k = rng.randrange(m - 1)             # 插入 rest 的内部边\n\n        out = rest[:k + 1] + block + rest[k + 1:]\n    else:\n        i = rng.randrange(n)\n        length = rng.randrange(2, n - 1)     # 片段长 2..n-2\n        seq = [t[(i + q) % n] for q in range(n)]\n\n        out = seq[:1] + seq[1:length + 1][::-1] + seq[length + 1:]\n\n    pos = out.index(0)\n    out = out[pos:] + out[:pos]\n\n    if out[1] > out[-1]:\n        out = [out[0]] + out[:0:-1]\n\n    return tuple(out)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 15293,
+    "prompt_tokens": 197,
+    "total_tokens": 15490,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 14364,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 68.7729308550006,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

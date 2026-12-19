@@ -1,0 +1,85 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    def canonical(seq):
+        s = list(seq)
+        z = s.index(0)
+        f = s[z:] + s[:z]
+        r = [f[0]] + f[:0:-1]
+        tf = tuple(f)
+        tr = tuple(r)
+        return tf if tf < tr else tr
+
+    original = canonical(tour)
+    last = None
+
+    # 重新生成只用于避开二面体等价；不是按质量筛选。
+    for _ in range(10):
+        direction = 1 if rng.randrange(2) == 0 else -1
+        shift = rng.randrange(n)
+        order_on_input_ring = [
+            tour[(shift + direction * i) % n] for i in range(n)
+        ]
+
+        # adj[i] 是递归合成路径中位置 i 的邻居列表，度不超过 2。
+        adj = [[] for _ in range(n)]
+
+        def graft(lo, hi):
+            m = hi - lo
+            if m == 1:
+                # 单点路径的两个空闲端点都是它自己。
+                return lo, lo
+
+            half = m // 2
+            jitter = rng.randrange(3) - 1
+            cut = lo + half + jitter
+            if cut <= lo:
+                cut = lo + 1
+            if cut >= hi:
+                cut = hi - 1
+
+            a0, a1 = graft(lo, cut)
+            b0, b1 = graft(cut, hi)
+
+            # 从左右子路径各选一个空闲端点进行嫁接。
+            if rng.randrange(2):
+                left_used, left_free = a1, a0
+            else:
+                left_used, left_free = a0, a1
+
+            if rng.randrange(2):
+                right_used, right_free = b1, b0
+            else:
+                right_used, right_free = b0, b1
+
+            adj[left_used].append(right_used)
+            adj[right_used].append(left_used)
+
+            # 未被使用的端点成为新路径的两个空闲端点。
+            return left_free, right_free
+
+        end0, end1 = graft(0, n)
+
+        # 沿合成出的路径走一遍；根的两个端点最终在环上相邻。
+        path_positions = []
+        prev = -1
+        cur = end0
+
+        while True:
+            path_positions.append(cur)
+            nxt = -1
+            for v in adj[cur]:
+                if v != prev:
+                    nxt = v
+                    break
+            if nxt == -1:
+                break
+            prev, cur = cur, nxt
+
+        candidate = tuple(order_on_input_ring[i] for i in path_positions)
+        last = candidate
+
+        if canonical(candidate) != original:
+            return candidate
+
+    return last

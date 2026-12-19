@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则\n\n采用**尺度自适应保边割接算子**：由于无法读取边权，把当前环上的每条邻接都暂时视为“可能有用的邻接”，每次只切断少量边，其他邻接尽量原样保留。随机选择环上起点以消除排列位置偏差。\n\n按规模选择三类割接：\n\n1. **细尺度：2-割反序**\n   - 随机选循环起点，并选长度 \\(2\\le L\\le\\lfloor n/2\\rfloor\\) 的连续段反序。\n   - 除两条边界边外，段内及其余部分的 \\(n-2\\) 条无向邻接全部保留。\n   - 对应经典的 2-opt/段反序。\n\n2. **中尺度：3-割段迁移**\n   - 仅用于 \\(n\\ge6\\)，取长度 \\(1\\le L\\le\\lfloor n/3\\rfloor\\) 的连续段，随机决定是否反向后，插入到除原缺口外的另一个缺口。\n   - 保留段内邻接及其余部分的 \\(n-3\\) 条无向邻接。\n   - 对应 Or-opt 一类的段迁移，但这里允许双向插入并检查环等价。\n\n3. **粗尺度：4-割双桥重排**\n   - 仅用于 \\(n\\ge8\\)。把随机转置后的环切成四个长度均至少为 2 的块 \\(A,B,C,D\\)，改成 \\(A,D,C,B\\)。\n   - 保留四块内部的 \\(n-4\\) 条邻接，产生四条新边界连接。\n   - 对应对称 TSP 中常见的 double-bridge/4-opt，用于跨出局部结构。\n\n模式概率随规模变化：\\(n<6\\) 只用反序；\\(6\\le n<8\\) 使用约 70% 反序、30% 段迁移；\\(n\\ge8\\) 使用约 55% 反序、27% 段迁移、18% 双桥。\n\n每次生成后，用“首元素唯一出现位置”法检查新排列是否只是原环的旋转或反向；若等价则丢弃并重试，最多 12 次。若全部失败，\\(n\\ge4\\) 时退化为一个确定性的两元素反序，保证产生不同的无向环；\\(n=3\\) 时只有一个无向哈密顿环，只能返回原环。\n\n与已知机制的关系是：它组合了 2-opt、Or-opt 与 double-bridge，但增加了尺度自适应、块长下界、循环起点随机化以及旋转/反向等价过滤，形成一个不依赖几何和评分的统一变异算子。\n\n### 反例与退化条件\n\n- \\(n=3\\) 时所有排列都表示同一个无向环，不可能产生非等价输出。\n- \\(n=4\\) 时不能用双桥；若把四个顶点各当作一块做 \\(A,D,C,B\\)，结果只是原环的反向，因此双桥要求 \\(n\\ge8\\) 且块长至少为 2。\n- 段迁移若插回原缺口会得到恒等变换，代码已排除；插入相邻缺口在小规模下仍可能等价，由等价检查过滤。\n- 小规模环中可替代环的数量有限，随机重试可能多次命中等价结果，此时走确定性后备。\n- 若 `rng` 退化或常数化，重试可能总选择同一模式，后备会引入固定偏向；输出仍合法且对 \\(n\\ge4\\) 非等价，但多样性会降低。\n- 没有评分时无法真正判断哪些邻接“有价值”；该算子只提供“多保留邻接”的结构性偏置。对很大的 \\(n\\)，每次只改 2 至 4 条边可能偏保守，需要靠重复迭代累积探索。\n\n```python\ndef mutate(tour, rng):\n    t = tuple(tour)\n    n = len(t)\n\n    # n=3 时所有表示都属于同一个无向环，无法产生非等价环。\n    if n <= 3:\n        return t\n\n    for _ in range(12):\n        if n < 6:\n            mode = 0\n        elif n < 8:\n            r = rng.randrange(100)\n            mode = 0 if r < 70 else 1\n        else:\n            r = rng.randrange(100)\n            if r < 55:\n                mode = 0\n            elif r < 82:\n                mode = 1\n            else:\n                mode = 2\n\n        out = None\n\n        if mode == 0:\n            # 2-割反序：保留 n-2 条无向邻接。\n            s = rng.randrange(n)\n            arr = [t[(s + k) % n] for k in range(n)]\n            lmax = n // 2\n            L = 2 + rng.randrange(lmax - 1)\n            out = arr[:L][::-1] + arr[L:]\n\n        elif mode == 1:\n            # 3-割段迁移：保留 n-3 条无向邻接。\n            s = rng.randrange(n)\n            arr = [t[(s + k) % n] for k in range(n)]\n\n            lmax = n // 3\n            if lmax < 1:\n                lmax = 1\n            L = 1 + rng.randrange(lmax)\n\n            seg = arr[:L]\n            if L > 1 and rng.randrange(2) == 1:\n                seg = seg[::-1]\n\n            rest = arr[L:]\n            m = len(rest)\n\n            # 排除原缺口 rest[-1] 与 rest[0] 之间。\n            if m >= 2:\n                k = rng.randrange(m - 1)\n                out = rest[:k + 1] + seg + rest[k + 1:]\n\n        else:\n            # 4-割双桥：A,B,C,D -> A,D,C,B。\n            s = rng.randrange(n)\n            arr = [t[(s + k) % n] for k in range(n)]\n\n            # n>=8，先给每块分配 2 个元素，再随机分配余量。\n            slack = n - 8\n            e1 = rng.randrange(slack + 1)\n            e2 = rng.randrange(slack - e1 + 1)\n            e3 = rng.randrange(slack - e1 - e2 + 1)\n\n            a = 2 + e1\n            b = 2 + e2\n            c = 2 + e3\n\n            c1 = a\n            c2 = a + b\n            c3 = a + b + c\n\n            out = (\n                arr[:c1]\n                + arr[c3:]\n                + arr[c2:c3]\n                + arr[c1:c2]\n            )\n\n        if out is None:\n            continue\n\n        # 检查 out 是否为 t 的旋转或反向旋转。\n        first = out[0]\n        pos = 0\n        while t[pos] != first:\n            pos += 1\n\n        same_fwd = True\n        same_rev = True\n\n        for i in range(n):\n            v = out[i]\n            if v != t[(pos + i) % n]:\n                same_fwd = False\n            if v != t[(pos - i) % n]:\n                same_rev = False\n            if not same_fwd and not same_rev:\n                break\n\n        if not (same_fwd or same_rev):\n            return tuple(out)\n\n    # 后备：对 n>=4 反转 t[1], t[2]，必然改变环结构。\n    return (t[0], t[2], t[1]) + t[3:]\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 18772,
+    "prompt_tokens": 203,
+    "total_tokens": 18975,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 17078,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 81.82427990200085,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

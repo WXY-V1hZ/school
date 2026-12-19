@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：自适应带符号闭链分块重连（SBR）**\n\n把无向 TSP 环 \\(T=(t_0,\\ldots,t_{n-1})\\) 只看成边集  \n\\(E(T)=\\{\\{t_i,t_{(i+1)\\bmod n}\\}\\}\\)，旋转和反向不会改变它。\n\n1. 对 \\(n\\ge 4\\)，随机选择切边数 \\(m\\in\\{2,3,4\\}\\)：分别偏向强保留（2-opt 型）、中等保留（3-opt 型）和双桥型；\\(n=4\\) 固定取 \\(m=4\\)，避免过多退化。\n2. 用 Fisher–Yates 从 \\(0,\\ldots,n-1\\) 中选出 \\(m\\) 个互异位置作为切点，把环分割成 \\(m\\) 个非空连续块。\n3. 对这 \\(m\\) 个块做随机排列，并独立决定每块是否反向，然后首尾拼接。块内邻接保持不变；反向一个块在无向模型中不改变块内边，只改变它两端的连接方式。\n4. 用规范化邻接集检查候选环：若邻接集与原环不同，就接受。该检查同时排除了旋转、整环反向以及偶然复原。\n5. 最多尝试 24 次；若仍失败，则交换两个相邻顶点作为确定性兜底。对 \\(n\\ge4\\)，这会改变两条外部连接，且新边在简单环中不是原边，因此必然得到一个非等价环。\\(n=3\\) 时只有一种无向三环，任何排列都等价，直接返回原环。\n\n**与已知机制的关系**\n\n- \\(m=2\\) 且翻转一个块，退化为 2-opt/inversion 型变异；\n- \\(m=3\\) 是带方向选择的 3-opt 型块重连；\n- \\(m=4\\) 中特定块排列等价于经典 double-bridge 4-opt；\n- 随机块排列与独立反向把 2/3/4-opt、块交换、块反转统一成“带符号块置换”，并用邻接集过滤等价输出。\n\n**反例与退化条件**\n\n- \\(n=3\\)：所有排列表示同一个无向环，不可能产生非等价输出。\n- 小 \\(n\\) 或大量单点块：块反向可能无效，不同符号置换可能落到同一环；邻接过滤会拒绝它们。\n- \\(m=2\\) 且切点相邻时，短弧可能只有一个顶点，2-opt 重连会退化；重试和兜底可避免卡死。\n- 若传入的 `rng` 极端退化（例如总返回同一值），候选可能反复相同；代码使用有界重试和确定性兜底，不会死循环，且 \\(n\\ge4\\) 时仍能返回非等价环。\n\n```python\ndef mutate(tour, rng):\n    a = list(tour)\n    n = len(a)\n\n    # n == 3: all undirected cycles are equivalent.\n    if n <= 3:\n        return tuple(a)\n\n    orig = set()\n    for i in range(n):\n        u = a[i]\n        v = a[(i + 1) % n]\n        if u > v:\n            u, v = v, u\n        orig.add((u, v))\n\n    if n == 4:\n        m = 4\n    else:\n        z = rng.randrange(100)\n        if z < 25:\n            m = 2\n        elif z < 60:\n            m = 3\n        else:\n            m = 4\n        if m > n:\n            m = n\n\n    for attempt in range(24):\n        # Choose m distinct cut starts without rejection loops.\n        pool = list(range(n))\n        for i in range(n - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            pool[i], pool[j] = pool[j], pool[i]\n        starts = pool[:m]\n        starts.sort()\n\n        # Partition the cyclic tour into m nonempty blocks.\n        blocks = []\n        for j in range(m):\n            s = starts[j]\n            if j + 1 < m:\n                e = starts[j + 1]\n            else:\n                e = starts[0] + n\n            block = []\n            for k in range(s, e):\n                block.append(a[k % n])\n            blocks.append(block)\n\n        # Random permutation of blocks.\n        order = list(range(m))\n        for i in range(m - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        # Independent orientation choice for every block.\n        flips = []\n        for i in range(m):\n            flips.append(rng.randrange(2))\n\n        cand = []\n        for idx in order:\n            b = blocks[idx]\n            if flips[idx]:\n                for k in range(len(b) - 1, -1, -1):\n                    cand.append(b[k])\n            else:\n                for x in b:\n                    cand.append(x)\n\n        # Compare undirected adjacency sets.\n        sig = set()\n        for i in range(n):\n            u = cand[i]\n            v = cand[(i + 1) % n]\n            if u > v:\n                u, v = v, u\n            sig.add((u, v))\n\n        if sig != orig:\n            return tuple(cand)\n\n    # Deterministic non-equivalent fallback for n >= 4.\n    cand = a[:]\n    cand[0], cand[1] = cand[1], cand[0]\n    return tuple(cand)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 12579,
+    "prompt_tokens": 203,
+    "total_tokens": 12782,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 11341,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 56.27688058400054,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

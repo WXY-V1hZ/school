@@ -1,0 +1,105 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # n == 3 has only one undirected Hamiltonian cycle equivalence class.
+    if n <= 3:
+        return tuple(tour)
+
+    # Canonicalize the input ring: start at 0, choose lexicographically
+    # smaller of the two traversal directions. Labels are used only as tokens.
+    pos = tour.index(0)
+    cw = tuple(tour[(pos + i) % n] for i in range(n))
+    ccw = (cw[0],) + tuple(reversed(cw[1:]))
+    base = cw if cw < ccw else ccw
+
+    last = base
+
+    for attempt in range(48):
+        # Random choice during an initial phase; deterministic fallback later.
+        if attempt < 12:
+            shift = rng.randrange(n)
+            phase = rng.randrange(2)
+        else:
+            shift = (attempt - 12) % n
+            phase = attempt & 1
+
+        b = base[shift:] + base[:shift]
+
+        # Contract alternating edges into rigid dimers; leave one singleton
+        # when n is odd.
+        units = []
+        i = 0
+        while i + 1 < n:
+            units.append((b[i], b[i + 1]))
+            i += 2
+        if i < n:
+            units.append((b[i],))
+
+        k = len(units)
+
+        # Find strides coprime to k and not equal to +/-1 modulo k.
+        valid = []
+        s = 2
+        while s <= k - 2:
+            ga = s
+            gb = k
+            while gb:
+                ga, gb = gb, ga % gb
+            if ga == 1:
+                valid.append(s)
+            s += 1
+
+        if valid:
+            if attempt < 12:
+                stride = valid[rng.randrange(len(valid))]
+            else:
+                stride = valid[(attempt - 12) % len(valid)]
+            order = [(t * stride) % k for t in range(k)]
+        else:
+            # Small cases where no qualifying stride exists.
+            if k == 1:
+                order = [0]
+            elif k == 2:
+                order = [0, 1]
+            elif k == 3:
+                order = [0, 2, 1]
+            elif k == 4:
+                order = [0, 2, 1, 3]
+            elif k == 6:
+                order = [0, 2, 4, 1, 5, 3]
+            else:
+                order = list(range(k))
+
+        # Re-expand the units in the far-jump order, alternately flipping
+        # each dimer. Flipping preserves its internal undirected edge while
+        # changing the rail on which the next new edge is attached.
+        seq = []
+        for t in range(k):
+            j = order[t]
+            u = units[j]
+            flip = (t + phase) & 1
+
+            if len(u) == 2:
+                if flip:
+                    seq.append(u[1])
+                    seq.append(u[0])
+                else:
+                    seq.append(u[0])
+                    seq.append(u[1])
+            else:
+                seq.append(u[0])
+
+        out = tuple(seq)
+        last = out
+
+        # Compare undirected rings up to rotation and reversal.
+        p = out.index(0)
+        ocw = tuple(out[(p + i) % n] for i in range(n))
+        occw = (ocw[0],) + tuple(reversed(ocw[1:]))
+        ocanon = ocw if ocw < occw else occw
+
+        if ocanon != base:
+            return out
+
+    # This can only be reached for a truly impossible/degenerate case.
+    return last

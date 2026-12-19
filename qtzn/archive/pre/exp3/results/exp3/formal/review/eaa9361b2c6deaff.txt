@@ -1,0 +1,97 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n < 4:
+        return tuple(tour)
+
+    # 以标签 0 为锚点，记录正向与反向两种等价表示
+    z = tour.index(0)
+    base_f = tour[z:] + tour[:z]
+    base_r = (base_f[0],) + tuple(reversed(base_f[1:]))
+
+    r = rng.randrange(100)
+    if n < 6:
+        k = 2
+    elif n < 10:
+        k = 2 if r < 75 else 3
+    else:
+        if r < 65:
+            k = 2
+        elif r < 90:
+            k = 3
+        else:
+            k = 4
+
+    for _attempt in range(18):
+        # 选 k 个不同切边位置；条件允许时尽量让切边不相邻
+        cuts = None
+        for _trial in range(30):
+            tmp = []
+            for _draw in range(3 * k + 1):
+                if len(tmp) == k:
+                    break
+                c = rng.randrange(n)
+                dup = False
+                for x in tmp:
+                    if x == c:
+                        dup = True
+                        break
+                if not dup:
+                    tmp.append(c)
+
+            # 若随机源退化，用有限扫描补齐不同位置
+            if len(tmp) < k:
+                for c in range(n):
+                    if len(tmp) == k:
+                        break
+                    dup = False
+                    for x in tmp:
+                        if x == c:
+                            dup = True
+                            break
+                    if not dup:
+                        tmp.append(c)
+
+            tmp.sort()
+            ok = True
+            if n >= 2 * k:
+                for a in range(k):
+                    if (tmp[(a + 1) % k] - tmp[a]) % n < 2:
+                        ok = False
+                        break
+
+            if cuts is None:
+                cuts = tmp
+            if ok:
+                cuts = tmp
+                break
+
+        # 按切边将环分解成连续块
+        blocks = []
+        for j in range(k - 1):
+            blocks.append(tour[cuts[j] + 1: cuts[j + 1] + 1])
+        blocks.append(tour[cuts[-1] + 1:] + tour[:cuts[0] + 1])
+
+        # 随机排列块
+        order = list(range(k))
+        for i in range(k - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        # 独立决定每块是否反向，并拼接成新环
+        out = []
+        for idx in order:
+            blk = blocks[idx]
+            if rng.randrange(2) == 1:
+                blk = blk[::-1]
+            out.extend(blk)
+
+        cand = tuple(out)
+
+        # 以 0 对齐后检查旋转/反向等价
+        zc = cand.index(0)
+        cand_f = cand[zc:] + cand[:zc]
+        if cand_f != base_f and cand_f != base_r:
+            return cand
+
+    # n >= 4 时的确定性非等价回退：局部 2-opt 重连
+    return (tour[0], tour[2], tour[1]) + tour[3:]

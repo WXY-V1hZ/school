@@ -1,0 +1,67 @@
+def mutate(tour, rng):
+    n = len(tour)
+    t = list(tour)
+
+    if n <= 3:
+        return tuple(t)
+
+    def edge_set(seq):
+        e = set()
+        for i in range(n):
+            a = seq[i]
+            b = seq[(i + 1) % n]
+            if a < b:
+                e.add((a, b))
+            else:
+                e.add((b, a))
+        return e
+
+    old_edges = edge_set(t)
+
+    for _ in range(16):
+        if n >= 8 and rng.randrange(4) == 0:
+            m = 4
+        else:
+            m = 3
+
+        off = rng.randrange(n)
+        ring = t[off:] + t[:off]
+
+        cut_positions = set()
+        while len(cut_positions) < m - 1:
+            cut_positions.add(rng.randrange(1, n))
+        cut_positions = sorted(cut_positions)
+
+        blocks = []
+        last = 0
+        for p in cut_positions:
+            blocks.append(ring[last:p])
+            last = p
+        blocks.append(ring[last:])
+
+        order = list(range(m))
+        for i in range(m - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        cand = []
+        for idx in order:
+            block = blocks[idx]
+            if rng.randrange(2) == 0:
+                cand.extend(block)
+            else:
+                cand.extend(block[::-1])
+
+        if edge_set(cand) != old_edges:
+            return tuple(cand)
+
+    start = rng.randrange(n)
+    for k in range(n):
+        p = (start + k) % n
+        q = (p + 1) % n
+        cand = t[:]
+        cand[p], cand[q] = cand[q], cand[p]
+        if edge_set(cand) != old_edges:
+            return tuple(cand)
+
+    return tuple(t)

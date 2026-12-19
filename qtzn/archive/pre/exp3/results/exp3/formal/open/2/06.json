@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**算子名称：多尺度保邻接块重连算子（Multi-scale Adjacency-Preserving Block Reconnection, MAPBR）**\n\n**生成规则**\n\n1. 将当前无向环看作首尾相接的序列。除 \\(n=3\\) 外，随机选择切边数 \\(k\\in\\{2,3,4\\}\\)，概率分别为 \\(68\\%,22\\%,10\\%\\)。高概率使用 \\(k=2\\) 以尽量保留邻接，低概率使用较大的 \\(k\\) 引入更远的结构变化。\n2. 在环上均匀选择 \\(k\\) 条互不相同的边作为切点，把环切成 \\(k\\) 个非空连续块。\n3. 随机排列这些块，并对每个块独立决定是否反向。反向不改变块内部的任何无向邻接，只影响块两端的连接方式。\n4. 将块连接成新环。对候选环做旋转、反向不变的等价性检查：旋转至以编号 0 开头，再比较正反两个方向的字典序表示。若与输入等价则重试，最多 16 次。\n5. 若多次仍得到等价环，使用固定后备 2-opt 交换：把输入写成 \\(v_0,v_1,v_2,v_3,\\ldots\\)，返回 \\(v_0,v_2,v_1,v_3,\\ldots\\)。对所有 \\(n\\ge4\\) 这一定得到不同的无向环。\n\n该算子通常保留 \\(n-k\\) 条原有邻接，某些新边界若偶然重合还可保留更多；同时最多引入 \\(k\\) 条新连接。它不使用边权、评分或编号的几何意义。编号 0 只在等价性比较中作为旋转锚点使用，比较结果本身与重编号无关。\n\n**与已知机制的关系**\n\n- \\(k=2\\) 且翻转其中一个块时，就是经典 2-opt。\n- \\(k=3\\) 的若干连接方式对应 3-opt 或连续块搬移。\n- \\(k=4\\) 的特定重排对应 double-bridge/4-opt 式扰动。\n- 与固定单尺度算子不同，这里每次随机改变切割规模和块的方向与顺序，并显式过滤旋转、反向等价输出；因此兼具小步保邻接和大步跳出局部结构的作用。\n\n**反例与退化条件**\n\n- \\(n=3\\) 时无向完全环只有一个等价类，不可能产生非等价新环；代码返回一个旋转表示。\n- \\(n=4\\) 时总共有三个无向环，随机块重排较容易产生等价结果，但后备 2-opt 保证仍能返回非等价环。\n- 若所有高价值邻接恰好都落在随机切边上，它们可能被破坏；在无法观察边权的前提下无法完全避免。高概率采用 \\(k=2\\) 只能降低这种风险。\n- 当 \\(k=n\\) 时所有块都是单点，块反向退化无效，只剩顶点顺序重排；等价性过滤仍然有效。\n- 若传入的随机数发生器退化或固定，重试可能总是产生等价候选，后备构造仍保证 \\(n\\ge4\\) 时输出非等价合法环。\n- 该算子不保证单步改进；是否有用仍依赖外部的种群选择和评价过程。\n\n```python\ndef mutate(tour, rng):\n    t = tuple(tour)\n    n = len(t)\n\n    # n=3 时只有一个无向哈密顿环的等价类，无法产生非等价输出。\n    if n == 3:\n        return (t[1], t[2], t[0])\n\n    # 将无向环规范到“从 0 开始，并取正反方向中字典序较小者”。\n    def canon(a):\n        p = a.index(0)\n        f = a[p:] + a[:p]\n        r = f[:1] + f[:0:-1]\n        return f if f <= r else r\n\n    original = canon(t)\n\n    # 选择切割规模：小尺度高概率，大尺度低概率。\n    choice = rng.randrange(100)\n    if choice < 68:\n        k = 2\n    elif choice < 90:\n        k = 3\n    else:\n        k = 4\n\n    for _ in range(16):\n        # 选择互不相同的切边位置；切边 i 表示 t[i] 与 t[i+1] 之间的边。\n        cuts = []\n        while len(cuts) < k:\n            c = rng.randrange(n)\n            if c not in cuts:\n                cuts.append(c)\n        cuts.sort()\n\n        # 从第一条切边之后开始排列，保证块与块之间的边界清楚。\n        start = (cuts[0] + 1) % n\n        seq = t[start:] + t[:start]\n\n        # 计算各连续块长度；所有块均非空且总和为 n。\n        lengths = []\n        for i in range(k - 1):\n            lengths.append(cuts[i + 1] - cuts[i])\n        lengths.append(n - cuts[-1] + cuts[0])\n\n        blocks = []\n        pos = 0\n        for length in lengths:\n            blocks.append(seq[pos:pos + length])\n            pos += length\n\n        # Fisher-Yates 随机排列块。\n        perm = list(range(k))\n        for i in range(k - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            perm[i], perm[j] = perm[j], perm[i]\n\n        # 每个块独立决定是否反向；块内无向邻接不受影响。\n        rev = []\n        for _j in range(k):\n            rev.append(rng.randrange(2))\n\n        out = []\n        for i in range(k):\n            bi = perm[i]\n            block = blocks[bi]\n            if rev[bi]:\n                out.extend(block[::-1])\n            else:\n                out.extend(block)\n        candidate = tuple(out)\n\n        if canon(candidate) != original:\n            return candidate\n\n    # 后备：对前三个位置做固定非平凡 2-opt，n>=4 时必与原环不等价。\n    return (t[0], t[2], t[1]) + t[3:]\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 14755,
+    "prompt_tokens": 203,
+    "total_tokens": 14958,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 13403,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 67.85429127200041,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

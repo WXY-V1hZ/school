@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**算子名称：保护弧段的多尺度织环变异（Multi-scale Arc-weaving Mutation）**\n\n生成规则：\n\n1. 把输入环看作无向圆环，只在“边”处切分，不依赖编号大小或几何位置。\n2. 随机选择切点预算 \\(k\\)：主要取 3、4、5，分别对应 3-opt、双桥附近、5-opt 规模的改动；低概率取 6–8 作较强探索。小规模 \\(n\\) 时自动截断为 \\(n\\)。\n3. 切点采用混合分布：通常均匀选切边；当 \\(n\\ge 8\\) 时以一定概率先选一对距离较短的切点，形成一个短弧段，再补足其余切点。这可产生类似 Or-opt 的短块搬移，同时保留长弧段。\n4. 切点把环分成若干连续路径段。段的内部邻接全部保留；随机置换这些段，并独立决定每段是否反向，再首尾拼接成一个新环。反向不改变对称 TSP 中段内的无向边，只改变端点连接。\n5. 用唯一标号 0 对齐后，检查候选是否与原环正向或反向相同；若等价则重抽，最多 18 次。若均失败且 \\(n\\ge4\\)，退化为交换前两个相邻顶点，必得到合法的新环等价类；\\(n=3\\) 只有一个无向三环等价类，只能返回原环。\n\n该算子与已知机制的关系：它是带符号块交换和广义 k-opt 的受限随机形式；无反向、四段时可覆盖双桥；单段反向对应 2-opt 型重接；短段置换对应 Or-opt；“切点预算混合、短弧优先和等价类拒绝”是其相对固定双桥或固定 k-opt 的改动。它不评价边权，也不做局部搜索，只通过“少切边、保留段内邻接”偏向有价值邻接。\n\n可能的反例和退化条件：\n\n- 对 \\(n=3\\)，任意排列都属同一无向环，不可能产生非等价输出。\n- 无法知道哪些边真正有价值；少切边只保证期望上多保留邻接，仍可能恰好切断关键边。\n- 当 \\(k=n\\) 时所有段均为单点，退化为随机排列，不保留任何旧边；这在很小的 \\(n\\) 或低概率强扰动模式中可能出现。\n- 相邻切点会产生单点段，其反向无效，需依赖重排或拒绝机制。\n- 若全部随机候选都因旋转/反向等价被拒绝，则由相邻交换兜底；除 \\(n=3\\) 外不会返回原等价类。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    base = list(tour)\n\n    if n == 3:\n        return tuple(base)\n\n    q0 = base.index(0)\n\n    for _attempt in range(18):\n        z = rng.randrange(100)\n        if n == 4:\n            k = 3 if z < 55 else 4\n        else:\n            if z < 42:\n                k = 3\n            elif z < 78:\n                k = 4\n            elif z < 94:\n                k = 5\n            else:\n                k = 6 + rng.randrange(3)\n        if k > n:\n            k = n\n        if k < 3:\n            k = 3\n\n        cuts_set = set()\n\n        if n >= 8 and rng.randrange(100) < 35:\n            max_short = n // 8\n            if max_short < 1:\n                max_short = 1\n            if max_short > 12:\n                max_short = 12\n            short_len = 1 + rng.randrange(max_short)\n            c = rng.randrange(n)\n            cuts_set.add(c)\n            cuts_set.add((c + short_len) % n)\n\n        guard = 0\n        while len(cuts_set) < k and guard < 100:\n            cuts_set.add(rng.randrange(n))\n            guard += 1\n        if len(cuts_set) < k:\n            for v in range(n):\n                if len(cuts_set) >= k:\n                    break\n                cuts_set.add(v)\n\n        cuts = sorted(cuts_set)\n        kk = len(cuts)\n\n        segments = []\n        for i in range(kk):\n            start = cuts[i] + 1\n            if i + 1 < kk:\n                stop = cuts[i + 1]\n            else:\n                stop = cuts[0] + n\n\n            seg = []\n            pos = start\n            while pos <= stop:\n                seg.append(base[pos % n])\n                pos += 1\n            segments.append(seg)\n\n        order = list(range(kk))\n        i = kk - 1\n        while i > 0:\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n            i -= 1\n\n        cand = []\n        for oi in range(kk):\n            seg = segments[order[oi]]\n            if rng.randrange(2) == 0:\n                for v in seg:\n                    cand.append(v)\n            else:\n                j = len(seg) - 1\n                while j >= 0:\n                    cand.append(seg[j])\n                    j -= 1\n\n        p0 = cand.index(0)\n        same_forward = True\n        same_reverse = True\n        i = 0\n        while i < n:\n            cv = cand[(p0 + i) % n]\n            if cv != base[(q0 + i) % n]:\n                same_forward = False\n            if cv != base[(q0 - i) % n]:\n                same_reverse = False\n            if not same_forward and not same_reverse:\n                break\n            i += 1\n\n        if not same_forward and not same_reverse:\n            return tuple(cand)\n\n    fallback = base[:]\n    fallback[0], fallback[1] = fallback[1], fallback[0]\n    return tuple(fallback)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 13401,
+    "prompt_tokens": 203,
+    "total_tokens": 13604,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 12048,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 61.98056956900109,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

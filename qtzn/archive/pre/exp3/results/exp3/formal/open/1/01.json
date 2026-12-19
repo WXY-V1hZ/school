@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：**采用“邻接防火墙式的自适应多尺度重接”。先把输入环规范化到以 0 开头，并让 0 的较小邻点位于第二位，从而消去旋转与反向的表示差异。随后在每次尝试中随机选择三种保邻接操作之一：两切口片段反转、三切口片段搬运（可反向）、四块交叉重接。每个候选在重接处形成的新边都必须不是原环中的无向边；这一步只检查邻接结构，不计算任何边权或适应度。再规范化候选并拒绝与原环等价的结果。有限次尝试失败时，用交换 0 的两个后续顶点作为保底。\n\n**与已知机制的关系：**两切口模式就是对称 TSP 的 2-opt 片段反转；三切口模式是 Or-opt/3-opt 的片段搬运变体；四切口模式是 double-bridge 类的 4-opt 重接。这里的区别在于：把它们置于同一个自适应多分辨率算子中，加入规范化商空间、随机片段反向，以及“新边不得复用旧边”的防火墙，避免看似扰动、实际只复原旧连接或仅改变表示形式的退化候选。通过检查的候选会保留 \\(n-2\\)、\\(n-3\\) 或 \\(n-4\\) 条原有邻接，在未知边权时以“尽量少破坏连续链”近似保护潜在有价值的邻接。\n\n**反例与退化条件：**\\(n=3\\) 时无向环在旋转和反向下只有一个等价类，不存在真正不同的输出，只能返回规范化原环。\\(n=4\\) 时任意两个不同的哈密顿环至多只差两条边，三切口全换边通常不可能，防火墙会拒绝这类候选，主要依靠 2-opt 或保底交换。含单点块的四块重接有时会退化为较小切口操作，由防火墙和规范化等价检查剔除。防火墙也会拒绝“仍引入至少一个新连接但复用了一条旧切边”的候选；这是为强调真正新连接而作的有意取舍。极端情况下 12 次尝试可能全部被拒绝，此时保底交换对 \\(n\\ge4\\) 必然产生非等价合法环，但不再执行防火墙检查。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # 规范化：0 放在首位；在 0 的两个邻点中把较小者放在第二位。\n    z = tour.index(0)\n    c = [tour[(z + i) % n] for i in range(n)]\n    if c[1] > c[-1]:\n        c = [c[0]] + c[:0:-1]\n\n    # n = 3 只有一个无向环等价类。\n    if n == 3:\n        return tuple(c)\n\n    # 原环的无向邻接表。\n    old_prev = [0] * n\n    old_next = [0] * n\n    for i in range(n):\n        v = c[i]\n        old_prev[v] = c[i - 1] if i > 0 else c[-1]\n        old_next[v] = c[i + 1] if i + 1 < n else c[0]\n\n    for _ in range(12):\n        roll = rng.randrange(100)\n        cand = None\n        ok = True\n\n        # 四块重接：A B C D -> A D C B。\n        if n >= 7 and roll < 28:\n            s = rng.randrange(n)\n            arr = [c[(s + i) % n] for i in range(n)]\n\n            l1 = 1 + rng.randrange(n - 3)\n            r1 = n - l1\n            l2 = 1 + rng.randrange(r1 - 2)\n            r2 = r1 - l2\n            l3 = 1 + rng.randrange(r2 - 1)\n\n            a = l1\n            b = l1 + l2\n            cp = l1 + l2 + l3\n\n            p1, q1 = arr[a - 1], arr[cp]\n            p2, q2 = arr[-1], arr[b]\n            p3, q3 = arr[cp - 1], arr[a]\n            p4, q4 = arr[b - 1], arr[0]\n\n            if ((old_prev[p1] == q1 or old_next[p1] == q1) or\n                (old_prev[p2] == q2 or old_next[p2] == q2) or\n                (old_prev[p3] == q3 or old_next[p3] == q3) or\n                (old_prev[p4] == q4 or old_next[p4] == q4)):\n                ok = False\n            else:\n                cand = arr[:a] + arr[cp:] + arr[b:cp] + arr[a:b]\n\n        # 两切口反转：保留 n-2 条旧邻接。\n        elif (n < 7 and roll < 25) or (n >= 7 and roll < 50):\n            s = rng.randrange(n)\n            length = 2 + rng.randrange(n - 3)\n            arr = [c[(s + i) % n] for i in range(n)]\n\n            p1, q1 = arr[-1], arr[length - 1]\n            p2, q2 = arr[0], arr[length]\n\n            if ((old_prev[p1] == q1 or old_next[p1] == q1) or\n                (old_prev[p2] == q2 or old_next[p2] == q2)):\n                ok = False\n            else:\n                cand = arr[:length][::-1] + arr[length:]\n\n        # 三切口片段搬运：保留 n-3 条旧邻接，随机决定是否反向。\n        else:\n            s = rng.randrange(n)\n            length = 1 + rng.randrange(n - 2)\n\n            block = [c[(s + i) % n] for i in range(length)]\n            rem = [c[(s + length + i) % n] for i in range(n - length)]\n            m = n - length\n\n            t = rng.randrange(m - 1)\n\n            if length > 1 and rng.randrange(2) == 1:\n                block = block[::-1]\n\n            bf = block[0]\n            bl = block[-1]\n            pv = rem[-1]\n            nv = rem[0]\n            u = rem[t]\n            v = rem[t + 1]\n\n            if ((old_prev[pv] == nv or old_next[pv] == nv) or\n                (old_prev[u] == bf or old_next[u] == bf) or\n                (old_prev[bl] == v or old_next[bl] == v)):\n                ok = False\n            else:\n                cand = rem[:t + 1] + block + rem[t + 1:]\n\n        if ok and cand is not None:\n            z2 = cand.index(0)\n            d = [cand[(z2 + i) % n] for i in range(n)]\n            if d[1] > d[-1]:\n                d = [d[0]] + d[:0:-1]\n\n            # 规范化后不同，才不是旋转或反向等价物。\n            if d != c:\n                return tuple(d)\n\n    # 保底：交换 0 后面的两个顶点；对 n >= 4 必改变无向边集。\n    c[1], c[2] = c[2], c[1]\n    if c[1] > c[-1]:\n        c = [c[0]] + c[:0:-1]\n    return tuple(c)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 23261,
+    "prompt_tokens": 203,
+    "total_tokens": 23464,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 21568,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 104.68202751600074,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

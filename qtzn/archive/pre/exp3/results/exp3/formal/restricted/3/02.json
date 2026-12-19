@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则\n\n采用“**由外向内的成对织补**”（outside-in paired-bond weave）：\n\n1. 随机选一个当前位置作为起点，把环临时线性化为  \n   \\(a_0,a_1,\\ldots,a_{n-1}\\)。这只是循环旋转，不改变环。\n2. 选取活跃长度 \\(2m\\)，其中 \\(m\\ge 2\\)，上限约为 \\(\\sqrt n+2\\)，且不超过 \\(\\lfloor n/2\\rfloor\\)。因此大 \\(n\\) 时通常只改动亚线性比例的结构。\n3. 把活跃前缀相邻两两配成 \\(m\\) 个“旧边对”：\n   \\[\n   B_i=(a_{2i},a_{2i+1}),\\quad i=0,\\ldots,m-1.\n   \\]\n4. 不按原顺序输出这些对，而是从活跃区间两端向中心交替取出：\n   - 左端对正向输出；\n   - 右端对反向输出；\n   - 然后左端下一对正向、右端下一对反向；\n   - 如此往复；若最后剩一个中心对，则正向输出。\n5. 最后原样接上未参与织补的后缀 \\(a_{2m},\\ldots,a_{n-1}\\)。\n\n因此保留的后缀内部边、所有配对内部边以及环首边界都不变；被改动的是配对块之间的连接。若未织补部分非空，恰有约 \\(m\\) 条旧边被替换，且新边呈现“跨越当前剩余区间两端”的嵌套模式。\n\n### 与已知机制的关系\n\n它可以在广义上视为多断点重连或配对块重排的一种，但不是固定断点数的 2-opt/3-opt/块交换。其特点是：\n\n- 保留的旧边不是少数长块，而是“一条长未动弧 + 多个彼此隔离的成对旧边”；\n- 断点数 \\(m\\) 随 \\(n\\) 和随机选择变化，不受固定常数限制；\n- 配对块的访问顺序由两端向中心嵌套生成，且左右侧取向相反，形成耦合的交叉模式；\n- 不是把若干标准操作随机混合或固定串联，而是一次构造完成。\n\n### 可观察的区分性质\n\n给定输入与输出，检查仍然存在的无向旧边：\n\n- **交换两点**只影响常数个邻接；**反转片段**在无向环中只改两条边；**剪切再插入**只改三条边。\n- **固定 \\(k\\) 个切口后重排块**保留的旧边通常形成至多常数个长块，改变边界数不随 \\(n\\) 增长。\n- 本规则会保留一个长弧和 \\(m\\) 条孤立旧边，改变约 \\(m\\) 条边；\\(m\\) 可随 \\(n\\) 增长，且旧边分量数明显大于固定 \\(k\\)。\n- **打乱区间**会随机破坏区间内大多数旧边；本规则精确保留每个相邻配对，而且新边端点交替来自当前剩余区间的左右两侧，形成嵌套距离序列，不是随机排列。\n\n### 反例与退化条件\n\n- \\(n=3\\) 时只有一种无向三环，任何排列都与原环等价，不可能产生非等价环，只能返回合法环。\n- \\(n=4\\) 时环空间很小，不同机制可能产生同一条替代四环；这是小规模空间退化，不表示规则相同。\n- 当 \\(2m=n\\) 时没有未参与织补的长弧，只剩 \\(m\\) 条孤立保留边，保边率约一半，仍合法且具有成对嵌套特征。\n- 若随机源极端退化，例如始终给出同一位置和同一 \\(m\\)，不同调用会重复同一种选择；函数不保存状态，无法记忆以前输出过什么。\n- 对 \\(n\\ge4\\)，由于新连接 \\(a_1-a_{2m-1}\\) 不是原环边，输出不会与当前输入环等价；不同调用之间仍可能偶发等价。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    # 估算 floor(sqrt(n))，限制一次织补的规模。\n    root = 1\n    while (root + 1) * (root + 1) <= n:\n        root += 1\n\n    cap = n // 2\n    soft_cap = root + 2\n    if cap > soft_cap:\n        cap = soft_cap\n\n    # n >= 4 时 cap >= 2。\n    m = 2 + rng.randrange(cap - 1)\n\n    # 随机循环起点；旋转不改变无向环的等价类。\n    s = rng.randrange(n)\n    v = tour[s:] + tour[:s]\n\n    out = []\n    lo = 0\n    hi = m - 1\n\n    # 从两端向中心交替取出相邻配对：\n    # 左侧正向，右侧反向。\n    while lo < hi:\n        left = 2 * lo\n        out.append(v[left])\n        out.append(v[left + 1])\n\n        right = 2 * hi\n        out.append(v[right + 1])\n        out.append(v[right])\n\n        lo += 1\n        hi -= 1\n\n    # 若剩余一个中心配对，则正向接入。\n    if lo == hi:\n        center = 2 * lo\n        out.append(v[center])\n        out.append(v[center + 1])\n\n    # 未参与织补的弧保持原顺序。\n    for i in range(2 * m, n):\n        out.append(v[i])\n\n    return tuple(out)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 18926,
+    "prompt_tokens": 262,
+    "total_tokens": 19188,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 17692,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 98.24313941299988,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

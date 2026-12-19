@@ -1,0 +1,81 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # n=3 在无向环意义下只有一个等价类，只能改变书写形式。
+    if n <= 3:
+        if n == 3:
+            return tuple(tour[1:] + tour[:1])
+        return tuple(tour)
+
+    # 输入环的无向边集；它不受旋转和反向影响。
+    base_edges = set()
+    for k in range(n):
+        u = tour[k]
+        v = tour[(k + 1) % n]
+        if u > v:
+            u, v = v, u
+        base_edges.add((u, v))
+
+    # 扩展档：四段双桥式重接，每段至少含 2 个顶点。
+    # 仅当 n >= 8 时可能出现；其余情况直接进入 2-cut 档。
+    if n >= 8 and rng.randrange(4) == 0:
+        s = rng.randrange(n)
+        b = list(tour[s:] + tour[:s])
+
+        extra = n - 8
+        x1 = rng.randrange(extra + 1)
+        x2 = rng.randrange(extra - x1 + 1)
+        x3 = rng.randrange(extra - x1 - x2 + 1)
+
+        g1 = 2 + x1
+        g2 = 2 + x2
+        g3 = 2 + x3
+        g4 = 2 + extra - x1 - x2 - x3
+
+        k1 = g1
+        k2 = k1 + g2
+        k3 = k2 + g3
+
+        p1 = b[:k1]
+        p2 = b[k1:k2]
+        p3 = b[k2:k3]
+        p4 = b[k3:k3 + g4]
+
+        # 段序 P1, P3, reverse(P2), reverse(P4)。
+        # 四个原边界连接全部被替换，段内邻接全部保留。
+        cand = p1 + p3 + p2[::-1] + p4[::-1]
+
+        cand_edges = set()
+        for k in range(n):
+            u = cand[k]
+            v = cand[(k + 1) % n]
+            if u > v:
+                u, v = v, u
+            cand_edges.add((u, v))
+
+        if cand_edges != base_edges:
+            return tuple(cand)
+
+    # 主档：非相邻双切口 2-opt。
+    # 旋转到切口一侧后，反向中间一段；两段长度均为 2..n-2。
+    i = rng.randrange(n)
+    d = 2 + rng.randrange(n - 3)       # d 属于 [2, n-2]
+    b = list(tour[i:] + tour[:i])
+    cand = b[:1] + b[1:d + 1][::-1] + b[d + 1:]
+
+    cand_edges = set()
+    for k in range(n):
+        u = cand[k]
+        v = cand[(k + 1) % n]
+        if u > v:
+            u, v = v, u
+        cand_edges.add((u, v))
+
+    if cand_edges != base_edges:
+        return tuple(cand)
+
+    # 对称性后备构造；对 n >= 4 必与输入非等价。
+    b = list(tour)
+    d = 2
+    cand = b[:1] + b[1:d + 1][::-1] + b[d + 1:]
+    return tuple(cand)

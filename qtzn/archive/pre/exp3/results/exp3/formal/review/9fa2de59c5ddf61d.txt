@@ -1,0 +1,91 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # n == 3 时所有无向哈密顿环都等价，无法产生不同环。
+    if n == 3:
+        return tuple(tour)
+
+    # 选择两个内部切点 1 <= p < q <= n-1，
+    # 使 A、B、C 三段都非空。
+    cut_mode = rng.randrange(3)
+
+    if cut_mode == 0:
+        # 单点弧模式：让 B 或 C 长度为 1。
+        p = 1 + rng.randrange(n - 2)
+        if rng.randrange(2) == 0:
+            q = p + 1
+        else:
+            q = n - 1
+
+    elif cut_mode == 1:
+        # 短弧模式：让交换弧尽量短，保留一个长连续块。
+        p = 1 + rng.randrange(n - 2)
+        cap = n // 4
+        if cap < 1:
+            cap = 1
+        room = n - 1 - p
+        if room > cap:
+            room = cap
+        # q = p + 1 + rng.randrange(room)
+        q = p + 1 + rng.randrange(room)
+
+    else:
+        # 宽尺度模式：在全部合法切点中随机取一个偏斜分布。
+        p = 1 + rng.randrange(n - 2)
+        q = p + 1 + rng.randrange(n - 1 - p)
+
+    A = tour[:p]
+    B = tour[p:q]
+    C = tour[q:]
+
+    # 原环的无向边集，用于排除等价输出。
+    old_edges = set()
+    for i in range(n):
+        u = tour[i]
+        if i + 1 == n:
+            v = tour[0]
+        else:
+            v = tour[i + 1]
+        if u > v:
+            u, v = v, u
+        old_edges.add((u, v))
+
+    # 四种段内方向组合：
+    # A+C+B, A+rev(C)+B, A+C+rev(B), A+rev(C)+rev(B)
+    start_mode = rng.randrange(4)
+
+    for k in range(4):
+        mode = (start_mode + k) % 4
+
+        if mode == 0:
+            cand = A + C + B
+        elif mode == 1:
+            cand = A + C[::-1] + B
+        elif mode == 2:
+            cand = A + C + B[::-1]
+        else:
+            cand = A + C[::-1] + B[::-1]
+
+        new_edges = set()
+        for i in range(n):
+            u = cand[i]
+            if i + 1 == n:
+                v = cand[0]
+            else:
+                v = cand[i + 1]
+            if u > v:
+                u, v = v, u
+            new_edges.add((u, v))
+
+        if new_edges != old_edges:
+            # 以 cand[0] 为锚点统一反向表示。
+            # 标签比较只作无向环的规范化，不表示几何信息。
+            if cand[1] > cand[-1]:
+                cand = (cand[0],) + cand[:0:-1]
+            return tuple(cand)
+
+    # n >= 4 时理论上不会到达这里；保底仍返回 A+C+B。
+    cand = A + C + B
+    if cand[1] > cand[-1]:
+        cand = (cand[0],) + cand[:0:-1]
+    return tuple(cand)

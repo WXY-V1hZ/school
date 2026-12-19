@@ -1,0 +1,337 @@
+[
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    orig = list(tour)\n    n = len(orig)\n\n    # n == 3 时只有一个无向环等价类，不可能产生非等价环。\n    if n == 3:\n        return tuple(orig)\n\n    last = tuple(orig)\n\n    for _attempt in range(16):\n        priority = [rng.random() for _ in range(n)]\n        phase = [rng.randrange(2) for _ in range(n)]\n\n        left = [(i - 1) % n for i in range(n)]\n        right = [(i + 1) % n for i in range(n)]\n\n        dead = [False] * n\n        mass = [1] * n\n        children = [[] for _ in range(n)]\n\n        active = list(range(n))\n        round_no = 0\n\n        # 同步局部极大值消去。\n        while len(active) > 1:\n            active_count = len(active)\n            peaks = []\n\n            if active_count >= 3:\n                for v in active:\n                    lv = left[v]\n                    rv = right[v]\n                    if ((priority[v], v) > (priority[lv], lv) and\n                            (priority[v], v) > (priority[rv], rv)):\n                        peaks.append(v)\n            else:\n                v0 = active[0]\n                v1 = active[1]\n                if (priority[v0], v0) > (priority[v1], v1):\n                    peaks.append(v0)\n                else:\n                    peaks.append(v1)\n\n            # 先完整记录本轮的父子关系与旧邻居，再统一提交。\n            operations = []\n            for child in peaks:\n                lc = left[child]\n                rc = right[child]\n\n                if active_count >= 3:\n                    if (priority[lc], lc) < (priority[rc], rc):\n                        parent = lc\n                        # 父在子的左邻，所以子在父的右侧。\n                        side = 1\n                    else:\n                        parent = rc\n                        # 父在子的右邻，所以子在父的左侧。\n                        side = 0\n                else:\n                    # 只剩两个代表时，连接跨越剩下的全部圆弧。\n                    parent = rc\n                    side = 2\n\n                operations.append((child, parent, lc, rc, side))\n\n            # 同步提交质量、相位、树边和环表剪接。\n            for child, parent, lc, rc, side in operations:\n                children[parent].append((round_no, side, child))\n                mass[parent] += mass[child]\n                phase[parent] ^= phase[child]\n                dead[child] = True\n\n                if active_count >= 3:\n                    right[lc] = rc\n                    left[rc] = lc\n                else:\n                    left[parent] = parent\n                    right[parent] = parent\n\n            active = [v for v in active if not dead[v]]\n            round_no += 1\n\n        root = active[0]\n\n        # 对单棵收缩树做先序捷径遍历。\n        order = []\n        stack = [root]\n\n        while stack:\n            v = stack.pop()\n            order.append(v)\n\n            ks = children[v]\n\n            # 规范平面次序：\n            # 右侧子节点按轮次递增；二点收缩子节点居中；\n            # 左侧子节点按轮次递减。\n            ks.sort(\n                key=lambda z:\n                    (0 if z[1] == 1 else (1 if z[1] == 2 else 2),\n                     z[0] if z[1] != 0 else -z[0])\n            )\n\n            seq = [item[2] for item in ks]\n\n            # 只有聚合相位与累计质量共同满足条件时才折叠子块次序。\n            if len(seq) > 1 and phase[v] == 1 and (mass[v] & 1) == 0:\n                folded = []\n                lo = 0\n                hi = len(seq) - 1\n                take_high = True\n\n                while lo <= hi:\n                    if take_high:\n                        folded.append(seq[hi])\n                        hi -= 1\n                    else:\n                        folded.append(seq[lo])\n                        lo += 1\n                    take_high = not take_high\n\n                seq = folded\n\n            # 栈是后进先出，所以反向压入子节点。\n            for k in range(len(seq) - 1, -1, -1):\n                stack.append(seq[k])\n\n        out = tuple(orig[i] for i in order)\n        last = out\n\n        # 检查是否为输入的循环移位或反向循环移位。\n        start = orig.index(out[0])\n        forward = True\n        backward = True\n\n        for k in range(1, n):\n            x = out[k]\n            if x != orig[(start + k) % n]:\n                forward = False\n            if x != orig[(start - k) % n]:\n                backward = False\n            if not forward and not backward:\n                break\n\n        if not (forward or backward):\n            return out\n\n    return last\n",
+    "number": 1,
+    "digest": "9246c107d6a1c0c7f2e369a38bdcfd441eed0efa221f80e37ca17db1a04c62fb",
+    "same_edges": 0.0,
+    "inherited": 0.5238420060331825,
+    "changed": 22.9975,
+    "score": 77.05108680077836,
+    "feedback": {
+      "eil51": [
+        25.82159624413145,
+        20.30516431924881,
+        2.7283536984996317
+      ],
+      "kroA100": [
+        108.9700216145099,
+        72.859693637816,
+        4.730290499999683
+      ],
+      "pr107": [
+        108.44976638150916,
+        74.01304652055167,
+        4.474910209999507
+      ],
+      "st70": [
+        64.96296296296296,
+        55.55555555555556,
+        3.2663963349996266
+      ]
+    },
+    "signature": "5844ed2098f1d0ab810689b78a481be41844e6691548d3622a2d2297a04cfb57",
+    "histogram": {
+      "16/9": 17,
+      "16/8": 12,
+      "16/6": 9,
+      "16/7": 18,
+      "16/5": 8,
+      "31/9": 63,
+      "31/8": 1,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.1875,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    if n == 3:\n        return tuple(tour)\n\n    def node_size(x):\n        if isinstance(x, tuple):\n            return x[0]\n        return 1\n\n    def build(a, lo, hi, balanced):\n        m = hi - lo\n        if m == 1:\n            return a[lo]\n        if m == 2:\n            k = 1\n        elif balanced:\n            k = m // 2\n        else:\n            low = max(1, m // 3)\n            high = min(m - 1, (2 * m) // 3)\n            if high < low:\n                high = low\n            k = rng.randrange(low, high + 1)\n\n        left = build(a, lo, lo + k, balanced)\n        right = build(a, lo + k, hi, balanced)\n        return (m, left, right)\n\n    def spine_blocks(node, pos):\n        if not isinstance(node, tuple):\n            return [node]\n\n        left = node[1]\n        right = node[2]\n        ls = node_size(left)\n\n        if pos < ls:\n            return spine_blocks(left, pos) + [right]\n        return [left] + spine_blocks(right, pos - ls)\n\n    def emit(node, out):\n        if isinstance(node, tuple):\n            emit(node[1], out)\n            emit(node[2], out)\n        else:\n            out.append(node)\n\n    def assemble(root, pos_a, pos_b, phase):\n        left_root = root[1]\n        right_root = root[2]\n\n        a_blocks = spine_blocks(left_root, pos_a)\n        b_blocks = spine_blocks(right_root, pos_b)\n\n        parts = []\n        i = 0\n        j = 0\n        turn = phase\n\n        while i < len(a_blocks) and j < len(b_blocks):\n            if turn == 0:\n                parts.append(a_blocks[i])\n                i += 1\n            else:\n                parts.append(b_blocks[j])\n                j += 1\n            turn = 1 - turn\n\n        while i < len(a_blocks):\n            parts.append(a_blocks[i])\n            i += 1\n\n        while j < len(b_blocks):\n            parts.append(b_blocks[j])\n            j += 1\n\n        out = []\n        for block in parts:\n            emit(block, out)\n        return tuple(out)\n\n    def equivalent(a, b):\n        idx = 0\n        while idx < n and b[idx] != a[0]:\n            idx += 1\n        if idx == n:\n            return False\n\n        forward = True\n        for k in range(n):\n            if b[(idx + k) % n] != a[k]:\n                forward = False\n                break\n        if forward:\n            return True\n\n        backward = True\n        for k in range(n):\n            if b[(idx - k) % n] != a[k]:\n                backward = False\n                break\n        return backward\n\n    base = list(tour)\n    last = None\n\n    for _ in range(8):\n        shift = rng.randrange(n)\n        seq = base[shift:] + base[:shift]\n\n        root = build(seq, 0, n, False)\n        ls = node_size(root[1])\n        rs = node_size(root[2])\n\n        pos_a = rng.randrange(ls)\n        pos_b = rng.randrange(rs)\n        phase = rng.randrange(2)\n\n        candidate = assemble(root, pos_a, pos_b, phase)\n        last = candidate\n\n        if not equivalent(tour, candidate):\n            return candidate\n\n    seq = base[:]\n    root = build(seq, 0, n, True)\n    fallback = assemble(root, 0, 0, 0)\n\n    if not equivalent(tour, fallback):\n        return fallback\n\n    if last is not None:\n        return last\n    return tuple(tour)\n",
+    "number": 2,
+    "error": "NameError",
+    "detail": "name 'isinstance' is not defined"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    t = list(tour)\n    n = len(t)\n    if n <= 3:\n        return tuple(t)\n\n    adj = [[] for _ in range(n)]\n    deg = [0] * n\n    parent = list(range(n))\n    size = [1] * n\n    edge_set = set()\n    comp = n\n\n    def ri(m):\n        return int(rng.random() * m)\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n\n    def offer(a, b, close_cycle=False):\n        nonlocal comp\n        if a == b or deg[a] >= 2 or deg[b] >= 2:\n            return False\n\n        key = (a, b) if a < b else (b, a)\n        if key in edge_set:\n            return False\n\n        ra = find(a)\n        rb = find(b)\n\n        if close_cycle:\n            if ra != rb:\n                return False\n        else:\n            if ra == rb:\n                return False\n\n        edge_set.add(key)\n        adj[a].append(b)\n        adj[b].append(a)\n        deg[a] += 1\n        deg[b] += 1\n\n        if ra != rb:\n            if size[ra] < size[rb]:\n                ra, rb = rb, ra\n            parent[rb] = ra\n            size[ra] += size[rb]\n            comp -= 1\n\n        return True\n\n    pos = [0] * n\n    for i, v in enumerate(t):\n        pos[v] = i\n\n    # 1. 旧边作为在位者先形成一个匹配。\n    eorder = list(range(n))\n    for i in range(n - 1, 0, -1):\n        j = ri(i + 1)\n        eorder[i], eorder[j] = eorder[j], eorder[i]\n\n    for e in eorder:\n        a = t[e]\n        b = t[(e + 1) % n]\n        if deg[a] == 0 and deg[b] == 0:\n            offer(a, b)\n\n    # 2. 环上随机优先级的局部极大点成为新连接挑战者。\n    vo = list(range(n))\n    for i in range(n - 1, 0, -1):\n        j = ri(i + 1)\n        vo[i], vo[j] = vo[j], vo[i]\n\n    priority = [0] * n\n    for i, v in enumerate(vo):\n        priority[v] = i\n\n    challengers = []\n    for i in range(n):\n        v = t[i]\n        p = t[(i - 1) % n]\n        q = t[(i + 1) % n]\n        if priority[v] > priority[p] and priority[v] > priority[q]:\n            challengers.append(v)\n\n    challengers.sort(key=lambda v: priority[v], reverse=True)\n\n    for v in challengers:\n        i = pos[v]\n        p = t[(i - 1) % n]\n        q = t[(i + 1) % n]\n\n        candidates = []\n        for u in t:\n            if u != v and u != p and u != q:\n                candidates.append(u)\n\n        if candidates:\n            u = candidates[ri(len(candidates))]\n            offer(v, u)\n\n    # 3. 未占满容量的地方再让旧边补位。\n    eorder2 = list(range(n))\n    for i in range(n - 1, 0, -1):\n        j = ri(i + 1)\n        eorder2[i], eorder2[j] = eorder2[j], eorder2[i]\n\n    for e in eorder2:\n        a = t[e]\n        b = t[(e + 1) % n]\n        offer(a, b)\n\n    # 4. 把线性森林的各分量竞争合并成一条覆盖全部顶点的路径。\n    while comp > 1:\n        free = [v for v in t if deg[v] < 2]\n        a = free[ri(len(free))]\n        ra = find(a)\n\n        b = -1\n        for _ in range(8):\n            c = free[ri(len(free))]\n            if find(c) != ra:\n                b = c\n                break\n\n        if b == -1:\n            for c in free:\n                if find(c) != ra:\n                    b = c\n                    break\n\n        offer(a, b)\n\n    # 5. 唯一允许的闭合动作：连接最后一条路径的两个端点。\n    free = [v for v in t if deg[v] < 2]\n    offer(free[0], free[1], True)\n\n    # 6. 从最终二正则图中读出环。\n    start = t[0]\n    result = [start]\n    prev = -1\n    cur = start\n\n    while len(result) < n:\n        ns = adj[cur]\n        if ns[0] != prev:\n            nxt = ns[0]\n        else:\n            nxt = ns[1]\n        prev, cur = cur, nxt\n        result.append(cur)\n\n    return tuple(result)\n",
+    "number": 3,
+    "error": "ValueError",
+    "detail": "forbidden statement"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    def canon(seq):\n        x = list(seq)\n        p0 = x.index(0)\n        x = x[p0:] + x[:p0]\n        if x[1] > x[-1]:\n            x = [x[0]] + x[:0:-1]\n        return tuple(x)\n\n    base = canon(tour)\n    if n == 3:\n        return base\n\n    def gcd_int(x, y):\n        while y:\n            x, y = y, x % y\n        return x\n\n    # 稀疏随机标记；只有孤立标记成为切口。\n    p_mark = 1.0 / ((float(n) ** 0.5) + 1.0)\n    marked = [rng.random() < p_mark for _ in range(n)]\n    chosen = [False] * n\n    cuts = []\n\n    for i in range(n):\n        if (marked[i]\n                and not marked[(i - 1) % n]\n                and not marked[(i + 1) % n]):\n            chosen[i] = True\n            cuts.append(i)\n\n    # 至少保证两个互不相邻的切口。\n    while len(cuts) < 2:\n        candidates = []\n        for i in range(n):\n            if (not chosen[i]\n                    and not chosen[(i - 1) % n]\n                    and not chosen[(i + 1) % n]):\n                candidates.append(i)\n        j = candidates[rng.randrange(len(candidates))]\n        chosen[j] = True\n        cuts.append(j)\n\n    # 偶数切口使交替方向在首尾闭合处也一致。\n    if len(cuts) & 1:\n        cuts.pop(rng.randrange(len(cuts)))\n\n    cuts.sort()\n    k = len(cuts)\n\n    # 中间表示：每条块记录原环方向下的起点到终点路径。\n    blocks = []\n    for j in range(k):\n        pos = (cuts[j] + 1) % n\n        stop = cuts[(j + 1) % k]\n        block = []\n        while True:\n            block.append(base[pos])\n            if pos == stop:\n                break\n            pos = (pos + 1) % n\n        blocks.append(block)\n\n    # 模 k 的互素步长给出单一商环。\n    units = [t for t in range(1, k) if gcd_int(t, k) == 1]\n    step = units[rng.randrange(len(units))]\n    order = [(m * step) % k for m in range(k)]\n\n    # 沿商环交替翻转块；偶数 k 使环绕边界也交替。\n    phase = rng.randrange(2)\n    out = []\n    for m in range(k):\n        block = blocks[order[m]]\n        if (m + phase) & 1:\n            out.extend(reversed(block))\n        else:\n            out.extend(block)\n\n    return canon(out)\n",
+    "number": 4,
+    "digest": "fca5072f8c2297ec3c595957807cfa14d2fd8f52b64d77ae6f447fcd77b821a0",
+    "same_edges": 0.0,
+    "inherited": 0.783739064856712,
+    "changed": 4.3,
+    "score": 56.75735721048815,
+    "feedback": {
+      "eil51": [
+        8.333333333333325,
+        2.816901408450688,
+        1.1473185325003215
+      ],
+      "kroA100": [
+        88.55370735833098,
+        52.44337938163707,
+        2.0307653829995616
+      ],
+      "pr107": [
+        93.69794370584384,
+        59.261223844886345,
+        2.4537183029997323
+      ],
+      "st70": [
+        36.44444444444444,
+        27.037037037037035,
+        1.6013019244992392
+      ]
+    },
+    "signature": "c618b88780c352a136b0d953d359a54a726cecc71d256a9f4b91b9b4ddccc8d5",
+    "histogram": {
+      "16/2": 50,
+      "16/4": 12,
+      "16/6": 2,
+      "31/6": 5,
+      "31/2": 39,
+      "31/4": 20,
+      "64/2": 12,
+      "64/4": 21,
+      "64/8": 8,
+      "64/6": 21,
+      "64/9": 2,
+      "101/8": 13,
+      "101/6": 24,
+      "101/4": 12,
+      "101/9": 10,
+      "101/2": 5
+    },
+    "nearest": "invert",
+    "distance": 0.5859375,
+    "exact": null,
+    "unchanged": false,
+    "validation": 31.762807001632478,
+    "sha256": "e18edda6583d5b3574e77405f2cbaebe511812be0b3a1cf2f9251a4d79aacf75"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    # 三点无向环只有一个等价类，无法产生非等价输出。\n    if n == 3:\n        return (tour[1], tour[0], tour[2])\n\n    # 波源数约为 2..floor(sqrt(n))，保持块数亚线性，\n    # 从而保留大部分原有邻接。\n    root = 1\n    while (root + 1) * (root + 1) <= n:\n        root += 1\n    span = root - 1\n    if span < 1:\n        span = 1\n    seed_count = 2 + rng.randrange(span)\n    if seed_count > n - 1:\n        seed_count = n - 1\n\n    # 无放回抽取波源位置。\n    pool = list(range(n))\n    seeds = []\n    for j in range(seed_count):\n        q = rng.randrange(j, n)\n        pool[j], pool[q] = pool[q], pool[j]\n        seeds.append(pool[j])\n\n    # 多源同步传播的 FIFO 等价实现。\n    own = [0] * n\n    dist = [-1] * n\n    from_left = [False] * n\n    queue = []\n\n    for p in seeds:\n        own[p] = p + 1       # 只作互异波源标记，不使用标签编号大小。\n        dist[p] = 0\n        queue.append(p)\n\n    head = 0\n    while head < len(queue):\n        u = queue[head]\n        head += 1\n\n        du = dist[u]\n        ou = own[u]\n\n        left_u = u - 1\n        if left_u < 0:\n            left_u = n - 1\n\n        right_u = u + 1\n        if right_u >= n:\n            right_u = 0\n\n        # 先看 u 的左、右邻点。\n        for v in (left_u, right_u):\n            nd = du + 1\n\n            if dist[v] == -1:\n                dist[v] = nd\n                own[v] = ou\n                queue.append(v)\n\n                # u 是 v 的左邻点，当且仅当 u == (v - 1) mod n。\n                left_of_v = v - 1\n                if left_of_v < 0:\n                    left_of_v = n - 1\n                from_left[v] = (u == left_of_v)\n\n            elif dist[v] == nd:\n                left_of_v = v - 1\n                if left_of_v < 0:\n                    left_of_v = n - 1\n\n                # 同层冲突：左侧提议优先，并且 v 尚未展开。\n                if u == left_of_v and not from_left[v]:\n                    own[v] = ou\n                    from_left[v] = True\n\n    # 找一个领地边界作为线性展开起点。\n    start = 0\n    for i in range(n):\n        prev = i - 1\n        if prev < 0:\n            prev = n - 1\n        if own[i] != own[prev]:\n            start = i\n            break\n\n    # 按连续相同 own 提取块，并记录局部传播相位。\n    blocks = []\n    metas = []\n    current = []\n    current_dist = []\n    current_owner = -1\n\n    for t in range(n):\n        idx = start + t\n        if idx >= n:\n            idx -= n\n\n        if own[idx] != current_owner:\n            if current:\n                blocks.append(current)\n                metas.append((sum(current_dist),\n                              max(current_dist),\n                              len(current)))\n            current = [tour[idx]]\n            current_dist = [dist[idx]]\n            current_owner = own[idx]\n        else:\n            current.append(tour[idx])\n            current_dist.append(dist[idx])\n\n    if current:\n        blocks.append(current)\n        metas.append((sum(current_dist),\n                      max(current_dist),\n                      len(current)))\n\n    m = len(blocks)\n\n    # 每块的朝向位由传播相位决定。\n    bits = [0] * m\n    for j in range(m):\n        sm, mx, ln = metas[j]\n        bits[j] = (sm + mx + ln) & 1\n\n    # 相位驱动的约瑟夫转子：在剩余块环上跳跃并取出当前块。\n    remaining = list(range(m))\n    pos = 0\n    order = []\n    round_no = 0\n\n    while remaining:\n        rlen = len(remaining)\n        cur_idx = remaining[pos % rlen]\n        sm, mx, ln = metas[cur_idx]\n\n        step = 1 + (sm + 3 * mx + 2 * ln + round_no) % rlen\n        pos = (pos + step) % rlen\n\n        order.append(remaining.pop(pos))\n        if remaining:\n            pos = pos % len(remaining)\n        round_no += 1\n\n    # 按转子次序和相位朝向拼接所有块。\n    out = []\n    for j in order:\n        block = blocks[j]\n        if bits[j]:\n            p = len(block) - 1\n            while p >= 0:\n                out.append(block[p])\n                p -= 1\n        else:\n            out.extend(block)\n\n    # 用无向邻接集合判断是否仍与输入等价。\n    in_edges = set()\n    out_edges = set()\n\n    for i in range(n):\n        a = tour[i]\n        b = tour[(i + 1) % n]\n        if a > b:\n            a, b = b, a\n        in_edges.add((a, b))\n\n        a = out[i]\n        b = out[(i + 1) % n]\n        if a > b:\n            a, b = b, a\n        out_edges.add((a, b))\n\n    if out_edges != in_edges:\n        return tuple(out)\n\n    # 等价性保险：不是评分搜索，只做一次结构修正。\n    if m >= 4:\n        fixed_order = [0, 2, 3, 1]\n        j = 4\n        while j < m:\n            fixed_order.append(j)\n            j += 1\n\n        out = []\n        for j in fixed_order:\n            block = blocks[j]\n            if bits[j]:\n                p = len(block) - 1\n                while p >= 0:\n                    out.append(block[p])\n                    p -= 1\n            else:\n                out.extend(block)\n\n        return tuple(out)\n\n    # m 为 2 或 3 时，改变一个非平凡块的朝向即可改变端点连接。\n    target = 0\n    while target < m and len(blocks[target]) < 2:\n        target += 1\n\n    if target < m:\n        bits[target] ^= 1\n        out = []\n        for j in order:\n            block = blocks[j]\n            if bits[j]:\n                p = len(block) - 1\n                while p >= 0:\n                    out.append(block[p])\n                    p -= 1\n            else:\n                out.extend(block)\n        return tuple(out)\n\n    # 仅剩无法避免的极小退化情形。\n    return tuple(out)\n",
+    "number": 5,
+    "digest": "b9801ff308d64cfa9775a2505128dd81fadb4ec5a358d2325be04490ef26d3d8",
+    "same_edges": 0.0,
+    "inherited": 0.786945701357466,
+    "changed": 3.5,
+    "score": 57.28327076037555,
+    "feedback": {
+      "eil51": [
+        15.02347417840375,
+        9.507042253521114,
+        1.7331232885007921
+      ],
+      "kroA100": [
+        87.78310309181468,
+        51.67277511512077,
+        2.942193139000665
+      ],
+      "pr107": [
+        86.62280206758007,
+        52.18608220662257,
+        2.8557393640003284
+      ],
+      "st70": [
+        39.70370370370371,
+        30.2962962962963,
+        1.7249735784998848
+      ]
+    },
+    "signature": "7eebe575707fb8bae75dfbf7e356b97dbb0c46f27cb6be71f92831034b346aef",
+    "histogram": {
+      "16/2": 42,
+      "16/3": 6,
+      "16/4": 16,
+      "31/2": 27,
+      "31/4": 15,
+      "31/3": 15,
+      "31/5": 7,
+      "64/3": 8,
+      "64/5": 10,
+      "64/4": 6,
+      "64/7": 3,
+      "64/6": 15,
+      "64/2": 20,
+      "64/8": 2,
+      "101/9": 9,
+      "101/3": 8,
+      "101/4": 4,
+      "101/5": 5,
+      "101/6": 6,
+      "101/2": 16,
+      "101/8": 11,
+      "101/7": 5
+    },
+    "nearest": "invert",
+    "distance": 0.58984375,
+    "exact": null,
+    "unchanged": false,
+    "validation": 32.18306158908901
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    # 无向环的规范表示：0 在前，两个邻居中较小者在第二位。\n    base = list(tour)\n    z = base.index(0)\n    base = base[z:] + base[:z]\n    if base[1] > base[-1]:\n        base = [base[0]] + base[:0:-1]\n    target = tuple(base)\n\n    # n == 3 时只有一个无向环等价类。\n    if n == 3:\n        return target\n\n    result = None\n    for _ in range(6):\n        # 环无起点：随机旋转后再建立连续区间层次。\n        shift = int(rng.random() * n)\n        if shift >= n:\n            shift = n - 1\n        work = base[shift:] + base[:shift]\n\n        # 显式后序栈构造近平衡二叉区间树。\n        # 任务为 (左, 右, 阶段)；阶段 1 表示等待合并两个子区间。\n        tasks = [(0, n, 0)]\n        vals = []\n\n        while tasks:\n            left, right, phase = tasks.pop()\n            size = right - left\n\n            if phase == 0:\n                if size == 1:\n                    # 一个区间包含一条长度为 1 的路径。\n                    vals.append([[work[left]]])\n                else:\n                    # 近平衡但带随机偏移的切分。\n                    quarter = size // 4\n                    if quarter:\n                        off = int((rng.random() * 2.0 - 1.0) * quarter)\n                    else:\n                        off = 0\n                    cut = size // 2 + off\n                    if cut < 1:\n                        cut = 1\n                    if cut >= size:\n                        cut = size - 1\n                    mid = left + cut\n\n                    tasks.append((left, right, 1))\n                    tasks.append((mid, right, 0))\n                    tasks.append((left, mid, 0))\n            else:\n                B = vals.pop()\n                A = vals.pop()\n\n                aa = list(A)\n                bb = list(B)\n                a = len(aa)\n                b = len(bb)\n\n                # 随机排列候选路径；这不改变任何顶点邻接。\n                for j in range(a - 1, 0, -1):\n                    q = int(rng.random() * (j + 1))\n                    if q > j:\n                        q = j\n                    aa[j], aa[q] = aa[q], aa[j]\n\n                for j in range(b - 1, 0, -1):\n                    q = int(rng.random() * (j + 1))\n                    if q > j:\n                        q = j\n                    bb[j], bb[q] = bb[q], bb[j]\n\n                smaller = a if a < b else b\n                kmax = a + b - 1\n                twice = 2 * smaller\n                if twice < kmax:\n                    kmax = twice\n\n                k = 0\n                if kmax > 0:\n                    if size == n:\n                        # 根区间尽量汇拢，仍保持无环。\n                        k = kmax\n                    elif a == 1 and b == 1:\n                        # 最细层较偏向保留原相邻边。\n                        if rng.random() < 0.68:\n                            k = 1\n                    elif size * 4 >= n * 3:\n                        # 接近根时提高连接强度。\n                        r = rng.random()\n                        k = int((0.55 + 0.45 * r) * (kmax + 1))\n                        if k > kmax:\n                            k = kmax\n                    else:\n                        # 中间尺度：连接数由当前路径数动态决定。\n                        k = int(rng.random() * (kmax + 1))\n                        if k > kmax:\n                            k = kmax\n\n                if k == 0:\n                    new_group = aa + bb\n                else:\n                    chain_len = k + 1\n\n                    # 交替链起点可在 A 或 B，只要所需路径数够用。\n                    need_a_1 = (chain_len + 1) // 2\n                    need_b_1 = chain_len // 2\n                    can_start_a = (need_a_1 <= a and need_b_1 <= b)\n                    can_start_b = (need_b_1 <= a and need_a_1 <= b)\n\n                    if can_start_a and can_start_b:\n                        start_a = (rng.random() < 0.5)\n                    elif can_start_a:\n                        start_a = True\n                    elif can_start_b:\n                        start_a = False\n                    else:\n                        # 理论上不会发生；保持不变量。\n                        start_a = True\n                        k = 0\n\n                    if k == 0:\n                        new_group = aa + bb\n                    else:\n                        ai = 0\n                        bi = 0\n                        chain = []\n\n                        for pos in range(chain_len):\n                            if pos % 2 == 0:\n                                take_a = start_a\n                            else:\n                                take_a = not start_a\n\n                            if take_a:\n                                st = aa[ai]\n                                ai += 1\n                            else:\n                                st = bb[bi]\n                                bi += 1\n\n                            # 随机选择该路径的哪一端接入当前链。\n                            if rng.random() < 0.5:\n                                chain.extend(st[::-1])\n                            else:\n                                chain.extend(st)\n\n                        # 交错链加剩余未连接路径。\n                        new_group = [chain]\n                        for idx in range(ai, a):\n                            new_group.append(aa[idx])\n                        for idx in range(bi, b):\n                            new_group.append(bb[idx])\n\n                vals.append(new_group)\n\n        strands = vals[0]\n\n        # 终止：把所有剩余路径汇成一条路径。\n        c = len(strands)\n        for j in range(c - 1, 0, -1):\n            q = int(rng.random() * (j + 1))\n            if q > j:\n                q = j\n            strands[j], strands[q] = strands[q], strands[j]\n\n        seq = []\n        for st in strands:\n            if rng.random() < 0.5:\n                seq.extend(st[::-1])\n            else:\n                seq.extend(st)\n\n        # 规范成无向环表示；首尾相接由环语义自动完成。\n        z = seq.index(0)\n        seq = seq[z:] + seq[:z]\n        if seq[1] > seq[-1]:\n            seq = [seq[0]] + seq[:0:-1]\n\n        result = tuple(seq)\n\n        # 只检查环等价性，不评价任何边的质量。\n        if result != target:\n            return result\n\n    if result is None:\n        return target\n    return result\n",
+    "number": 6,
+    "digest": "8545d4d20901b206c816a1eb27cb65deb8a3f7bf62d37d315cb46d54ac528ef0",
+    "same_edges": 0.0,
+    "inherited": 0.436553544494721,
+    "changed": 29.18,
+    "score": 80.74224517370557,
+    "feedback": {
+      "eil51": [
+        28.873239436619727,
+        23.356807511737088,
+        2.8037282909999703
+      ],
+      "kroA100": [
+        109.24490179494408,
+        73.13457381825017,
+        4.802824186001089
+      ],
+      "pr107": [
+        118.03602464844367,
+        83.59930478748618,
+        5.012100799000109
+      ],
+      "st70": [
+        66.81481481481482,
+        57.40740740740742,
+        3.4925114714997108
+      ]
+    },
+    "signature": "33067749521221648ad7ed889e4c0dd03727a9b84639c93c2cc5bf751d3d92cc",
+    "histogram": {
+      "16/8": 15,
+      "16/9": 44,
+      "16/7": 4,
+      "16/5": 1,
+      "31/9": 64,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.078125,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    def canon(seq):\n        m = len(seq)\n        k = seq.index(0)\n        a = list(seq[k:]) + list(seq[:k])\n        b = [0] + a[:0:-1]\n        if tuple(b) < tuple(a):\n            return tuple(b)\n        return tuple(a)\n\n    C = list(canon(tour))\n    n = len(C)\n\n    # n == 3 时只有一个无向环，没有非等价输出。\n    if n == 3:\n        return tuple(C)\n\n    # 每个环位置的压力，只用于内部申索仲裁，不表示边权或评分。\n    p = [rng.random() for _ in range(n)]\n\n    # 局部压力峰：高于两个环上邻点的部分。\n    peak = [0.0] * n\n    for i in range(n):\n        d = p[i] - max(p[i - 1], p[(i + 1) % n])\n        if d > 0.0:\n            peak[i] = d\n\n    claims = []\n\n    # 原环邻接作为在位申索；保留偏置使它们通常优先。\n    for i in range(n):\n        j = (i + 1) % n\n        claims.append((0.30 + p[i] + p[j], C[i], C[j]))\n\n    # 生成来自环上对面区域的挑战申索。\n    challengers = []\n    seen = set()\n    m = n // 2\n\n    for i in range(n):\n        candidates = []\n        for j in ((i + m) % n, (i + m + 1) % n):\n            d = (j - i) % n\n            if d == 0 or d == 1 or d == n - 1:\n                continue\n            if j not in candidates:\n                candidates.append(j)\n\n        if not candidates:\n            continue\n\n        j = candidates[0]\n        best = p[j]\n        for jj in candidates[1:]:\n            if p[jj] > best:\n                best = p[jj]\n                j = jj\n\n        a, b = (i, j) if i < j else (j, i)\n        key = (a, b)\n        if key in seen:\n            continue\n        seen.add(key)\n\n        pr = p[i] + p[j] + 0.35 * (peak[i] + peak[j])\n        challengers.append([pr, C[i], C[j]])\n\n    # 强制一个种子挑战边，保证 n >= 4 时输出不等价于输入。\n    if challengers:\n        k = 0\n        for t in range(1, len(challengers)):\n            if challengers[t][0] > challengers[k][0]:\n                k = t\n        challengers[k][0] += 5.0\n        for item in challengers:\n            claims.append((item[0], item[1], item[2]))\n    else:\n        claims.append((6.0, C[0], C[2]))\n\n    claims.sort(key=lambda x: x[0], reverse=True)\n\n    parent = list(range(n))\n    size = [1] * n\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n\n    degree = [0] * n\n    nbr = [[] for _ in range(n)]\n    accepted = 0\n\n    # 端口与无子环约束下的申索仲裁。\n    for _, u, v in claims:\n        if u == v or degree[u] >= 2 or degree[v] >= 2:\n            continue\n\n        ru = find(u)\n        rv = find(v)\n        if ru == rv:\n            continue\n\n        if size[ru] < size[rv]:\n            ru, rv = rv, ru\n        parent[rv] = ru\n        size[ru] += size[rv]\n\n        degree[u] += 1\n        degree[v] += 1\n        nbr[u].append(v)\n        nbr[v].append(u)\n        accepted += 1\n\n    # 把每条顶点压力映射回顶点编号，用于剩余端口仲裁。\n    vp = [0.0] * n\n    for i in range(n):\n        vp[C[i]] = p[i]\n\n    # 每个未占用端口一个条目；排序后从尾部取较高压力端口。\n    free = []\n    for v in range(n):\n        need = 2 - degree[v]\n        if need > 0:\n            for _ in range(need):\n                free.append((vp[v], v))\n    free.sort()\n\n    components = n - accepted\n\n    # 每次连接两个不同路径分量的空端口，分量数严格减少。\n    while components > 1:\n        u = free[-1][1]\n        ru = find(u)\n\n        idx = len(free) - 2\n        while idx >= 0 and find(free[idx][1]) == ru:\n            idx -= 1\n\n        v = free[idx][1]\n\n        free.pop()\n        free.pop(idx)\n\n        ru = find(u)\n        rv = find(v)\n        if size[ru] < size[rv]:\n            ru, rv = rv, ru\n        parent[rv] = ru\n        size[ru] += size[rv]\n\n        degree[u] += 1\n        degree[v] += 1\n        nbr[u].append(v)\n        nbr[v].append(u)\n        components -= 1\n\n    # 只剩一个分量时，它是一条覆盖所有顶点的路径；闭合它的两个端点。\n    u = free[0][1]\n    v = free[1][1]\n    degree[u] += 1\n    degree[v] += 1\n    nbr[u].append(v)\n    nbr[v].append(u)\n\n    # 遍历唯一环并规范化输出表示。\n    order = [0]\n    prev = -1\n    cur = 0\n    for _ in range(n - 1):\n        a, b = nbr[cur]\n        nxt = a if a != prev else b\n        order.append(nxt)\n        prev, cur = cur, nxt\n\n    return canon(order)\n",
+    "number": 7,
+    "digest": "6798146533143b82b3c7303a05f91265733b8337f74d43caed34e0cce827c3fb",
+    "same_edges": 0.0,
+    "inherited": 0.6097899698340875,
+    "changed": 16.88,
+    "score": 68.86439641476974,
+    "feedback": {
+      "eil51": [
+        19.48356807511736,
+        13.967136150234724,
+        2.600087057499877
+      ],
+      "kroA100": [
+        115.26642232872852,
+        79.15609435203461,
+        4.760187441000198
+      ],
+      "pr107": [
+        96.85574340338125,
+        62.41902354242376,
+        5.336295257999154
+      ],
+      "st70": [
+        43.851851851851855,
+        34.44444444444444,
+        3.1139635809995525
+      ]
+    },
+    "signature": "020f9df29a88b9e9d7749e5d1033efa63c879806dd62f6bfafe02ccead0d677a",
+    "histogram": {
+      "16/4": 20,
+      "16/2": 2,
+      "16/7": 11,
+      "16/6": 8,
+      "16/5": 9,
+      "16/9": 5,
+      "16/8": 8,
+      "16/3": 1,
+      "31/9": 36,
+      "31/6": 8,
+      "31/8": 10,
+      "31/7": 8,
+      "31/4": 2,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.33984375,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    if n == 3:\n        return tuple(tour)\n\n    if n == 4:\n        return (tour[0], tour[2], tour[1], tour[3])\n\n    def full_rank(rows, m):\n        r = rows[:]\n        rank = 0\n        for col in range(m):\n            pivot = -1\n            for i in range(rank, m):\n                if (r[i] >> col) & 1:\n                    pivot = i\n                    break\n            if pivot < 0:\n                continue\n            r[rank], r[pivot] = r[pivot], r[rank]\n            for i in range(m):\n                if i != rank and ((r[i] >> col) & 1):\n                    r[i] ^= r[rank]\n            rank += 1\n        return rank == m\n\n    def equivalent(a, b):\n        ia = a.index(0)\n        ib = b.index(0)\n        forward = True\n        reverse = True\n        for k in range(n):\n            x = a[(ia + k) % n]\n            if x != b[(ib + k) % n]:\n                forward = False\n            if x != b[(ib - k) % n]:\n                reverse = False\n            if not forward and not reverse:\n                return False\n        return forward or reverse\n\n    def build(cut_edges, paired_edges):\n        cut_flag = [False] * n\n        for e in cut_edges:\n            cut_flag[e] = True\n\n        adj = [[] for _ in range(n)]\n\n        def put(u, v):\n            if u == v:\n                return False\n            if len(adj[u]) >= 2 or len(adj[v]) >= 2:\n                return False\n            if v in adj[u]:\n                return False\n            adj[u].append(v)\n            adj[v].append(u)\n            return True\n\n        for i in range(n):\n            if not cut_flag[i]:\n                if not put(tour[i], tour[(i + 1) % n]):\n                    return None\n\n        for a, b in paired_edges:\n            if not put(tour[a], tour[(b + 1) % n]):\n                return None\n            if not put(tour[b], tour[(a + 1) % n]):\n                return None\n\n        for i in range(n):\n            if len(adj[i]) != 2:\n                return None\n\n        visited = [False] * n\n        visited[0] = True\n        result = [0]\n        prev = -1\n        cur = 0\n\n        for _ in range(n - 1):\n            ne = adj[cur]\n            if prev == -1:\n                nxt = ne[0]\n            elif ne[0] == prev:\n                nxt = ne[1]\n            elif ne[1] == prev:\n                nxt = ne[0]\n            else:\n                return None\n\n            if visited[nxt]:\n                return None\n\n            visited[nxt] = True\n            result.append(nxt)\n            prev, cur = cur, nxt\n\n        if 0 not in adj[cur]:\n            return None\n\n        return tuple(result)\n\n    upper = n // 4\n    if upper < 2:\n        upper = 2\n    if upper > 8:\n        upper = 8\n    if upper % 2:\n        upper -= 1\n    if upper < 2:\n        upper = 2\n\n    choices = []\n    x = 2\n    while x <= upper:\n        choices.append(x)\n        x += 2\n    if not choices:\n        choices = [2]\n    choices.append(2)\n\n    for attempt in range(96):\n        m = choices[rng.randrange(len(choices))]\n        k = 2 * m\n\n        cut_edges = []\n        while len(cut_edges) < k:\n            e = rng.randrange(n)\n            if e not in cut_edges:\n                cut_edges.append(e)\n        cut_edges.sort()\n\n        perm = list(range(k))\n        for i in range(k):\n            j = i + rng.randrange(k - i)\n            perm[i], perm[j] = perm[j], perm[i]\n\n        pairs = []\n        q = 0\n        while q < k:\n            a = perm[q]\n            b = perm[q + 1]\n            if a > b:\n                a, b = b, a\n            pairs.append((a, b))\n            q += 2\n\n        rows = [0] * m\n        for i in range(m):\n            a, b = pairs[i]\n            for j in range(i + 1, m):\n                c, d = pairs[j]\n                if (a < c < b < d) or (c < a < d < b):\n                    rows[i] |= 1 << j\n                    rows[j] |= 1 << i\n\n        if not full_rank(rows, m):\n            continue\n\n        paired_edges = []\n        for a, b in pairs:\n            paired_edges.append((cut_edges[a], cut_edges[b]))\n\n        candidate = build(cut_edges, paired_edges)\n        if candidate is not None and not equivalent(tour, candidate):\n            return candidate\n\n    fallback_cuts = [0, 1, 2, 3]\n    fallback_pairs = [(0, 2), (1, 3)]\n    candidate = build(fallback_cuts, fallback_pairs)\n    if candidate is not None:\n        return candidate\n\n    return tuple(tour)\n",
+    "number": 8,
+    "digest": "2d25bfa943859429780c61f501b08b9e3d23bc3dd032d4c00fc06096022ec1de",
+    "same_edges": 0.0,
+    "inherited": 0.7351632730015083,
+    "changed": 4.8825,
+    "score": 61.07013416495237,
+    "feedback": {
+      "eil51": [
+        19.718309859154925,
+        14.201877934272288,
+        2.0898287639993214
+      ],
+      "kroA100": [
+        97.2324029696457,
+        61.122074992951795,
+        3.5045268274998307
+      ],
+      "pr107": [
+        87.62612012730514,
+        53.18940026634765,
+        3.7013748045001194
+      ],
+      "st70": [
+        39.70370370370371,
+        30.2962962962963,
+        2.6056932735000373
+      ]
+    },
+    "signature": "1ab0ef88613b4ff94c1be0978e0f2075246e7d01ccdefde09f394d0df9304984",
+    "histogram": {
+      "16/4": 48,
+      "16/8": 10,
+      "16/3": 2,
+      "16/7": 4,
+      "31/8": 9,
+      "31/4": 39,
+      "31/9": 12,
+      "31/7": 2,
+      "31/3": 2,
+      "64/4": 39,
+      "64/9": 14,
+      "64/8": 11,
+      "101/4": 45,
+      "101/9": 11,
+      "101/8": 8
+    },
+    "nearest": "bridge",
+    "distance": 0.3203125,
+    "exact": null,
+    "unchanged": false
+  }
+]

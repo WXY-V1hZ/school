@@ -1,0 +1,81 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    # 随机旋转并随机选择观察方向，使匹配选择不偏向输入表示的起点。
+    shift = int(rng.random() * n)
+    if shift >= n:
+        shift = n - 1
+    inward = 1 if rng.random() < 0.5 else -1
+    w = [tour[(shift + inward * i) % n] for i in range(n)]
+
+    q = n // 2
+    m = (n + 1) // 2
+
+    # 每个二元块的端口极性。
+    bits = [0] * q
+    ones = 0
+    for i in range(q):
+        b = 1 if rng.random() < 0.5 else 0
+        bits[i] = b
+        ones += b
+
+    # 除极小情形外避免所有块极性相同。
+    if q >= 2 and (ones == 0 or ones == q):
+        j = int(rng.random() * q)
+        if j >= q:
+            j = q - 1
+        if bits[j] == 0:
+            bits[j] = 1
+        else:
+            bits[j] = 0
+
+    # 选择锚点及先向哪一侧展开。
+    anchor = int(rng.random() * m)
+    if anchor >= m:
+        anchor = m - 1
+    side = 1 if rng.random() < 0.5 else -1
+
+    # 双向展开：距锚点 1、1、2、2、... 的块交替加入。
+    order = [anchor]
+    used = [False] * m
+    used[anchor] = True
+    radius = 1
+
+    while len(order) < m:
+        j = (anchor + side * radius) % m
+        if not used[j]:
+            order.append(j)
+            used[j] = True
+        if len(order) >= m:
+            break
+
+        j = (anchor - side * radius) % m
+        if not used[j]:
+            order.append(j)
+            used[j] = True
+
+        radius += 1
+
+    # n == 6：块次序只能退化成环向次序，使用与原边界全错开的极性。
+    if q == 3 and m == 3:
+        v = 1 if side == 1 else 0
+        bits = [v, v, v]
+
+    # 按展开次序拼接各块，并按极性决定二元块内部方向。
+    out = []
+    for j in order:
+        if j < q:
+            a = w[2 * j]
+            b = w[2 * j + 1]
+            if bits[j]:
+                out.append(b)
+                out.append(a)
+            else:
+                out.append(a)
+                out.append(b)
+        else:
+            out.append(w[2 * q])
+
+    return tuple(out)

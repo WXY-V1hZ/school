@@ -1,0 +1,109 @@
+def mutate(tour, rng):
+    t = tuple(tour)
+    n = len(t)
+    if n <= 3:
+        return t
+
+    # 输入的规范化表示：以 0 为锚点，取正反两个方向的字典序较小者。
+    z = 0
+    for i in range(n):
+        if t[i] == 0:
+            z = i
+            break
+    r = t[z:] + t[:z]
+    opp = (0,) + tuple(reversed(r[1:]))
+    target = r if r <= opp else opp
+
+    # 最多重试 18 次；正常情形下通常一两次即可得到不同等价类。
+    for _attempt in range(18):
+        if n <= 5:
+            k = 2
+        elif n <= 7:
+            k = 2 + rng.randrange(2)      # 2 或 3
+        else:
+            k = 2 + rng.randrange(3)      # 2、3 或 4
+
+        # 生成 k 个 >=2 的随机块长，总和为 n。
+        # 等价于把 m=n-2k 个额外单位随机分到 k 个块中。
+        m = n - 2 * k
+        total = m + k - 1
+        pool = list(range(total))
+        bars = []
+        for _ in range(k - 1):
+            p = rng.randrange(len(pool))
+            bars.append(pool.pop(p))
+        bars.sort()
+
+        extras = []
+        prev = -1
+        for b in bars:
+            extras.append(b - prev - 1)
+            prev = b
+        extras.append(total - 1 - prev)
+        lengths = [2 + e for e in extras]
+
+        # 从随机的切边之后开始切出连续块。
+        s = rng.randrange(n)
+        start = s + 1
+        if start == n:
+            start = 0
+
+        segments = []
+        idx = start
+        for length in lengths:
+            seg = []
+            for _ in range(length):
+                seg.append(t[idx])
+                idx += 1
+                if idx == n:
+                    idx = 0
+            segments.append(tuple(seg))
+
+        # 随机排列各块。
+        order = list(range(k))
+        for i in range(k - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        # 独立决定每块是否反向，再拼接成环。
+        flat = []
+        for seg_id in order:
+            seg = segments[seg_id]
+            if rng.randrange(2) == 1:
+                seg = seg[::-1]
+            flat.extend(seg)
+        cand = tuple(flat)
+
+        # 规范化候选环。
+        z = 0
+        for i in range(n):
+            if cand[i] == 0:
+                z = i
+                break
+        r = cand[z:] + cand[:z]
+        opp = (0,) + tuple(reversed(r[1:]))
+        canon = r if r <= opp else opp
+
+        if canon != target:
+            return canon
+
+    # 结构退路：只检查环是否等价，不做评分或局部搜索。
+    for i in range(n):
+        for j in range(i + 1, n):
+            arr = list(t)
+            arr[i], arr[j] = arr[j], arr[i]
+            cand = tuple(arr)
+
+            z = 0
+            for h in range(n):
+                if cand[h] == 0:
+                    z = h
+                    break
+            r = cand[z:] + cand[:z]
+            opp = (0,) + tuple(reversed(r[1:]))
+            canon = r if r <= opp else opp
+
+            if canon != target:
+                return canon
+
+    return t

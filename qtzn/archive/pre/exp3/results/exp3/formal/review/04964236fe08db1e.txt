@@ -1,0 +1,43 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n == 3:
+        return tour
+
+    if n < 8 or rng.randrange(4) == 0:
+        i = rng.randrange(n)
+        seg_len = 2 + rng.randrange(n - 3)
+        rot = tour[i:] + tour[:i]
+        return rot[:seg_len][::-1] + rot[seg_len:]
+
+    start = rng.randrange(n)
+    rot = tour[start:] + tour[:start]
+
+    m = n - 8
+    u = [
+        rng.randrange(m + 1),
+        rng.randrange(m + 1),
+        rng.randrange(m + 1)
+    ]
+    u.sort()
+
+    a = 2 + u[0]
+    b = 2 + u[1] - u[0]
+    c = 2 + u[2] - u[1]
+
+    A = rot[:a]
+    B = rot[a:a + b]
+    C = rot[a + b:a + b + c]
+    D = rot[a + b + c:]
+
+    segs = (B, C, D)
+    order = (
+        (0, 1, 2),
+        (0, 2, 1),
+        (1, 0, 2),
+        (1, 2, 0),
+        (2, 0, 1),
+        (2, 1, 0)
+    )[rng.randrange(6)]
+
+    i1, i2, i3 = order
+    return A + segs[i1][::-1] + segs[i2] + segs[i3][::-1]

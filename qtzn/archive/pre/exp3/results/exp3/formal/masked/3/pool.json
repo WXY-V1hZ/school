@@ -1,0 +1,401 @@
+[
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    # 将无向环标准化：旋转到 0 开头，并选择与原环等价的较小表示\n    s = list(tour)\n    z = s.index(0)\n    f = s[z:] + s[:z]\n    r = [f[0]] + f[:0:-1]\n    base = tuple(f if f <= r else r)\n\n    n = len(base)\n\n    # n == 3 时只有一个无向环等价类，无法产生非等价输出\n    if n == 3:\n        return base\n\n    b = list(base)\n\n    for _attempt in range(28):\n        u = rng.random()\n\n        if n >= 8:\n            if u < 0.60:\n                k = 2\n            elif u < 0.88:\n                k = 3\n            else:\n                k = 4\n        elif n >= 6:\n            k = 2 if u < 0.68 else 3\n        else:\n            k = 2\n\n        # 随机选取 k 条两两不相邻的环边作为切口\n        cuts = []\n        for _try in range(160):\n            if len(cuts) >= k:\n                break\n            c = int(rng.random() * n)\n            ok = True\n            for d in cuts:\n                dist = c - d\n                if dist < 0:\n                    dist = -dist\n                if dist == 0 or dist == 1 or dist == n - 1:\n                    ok = False\n                    break\n            if ok:\n                cuts.append(c)\n\n        if len(cuts) < k:\n            continue\n\n        cuts.sort()\n\n        # 沿环切开为 k 个连续路径块\n        segs = []\n        for i in range(k - 1):\n            segs.append(b[cuts[i] + 1:cuts[i + 1] + 1])\n        tail = b[cuts[-1] + 1:] + b[:cuts[0] + 1]\n        segs.append(tail)\n\n        # 选最长块为锚，保持其方向和内部邻接不变\n        anchor = 0\n        for i in range(1, k):\n            if len(segs[i]) > len(segs[anchor]):\n                anchor = i\n\n        # 随机排列除锚块之外的块\n        rest = []\n        for i in range(k):\n            if i != anchor:\n                rest.append(i)\n\n        for i in range(len(rest) - 1, 0, -1):\n            j = int(rng.random() * (i + 1))\n            rest[i], rest[j] = rest[j], rest[i]\n\n        # 各块独立选择是否反转，再与锚块重新拼接\n        out = list(segs[anchor])\n        for idx in rest:\n            piece = segs[idx]\n            if rng.random() < 0.5:\n                out.extend(reversed(piece))\n            else:\n                out.extend(piece)\n\n        # 标准化候选，去除旋转和整体反向等价于输入的结果\n        cs = list(out)\n        cz = cs.index(0)\n        cf = cs[cz:] + cs[:cz]\n        cr = [cf[0]] + cf[:0:-1]\n        cand = tuple(cf if cf <= cr else cr)\n\n        if cand != base:\n            return cand\n\n    # 后备 2-opt：反转位置 1 与 2 两个顶点；\n    # 对任意 n >= 4 必然改变两条边并与输入不等价\n    fb = [b[0], b[2], b[1]]\n    fb.extend(b[3:])\n    return tuple(fb)\n",
+    "number": 1,
+    "digest": "6eb26aeec22e25288dc2cfb0b22c171fd37c408b90581699402d04a7c8dde4e6",
+    "same_edges": 0.0,
+    "inherited": 0.7989468325791855,
+    "changed": 2.2875,
+    "score": 28.07481046386787,
+    "feedback": {
+      "eil51": [
+        9.154929577464788,
+        3.638497652582151,
+        1.1583404565008095
+      ],
+      "kroA100": [
+        43.68480405976882,
+        7.574476083074913,
+        1.7117432895001912
+      ],
+      "pr107": [
+        43.607656366386024,
+        9.170936505428529,
+        1.7867644134994407
+      ],
+      "st70": [
+        15.851851851851851,
+        6.444444444444443,
+        1.5613105315005669
+      ]
+    },
+    "signature": "4be59913b08bfc72956441906f6ceaf11fb8fa55d8915dbaf063481371650fdf",
+    "histogram": {
+      "16/3": 12,
+      "16/4": 5,
+      "16/2": 47,
+      "31/2": 38,
+      "31/3": 20,
+      "31/4": 6,
+      "64/3": 11,
+      "64/4": 5,
+      "64/2": 48,
+      "101/3": 23,
+      "101/2": 37,
+      "101/4": 4
+    },
+    "nearest": "invert",
+    "distance": 0.3359375,
+    "exact": null,
+    "unchanged": false,
+    "validation": 11.741582169472682,
+    "sha256": "51f1176d95abd81e9eef20161eee17b8d8a84bd548564de6e30f577c298f001f"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    if n == 3:\n        return (tour[1], tour[2], tour[0])\n\n    start = rng.randrange(n)\n    if rng.randrange(2) == 0:\n        step = 1\n    else:\n        step = -1\n\n    arr = [tour[(start + step * i) % n] for i in range(n)]\n    mode = rng.randrange(8)\n\n    # 二断点翻转：替换两条边\n    if n < 6 or mode < 4:\n        length = 2 + rng.randrange(n - 3)\n        i = rng.randrange(n - length)\n        res = (\n            arr[:i + 1]\n            + arr[i + 1:i + 1 + length][::-1]\n            + arr[i + 1 + length:]\n        )\n        return tuple(res)\n\n    # 三段无翻面换序：A,B,C -> A,C,B，替换三条边\n    if n < 8 or mode < 7:\n        p = 2 + rng.randrange(n - 5)\n        q = p + 2 + rng.randrange(n - p - 3)\n        A = arr[:p]\n        B = arr[p:q]\n        C = arr[q:]\n        return tuple(A + C + B)\n\n    # 四段双桥变体：A,B,C,D -> A,C,rev(B),rev(D)，替换四条边\n    p = 2 + rng.randrange(n - 7)\n    q = p + 2 + rng.randrange(n - p - 5)\n    r = q + 2 + rng.randrange(n - q - 3)\n    A = arr[:p]\n    B = arr[p:q]\n    C = arr[q:r]\n    D = arr[r:]\n    return tuple(A + C + B[::-1] + D[::-1])\n",
+    "number": 2,
+    "digest": "6751ac121a00a12b4571d95a7859aa45df0d02167919c38eefe4b72e92516cc5",
+    "same_edges": 0.0,
+    "inherited": 0.7894396681749624,
+    "changed": 2.515,
+    "score": 36.362256581184845,
+    "feedback": {
+      "eil51": [
+        11.150234741784038,
+        5.633802816901401,
+        1.0770222004994139
+      ],
+      "kroA100": [
+        65.75274880180433,
+        29.64242082511042,
+        1.7533763234996513
+      ],
+      "pr107": [
+        47.879376114484344,
+        13.442656253526849,
+        1.6555053715001122
+      ],
+      "st70": [
+        20.666666666666664,
+        11.259259259259256,
+        1.3346369589999085
+      ]
+    },
+    "signature": "a36d421a22eae9129c912f0f546eec0fcbedf99bf94e211d1c24e9eb59984501",
+    "histogram": {
+      "16/2": 28,
+      "16/3": 24,
+      "16/4": 12,
+      "31/4": 7,
+      "31/2": 38,
+      "31/3": 19,
+      "64/3": 30,
+      "64/2": 26,
+      "64/4": 8,
+      "101/2": 34,
+      "101/3": 24,
+      "101/4": 6
+    },
+    "nearest": "invert",
+    "distance": 0.5078125,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    if n < 4:\n        return tuple(tour)\n\n    a = list(tour)\n\n    base = set()\n    for i in range(n):\n        x = a[i]\n        y = a[(i + 1) % n]\n        if x < y:\n            base.add((x, y))\n        else:\n            base.add((y, x))\n\n    for _ in range(12):\n        cand_list = None\n\n        if rng.randrange(100) < 35:\n            s = rng.randrange(n)\n            max_k = n - 3\n            k = 1 + rng.randrange(max_k)\n\n            block = []\n            for t in range(k):\n                block.append(a[(s + t) % n])\n\n            m = n - k\n            comp = []\n            for t in range(m):\n                comp.append(a[(s + k + t) % n])\n\n            if k > 1 and rng.randrange(2) == 0:\n                block.reverse()\n\n            g = rng.randrange(m)\n            cand_list = comp[:g] + block + comp[g:]\n        else:\n            l = rng.randrange(n)\n            k = 2 + rng.randrange(n - 3)\n            b = a[l:] + a[:l]\n            cand_list = b[:k][::-1] + b[k:]\n\n        cand = tuple(cand_list)\n\n        new_edges = set()\n        for i in range(n):\n            x = cand[i]\n            y = cand[(i + 1) % n]\n            if x < y:\n                new_edges.add((x, y))\n            else:\n                new_edges.add((y, x))\n\n        if new_edges != base:\n            return cand\n\n    fallback = list(tour)\n    fallback[1], fallback[2] = fallback[2], fallback[1]\n    return tuple(fallback)\n",
+    "number": 3,
+    "digest": "21199a0fb0856f9435842cfddf4a560298ace6c9e6a8e5e85c514244db802484",
+    "same_edges": 0.0,
+    "inherited": 0.802457390648567,
+    "changed": 2.255,
+    "score": 31.796408966857708,
+    "feedback": {
+      "eil51": [
+        7.863849765258213,
+        2.3474178403755763,
+        1.2589928425004473
+      ],
+      "kroA100": [
+        50.49337468283056,
+        14.383046706136653,
+        1.8413157525001225
+      ],
+      "pr107": [
+        48.60618919711983,
+        14.169469336162337,
+        1.85153316800006
+      ],
+      "st70": [
+        20.22222222222223,
+        10.81481481481482,
+        1.5809599669992167
+      ]
+    },
+    "signature": "78d01597a3d0baf87f2d1f25df673ccac5e3eaa8bb5a5ccac5ba8cc5dd6cf90b",
+    "histogram": {
+      "16/3": 16,
+      "16/2": 48,
+      "31/3": 21,
+      "31/2": 43,
+      "64/2": 42,
+      "64/3": 22,
+      "101/2": 46,
+      "101/3": 18
+    },
+    "nearest": "invert",
+    "distance": 0.30078125,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    if n == 3:\n        return tuple(tour)\n\n    z = tour.index(0)\n    base = list(tour[z:]) + list(tour[:z])\n    if base[1] > base[-1]:\n        base = [base[0]] + base[:0:-1]\n\n    s = rng.randrange(n)\n    x = base[s:] + base[:s]\n\n    if n >= 6 and rng.randrange(3) == 0:\n        a = rng.randrange(2, n - 3)\n        b = rng.randrange(2, n - a - 1)\n        cand = x[:a] + x[a + b:][::-1] + x[a:a + b]\n    else:\n        k = rng.randrange(2, n // 2 + 1)\n        cand = [x[0]] + x[1:k + 1][::-1] + x[k + 1:]\n\n    z = cand.index(0)\n    out = cand[z:] + cand[:z]\n    if out[1] > out[-1]:\n        out = [out[0]] + out[:0:-1]\n    return tuple(out)\n",
+    "number": 4,
+    "digest": "6a305260d2d610eb72655b33170bfd52865cf0580c4c826dd9613ebf41e44ac2",
+    "same_edges": 0.0,
+    "inherited": 0.8013110859728506,
+    "changed": 2.225,
+    "score": 26.143508448642848,
+    "feedback": {
+      "eil51": [
+        7.511737089201875,
+        1.9953051643192383,
+        1.0919005215000652
+      ],
+      "kroA100": [
+        47.39921060050747,
+        11.288882623813564,
+        1.6917212560001644
+      ],
+      "pr107": [
+        35.589012030787984,
+        1.1522921698304884,
+        1.8730556025011538
+      ],
+      "st70": [
+        14.074074074074073,
+        4.666666666666664,
+        1.4536613125001168
+      ]
+    },
+    "signature": "f5e78de6258f162f2157a65266a0bd31403b8b75e1af0263eba7b7e3af200b6c",
+    "histogram": {
+      "16/3": 19,
+      "16/2": 45,
+      "31/3": 21,
+      "31/2": 43,
+      "64/2": 36,
+      "64/3": 28,
+      "101/2": 37,
+      "101/3": 27
+    },
+    "nearest": "invert",
+    "distance": 0.37109375,
+    "exact": null,
+    "unchanged": false,
+    "validation": 13.082207656513077
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    # n=3 在无向环意义下只有一个等价类，只能改变书写形式。\n    if n <= 3:\n        if n == 3:\n            return tuple(tour[1:] + tour[:1])\n        return tuple(tour)\n\n    # 输入环的无向边集；它不受旋转和反向影响。\n    base_edges = set()\n    for k in range(n):\n        u = tour[k]\n        v = tour[(k + 1) % n]\n        if u > v:\n            u, v = v, u\n        base_edges.add((u, v))\n\n    # 扩展档：四段双桥式重接，每段至少含 2 个顶点。\n    # 仅当 n >= 8 时可能出现；其余情况直接进入 2-cut 档。\n    if n >= 8 and rng.randrange(4) == 0:\n        s = rng.randrange(n)\n        b = list(tour[s:] + tour[:s])\n\n        extra = n - 8\n        x1 = rng.randrange(extra + 1)\n        x2 = rng.randrange(extra - x1 + 1)\n        x3 = rng.randrange(extra - x1 - x2 + 1)\n\n        g1 = 2 + x1\n        g2 = 2 + x2\n        g3 = 2 + x3\n        g4 = 2 + extra - x1 - x2 - x3\n\n        k1 = g1\n        k2 = k1 + g2\n        k3 = k2 + g3\n\n        p1 = b[:k1]\n        p2 = b[k1:k2]\n        p3 = b[k2:k3]\n        p4 = b[k3:k3 + g4]\n\n        # 段序 P1, P3, reverse(P2), reverse(P4)。\n        # 四个原边界连接全部被替换，段内邻接全部保留。\n        cand = p1 + p3 + p2[::-1] + p4[::-1]\n\n        cand_edges = set()\n        for k in range(n):\n            u = cand[k]\n            v = cand[(k + 1) % n]\n            if u > v:\n                u, v = v, u\n            cand_edges.add((u, v))\n\n        if cand_edges != base_edges:\n            return tuple(cand)\n\n    # 主档：非相邻双切口 2-opt。\n    # 旋转到切口一侧后，反向中间一段；两段长度均为 2..n-2。\n    i = rng.randrange(n)\n    d = 2 + rng.randrange(n - 3)       # d 属于 [2, n-2]\n    b = list(tour[i:] + tour[:i])\n    cand = b[:1] + b[1:d + 1][::-1] + b[d + 1:]\n\n    cand_edges = set()\n    for k in range(n):\n        u = cand[k]\n        v = cand[(k + 1) % n]\n        if u > v:\n            u, v = v, u\n        cand_edges.add((u, v))\n\n    if cand_edges != base_edges:\n        return tuple(cand)\n\n    # 对称性后备构造；对 n >= 4 必与输入非等价。\n    b = list(tour)\n    d = 2\n    cand = b[:1] + b[1:d + 1][::-1] + b[d + 1:]\n    return tuple(cand)\n",
+    "number": 5,
+    "digest": "bad9345c0d2477afd5258e96b6782db1c7667ca56bcbf95b289635adf75b4622",
+    "same_edges": 0.0,
+    "inherited": 0.7948009049773757,
+    "changed": 2.39,
+    "score": 33.63519876780226,
+    "feedback": {
+      "eil51": [
+        5.751173708920188,
+        0.23474178403755097,
+        1.396032796500549
+      ],
+      "kroA100": [
+        57.858753876515365,
+        21.748425899821456,
+        1.8912556520008366
+      ],
+      "pr107": [
+        50.48642304132903,
+        16.049703180371537,
+        2.0286716354994496
+      ],
+      "st70": [
+        20.444444444444443,
+        11.037037037037035,
+        1.649107223000101
+      ]
+    },
+    "signature": "09b435e89c5f79052cd9a7055b19ffa6d8a8065b676b61bbed81b79b4f3b48b2",
+    "histogram": {
+      "16/4": 18,
+      "16/2": 46,
+      "31/4": 18,
+      "31/2": 46,
+      "64/2": 41,
+      "64/4": 23,
+      "101/2": 43,
+      "101/4": 21
+    },
+    "nearest": "invert",
+    "distance": 0.3125,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    orig_edges = set()\n    for j in range(n):\n        u = tour[j]\n        v = tour[(j + 1) % n]\n        if u < v:\n            orig_edges.add((u, v))\n        else:\n            orig_edges.add((v, u))\n\n    half = n // 2\n\n    for attempt in range(12):\n        roll = rng.randrange(100)\n\n        if roll < 60:\n            pos = rng.randrange(n)\n            k = 2 + rng.randrange(half - 1)\n            seq = list(tour[pos:]) + list(tour[:pos])\n            cand = seq[:k][::-1] + seq[k:]\n\n        elif roll < 85:\n            pos = rng.randrange(n)\n            a = 1 + rng.randrange(n - 2)\n            b = 1 + rng.randrange(n - a - 1)\n            seq = list(tour[pos:]) + list(tour[:pos])\n            cand = seq[:a] + seq[a + b:] + seq[a:a + b]\n\n        else:\n            cand = list(tour)\n            for step in range(2):\n                pos = rng.randrange(n)\n                k = 2 + rng.randrange(half - 1)\n                seq = cand[pos:] + cand[:pos]\n                cand = seq[:k][::-1] + seq[k:]\n\n        cand_edges = set()\n        for j in range(n):\n            u = cand[j]\n            v = cand[(j + 1) % n]\n            if u < v:\n                cand_edges.add((u, v))\n            else:\n                cand_edges.add((v, u))\n\n        if cand_edges != orig_edges:\n            return tuple(cand)\n\n    pos = rng.randrange(n)\n    seq = list(tour[pos:]) + list(tour[:pos])\n    cand = seq[:2][::-1] + seq[2:]\n    return tuple(cand)\n",
+    "number": 6,
+    "digest": "38a2e7b966badf22de11e7467c1bbdcd7d9fbf716aa66758d4be9e1794350e7f",
+    "same_edges": 0.0,
+    "inherited": 0.7986229260935143,
+    "changed": 2.3325,
+    "score": 32.87608994537799,
+    "feedback": {
+      "eil51": [
+        7.629107981220651,
+        2.112676056338014,
+        1.1777455799992822
+      ],
+      "kroA100": [
+        56.94248660840147,
+        20.832158631707557,
+        2.0478310250000504
+      ],
+      "pr107": [
+        49.00683926596393,
+        14.570119405006437,
+        1.966543064000689
+      ],
+      "st70": [
+        17.925925925925924,
+        8.518518518518515,
+        1.3466280070006178
+      ]
+    },
+    "signature": "5ccc2453d2b306e2282d9c850f03cdc5e173aa4e20ef8a6883b5fc1d107c7820",
+    "histogram": {
+      "16/2": 37,
+      "16/4": 8,
+      "16/3": 19,
+      "31/2": 42,
+      "31/3": 14,
+      "31/4": 8,
+      "64/2": 41,
+      "64/3": 17,
+      "64/4": 6,
+      "101/4": 20,
+      "101/2": 33,
+      "101/3": 11
+    },
+    "nearest": "invert",
+    "distance": 0.40234375,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    # n == 3 时所有无向哈密顿环都等价，无法产生不同环。\n    if n == 3:\n        return tuple(tour)\n\n    # 选择两个内部切点 1 <= p < q <= n-1，\n    # 使 A、B、C 三段都非空。\n    cut_mode = rng.randrange(3)\n\n    if cut_mode == 0:\n        # 单点弧模式：让 B 或 C 长度为 1。\n        p = 1 + rng.randrange(n - 2)\n        if rng.randrange(2) == 0:\n            q = p + 1\n        else:\n            q = n - 1\n\n    elif cut_mode == 1:\n        # 短弧模式：让交换弧尽量短，保留一个长连续块。\n        p = 1 + rng.randrange(n - 2)\n        cap = n // 4\n        if cap < 1:\n            cap = 1\n        room = n - 1 - p\n        if room > cap:\n            room = cap\n        # q = p + 1 + rng.randrange(room)\n        q = p + 1 + rng.randrange(room)\n\n    else:\n        # 宽尺度模式：在全部合法切点中随机取一个偏斜分布。\n        p = 1 + rng.randrange(n - 2)\n        q = p + 1 + rng.randrange(n - 1 - p)\n\n    A = tour[:p]\n    B = tour[p:q]\n    C = tour[q:]\n\n    # 原环的无向边集，用于排除等价输出。\n    old_edges = set()\n    for i in range(n):\n        u = tour[i]\n        if i + 1 == n:\n            v = tour[0]\n        else:\n            v = tour[i + 1]\n        if u > v:\n            u, v = v, u\n        old_edges.add((u, v))\n\n    # 四种段内方向组合：\n    # A+C+B, A+rev(C)+B, A+C+rev(B), A+rev(C)+rev(B)\n    start_mode = rng.randrange(4)\n\n    for k in range(4):\n        mode = (start_mode + k) % 4\n\n        if mode == 0:\n            cand = A + C + B\n        elif mode == 1:\n            cand = A + C[::-1] + B\n        elif mode == 2:\n            cand = A + C + B[::-1]\n        else:\n            cand = A + C[::-1] + B[::-1]\n\n        new_edges = set()\n        for i in range(n):\n            u = cand[i]\n            if i + 1 == n:\n                v = cand[0]\n            else:\n                v = cand[i + 1]\n            if u > v:\n                u, v = v, u\n            new_edges.add((u, v))\n\n        if new_edges != old_edges:\n            # 以 cand[0] 为锚点统一反向表示。\n            # 标签比较只作无向环的规范化，不表示几何信息。\n            if cand[1] > cand[-1]:\n                cand = (cand[0],) + cand[:0:-1]\n            return tuple(cand)\n\n    # n >= 4 时理论上不会到达这里；保底仍返回 A+C+B。\n    cand = A + C + B\n    if cand[1] > cand[-1]:\n        cand = (cand[0],) + cand[:0:-1]\n    return tuple(cand)\n",
+    "number": 7,
+    "digest": "9fa2de59c5ddf61d530abbbc38273506fedcf889ca905e6d58011a3adb085ff9",
+    "same_edges": 0.0,
+    "inherited": 0.7952386877828055,
+    "changed": 2.455,
+    "score": 39.14389409613825,
+    "feedback": {
+      "eil51": [
+        8.920187793427237,
+        3.4037558685446,
+        1.190905415999623
+      ],
+      "kroA100": [
+        66.80528145850954,
+        30.69495348181563,
+        2.1737174364989187
+      ],
+      "pr107": [
+        52.92418120669029,
+        18.487461345732797,
+        2.103075671499937
+      ],
+      "st70": [
+        27.92592592592592,
+        18.518518518518512,
+        1.548042967499896
+      ]
+    },
+    "signature": "915de32e481dfa8fa36dac2605d90fcde20e04a44f13c7a82bd36f596838baeb",
+    "histogram": {
+      "16/2": 33,
+      "16/3": 31,
+      "31/3": 40,
+      "31/2": 24,
+      "64/2": 30,
+      "64/3": 34,
+      "101/3": 42,
+      "101/2": 22
+    },
+    "nearest": "insert",
+    "distance": 0.33984375,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    # 规范化：以 0 为锚点，并在两个方向中取第二项较小者。\n    seq = list(tour)\n    z = seq.index(0)\n    seq = seq[z:] + seq[:z]\n    rev = [seq[0]] + seq[:0:-1]\n    if rev[1] < seq[1]:\n        seq = rev\n    base = tuple(seq)\n\n    # n=3 时只有一个无向环等价类。\n    if n == 3:\n        return base\n\n    # 多次尝试，接受第一个与 base 不等价的候选。\n    for _ in range(24):\n        # 约 65% 使用带长保护块的局部模式，35% 使用分散断点模式。\n        if rng.randrange(100) < 65:\n            p = rng.randrange(100)\n            if p < 22:\n                k = 2\n            elif p < 57:\n                k = 3\n            elif p < 87:\n                k = 4\n            else:\n                k = 5\n\n            min_long = (n + 1) // 2\n            max_k_local = n - min_long + 1\n            if max_k_local < 2:\n                max_k_local = 2\n            if k > max_k_local:\n                k = max_k_local\n            if k > n:\n                k = n\n            if k < 2:\n                k = 2\n\n            max_long = n - (k - 1)\n            long_len = min_long + rng.randrange(max_long - min_long + 1)\n\n            rem = n - long_len\n            others = [1] * (k - 1)\n            extra = rem - (k - 1)\n\n            # 将剩余长度随机分给短块。\n            for j in range(k - 2):\n                if extra <= 0:\n                    break\n                take = rng.randrange(extra + 1)\n                others[j] += take\n                extra -= take\n            if k - 1 >= 1:\n                others[-1] += extra\n\n            lengths = [long_len] + others\n\n            s = rng.randrange(n)\n            arr = seq[s:] + seq[:s]\n            blocks = []\n            pos = 0\n            valid = True\n\n            for length in lengths:\n                if length <= 0 or pos + length > n:\n                    valid = False\n                    break\n                blocks.append(arr[pos:pos + length])\n                pos += length\n\n            if not valid or pos != n:\n                continue\n\n        else:\n            p = rng.randrange(100)\n            if p < 15:\n                k = 2\n            elif p < 45:\n                k = 3\n            elif p < 75:\n                k = 4\n            else:\n                k = 5\n\n            if k > n:\n                k = n\n            if k < 2:\n                k = 2\n\n            # 随机选取 k 条不同的切边位置。\n            pool = list(range(n))\n            cuts = []\n            for _j in range(k):\n                idx = rng.randrange(len(pool))\n                cuts.append(pool.pop(idx))\n            cuts.sort()\n\n            # 切点 cuts[t] 表示边 cuts[t] -> cuts[t]+1 被切断。\n            blocks = []\n            for t in range(k):\n                if t < k - 1:\n                    length = cuts[t + 1] - cuts[t]\n                else:\n                    length = cuts[0] + n - cuts[t]\n\n                start = cuts[t] + 1\n                block = [seq[(start + q) % n] for q in range(length)]\n                blocks.append(block)\n\n        m = len(blocks)\n\n        # 块顺序的 Fisher–Yates 洗牌。\n        order = list(range(m))\n        for i in range(m - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        # 独立决定每块是否反向；反向不改变块内无向邻接。\n        assembled = []\n        for idx in order:\n            block = blocks[idx]\n            if rng.randrange(2):\n                block = block[::-1]\n            assembled.extend(block)\n\n        # 规范化候选并检查是否与原环不同。\n        z2 = assembled.index(0)\n        cand_list = assembled[z2:] + assembled[:z2]\n        cand_rev = [cand_list[0]] + cand_list[:0:-1]\n        if cand_rev[1] < cand_list[1]:\n            cand_list = cand_rev\n        cand = tuple(cand_list)\n\n        if cand != base:\n            return cand\n\n    # 确定性回退：交换两个非零位置，直到得到不同等价类。\n    for i in range(1, n):\n        for j in range(i + 1, n):\n            arr = list(base)\n            arr[i], arr[j] = arr[j], arr[i]\n\n            z3 = arr.index(0)\n            cand_list = arr[z3:] + arr[:z3]\n            cand_rev = [cand_list[0]] + cand_list[:0:-1]\n            if cand_rev[1] < cand_list[1]:\n                cand_list = cand_rev\n            cand = tuple(cand_list)\n\n            if cand != base:\n                return cand\n\n    return base\n",
+    "number": 8,
+    "digest": "7327818f195de4926160b55e0f0c066e528055fb20fe0eb38a0e132bb48d5684",
+    "same_edges": 0.0,
+    "inherited": 0.7872141779788839,
+    "changed": 2.6775,
+    "score": 29.47566843684165,
+    "feedback": {
+      "eil51": [
+        8.80281690140845,
+        3.286384976525813,
+        1.1180877994993352
+      ],
+      "kroA100": [
+        42.759139178648624,
+        6.6488112019547145,
+        1.3920936069998788
+      ],
+      "pr107": [
+        44.04442137101324,
+        9.607701510055747,
+        1.7685917585004063
+      ],
+      "st70": [
+        22.29629629629629,
+        12.888888888888882,
+        1.3666272159989603
+      ]
+    },
+    "signature": "cfeabd31d4e7798b5a196f43209eadcad3f50832bf7ca8c54cce030092aa3f04",
+    "histogram": {
+      "16/2": 20,
+      "16/5": 10,
+      "16/4": 11,
+      "16/3": 23,
+      "31/3": 25,
+      "31/2": 23,
+      "31/4": 10,
+      "31/5": 6,
+      "64/4": 13,
+      "64/2": 20,
+      "64/3": 22,
+      "64/5": 9,
+      "101/4": 15,
+      "101/3": 24,
+      "101/2": 20,
+      "101/5": 5
+    },
+    "nearest": "insert",
+    "distance": 0.546875,
+    "exact": null,
+    "unchanged": false
+  }
+]

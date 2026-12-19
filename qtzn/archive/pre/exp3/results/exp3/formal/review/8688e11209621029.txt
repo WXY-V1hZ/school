@@ -1,0 +1,133 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    start = rng.randrange(n)
+    if rng.randrange(2) == 0:
+        order = [tour[(start + i) % n] for i in range(n)]
+    else:
+        order = [tour[(start - i) % n] for i in range(n)]
+
+    # Leaves are 0..n-1; internal nodes are appended.
+    left = [-1] * n
+    right = [-1] * n
+    par = [-1] * n
+    lo = list(range(n))
+    hi = [i + 1 for i in range(n)]
+
+    layer = list(range(n))
+
+    # Multi-scale adjacent clustering with randomly staggered pairing.
+    while len(layer) > 1:
+        m = len(layer)
+        nxt = []
+        off = 1 if (m >= 3 and rng.randrange(2) == 1) else 0
+        i = 0
+        if off:
+            nxt.append(layer[0])
+            i = 1
+
+        while i + 1 < m:
+            a = layer[i]
+            b = layer[i + 1]
+            v = len(left)
+
+            left.append(a)
+            right.append(b)
+            par.append(-1)
+            lo.append(lo[a])
+            hi.append(hi[b])
+
+            par[a] = v
+            par[b] = v
+            nxt.append(v)
+            i += 2
+
+        if i < m:
+            nxt.append(layer[i])
+
+        layer = nxt
+
+    root = layer[0]
+    total = len(left)
+
+    # Depth from root, used to prefer genuinely multi-scale pivots.
+    depth = [-1] * total
+    depth[root] = 0
+    stack = [root]
+    while stack:
+        v = stack.pop()
+        a = left[v]
+        if a != -1:
+            b = right[v]
+            depth[a] = depth[v] + 1
+            depth[b] = depth[v] + 1
+            stack.append(a)
+            stack.append(b)
+
+    deep = []
+    shallow = []
+    for v in range(n, total):
+        if v == root:
+            continue
+        if depth[v] >= 2:
+            deep.append(v)
+        else:
+            shallow.append(v)
+
+    cand = deep if deep else shallow
+    if not cand:
+        res = list(tour)
+        res[1], res[2] = res[2], res[1]
+        return tuple(res)
+
+    # Only for detecting rotation/reversal equivalence, not quality scoring.
+    old_edges = set()
+    for i in range(n):
+        a = tour[i]
+        b = tour[(i + 1) % n]
+        if a < b:
+            old_edges.add((a, b))
+        else:
+            old_edges.add((b, a))
+
+    base = rng.randrange(len(cand))
+    limit = len(cand)
+    if limit > 8:
+        limit = 8
+
+    for t in range(limit):
+        pivot = cand[(base + t) % len(cand)]
+
+        # Invert the pivot's port polarity without changing its undirected edges.
+        seq = order[lo[pivot]:hi[pivot]][::-1]
+        v = pivot
+
+        # Propagate the exposed defect port to the root.
+        while par[v] != -1:
+            pv = par[v]
+            if left[pv] == v:
+                sib = right[pv]
+                seq.extend(order[lo[sib]:hi[sib]][::-1])
+            else:
+                sib = left[pv]
+                seq.extend(order[lo[sib]:hi[sib]])
+            v = pv
+
+        new_edges = set()
+        for i in range(n):
+            a = seq[i]
+            b = seq[(i + 1) % n]
+            if a < b:
+                new_edges.add((a, b))
+            else:
+                new_edges.add((b, a))
+
+        if new_edges != old_edges:
+            return tuple(seq)
+
+    # Structural safety fallback; the hierarchical rule above is the generator.
+    res = list(tour)
+    res[1], res[2] = res[2], res[1]
+    return tuple(res)

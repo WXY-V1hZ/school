@@ -1,0 +1,168 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    # 规范化为从 0 开始，并在两个方向中取字典序较小者
+    x = list(tour)
+    p0 = x.index(0)
+    forward = x[p0:] + x[:p0]
+    backward = [forward[0]] + list(reversed(forward[1:]))
+    if tuple(forward) <= tuple(backward):
+        a = forward
+    else:
+        a = backward
+
+    def canon(seq):
+        seq = list(seq)
+        q = seq.index(0)
+        f = seq[q:] + seq[:q]
+        r = [f[0]] + list(reversed(f[1:]))
+        tf = tuple(f)
+        tr = tuple(r)
+        if tf <= tr:
+            return tf
+        return tr
+
+    original_canon = tuple(a)
+
+    # 找循环意义下的局部极大点和局部极小点
+    ext = []
+    for i in range(n):
+        left = a[i - 1]
+        cur = a[i]
+        right = a[(i + 1) % n]
+        if (cur > left and cur > right) or (cur < left and cur < right):
+            ext.append(i)
+
+    k_ext = len(ext)
+
+    # 相邻极值之间的坡长，总和为 n
+    slopes = []
+    for j in range(k_ext):
+        d = (ext[(j + 1) % k_ext] - ext[j]) % n
+        if d == 0:
+            d = n
+        slopes.append(d)
+
+    anchor = rng.randrange(n)
+
+    # 切口上限，限制破坏旧邻接的比例
+    cap = max(3, (n + 2) // 3)
+    if cap > n:
+        cap = n
+    wanted = max(3, min(k_ext, cap))
+    take = min(k_ext, wanted)
+
+    # 极值重要性：两侧较短坡长；平局由随机锚点后的循环次序决定
+    ext_order = list(range(k_ext))
+    ext_order.sort(
+        key=lambda j: (
+            -(slopes[j - 1] if slopes[j - 1] < slopes[j] else slopes[j]),
+            (ext[j] - anchor) % n
+        )
+    )
+
+    cuts = [ext[j] for j in ext_order[:take]]
+
+    # 若骨架不足 3 个切口，在最长弧段内部增加切口
+    while len(cuts) < 3:
+        cuts_now = sorted(cuts)
+        m_now = len(cuts_now)
+        best_gap = 0
+        best_left = -1
+        for j in range(m_now):
+            left = cuts_now[j]
+            right = cuts_now[(j + 1) % m_now]
+            gap = (right - left) % n
+            if gap == 0:
+                gap = n
+            if gap > 1 and gap > best_gap:
+                best_gap = gap
+                best_left = left
+        if best_left < 0:
+            break
+        offset = 1 + rng.randrange(best_gap - 1)
+        cuts.append((best_left + offset) % n)
+
+    cuts = sorted(set(cuts))
+    m = len(cuts)
+
+    # 切口位于边 cut -> cut+1；块从 cut+1 延伸到下一切口
+    blocks = []
+    for j in range(m):
+        start = (cuts[j] + 1) % n
+        end = cuts[(j + 1) % m]
+        block = []
+        pos = start
+        while True:
+            block.append(a[pos])
+            if pos == end:
+                break
+            pos = (pos + 1) % n
+        blocks.append(block)
+
+    # 项：(块长, 同长平局键, 原块号, 块内容)
+    items = []
+    for j in range(m):
+        start = (cuts[j] + 1) % n
+        tie = (start - anchor) % n
+        items.append((len(blocks[j]), tie, j, blocks[j]))
+
+    # 长度降序；同长按随机锚点后的原环位置排序
+    items.sort(key=lambda z: (-z[0], z[1]))
+
+    # 随机只决定有限尝试的起点，不逐块随机洗牌
+    delta0 = rng.randrange(m)
+    direction0 = rng.randrange(2)
+    phase0 = rng.randrange(2)
+
+    result = None
+
+    # 仅用于排除与输入等价的输出；不比较环的质量
+    for dstep in range(m):
+        delta = (delta0 + dstep) % m
+        rotated_items = items[delta:] + items[:delta]
+
+        for bstep in range(2):
+            direction = (direction0 + bstep) & 1
+
+            # 摆锤折叠：交替从前、后端放置
+            front = []
+            back = []
+            for rnk in range(m):
+                item = rotated_items[rnk]
+                if ((rnk + direction) & 1) == 0:
+                    front.append(item)
+                else:
+                    back.append(item)
+            braided = list(reversed(front)) + back
+
+            for pstep in range(2):
+                phase = (phase0 + pstep) & 1
+                candidate = []
+
+                for rnk in range(m):
+                    block_len = braided[rnk][0]
+                    block = braided[rnk][3]
+
+                    # 长度奇偶、摆锤秩奇偶、全局相位耦合决定朝向
+                    flip = (block_len & 1) ^ (rnk & 1) ^ phase
+                    if flip:
+                        candidate.extend(reversed(block))
+                    else:
+                        candidate.extend(block)
+
+                if canon(candidate) != original_canon:
+                    result = candidate
+                    break
+
+            if result is not None:
+                break
+        if result is not None:
+            break
+
+    if result is None:
+        result = a
+
+    return tuple(result)

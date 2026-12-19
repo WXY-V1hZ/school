@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则**\n\n采用“细粒度 2-opt／粗粒度交替极性 4-opt”的自适应随机变异：\n\n1. `n = 3` 时只有一个无向哈密顿环，任何表示都等价，只能原样返回。\n2. 对 `n < 8`，或对 `n >= 8` 以约 `1/4` 的概率，执行随机 2-opt：\n   - 随机选择一个环上起点，把该处旋转到序列开头；\n   - 随机选择长度 `L ∈ [2, n-2]` 的连续片段并反向；\n   - 这样两条边被切断、两条新边加入，保留其余 `n-2` 条无向邻接，且不会返回与原环等价的环。\n3. 对 `n >= 8` 的其余情况，执行随机 4-opt 重连：\n   - 随机旋转环，将其分成四个长度均至少为 2 的连续块 `A,B,C,D`；\n   - 随机取 `{B,C,D}` 的一个排列 `(π1,π2,π3)`；\n   - 输出环 `A, reverse(π1), π2, reverse(π3)`。\n   - 块内全部邻接保留，共保留 `n-4` 条边。新连接的两端均为两个块的“右端”或两个块的“左端”，而原连接总是“右端—下一块左端”，因此四个新连接不可能等于旧连接，也不会因旋转或整体反向而与原环等价。\n\n**与已知机制的关系**\n\n细粒度分支就是对称 TSP 中经典的随机 2-opt。粗粒度分支属于 4-opt／double-bridge 族，但不同于固定双桥：它随机划分块、随机排列三个块，并强制块方向交替，使四个新边界均连接同极性端点；这可避免固定双桥在短块或特殊排列下意外保留旧边或产生等价环。整体是随规模自适应的 2-opt 与改良双桥混合变异，不评价任何边权或个体适应度。\n\n**可能的反例与退化条件**\n\n- `n = 3`：不存在不同的无向环，等价输出不可避免。\n- `n = 4..7`：只能使用 2-opt；可行环数量有限，重复调用可能在不同环之间循环或再次生成以前出现过的环。本函数没有外部状态，不能保证跨调用不重复。\n- 若 `rng` 退化（例如永远返回相同的随机数），输出也会退化并可能在同一输入上固定；但 `n >= 4` 时仍不会与当前输入等价。\n- 无评分信息时，“保留价值”只能近似为保留更多结构邻接；若被切断的两条或四条边恰好都很重要，变异可能降低实际目标值。\n- 对大的 `n`，块长由三个排序后的均匀数生成，并非所有长度组合等概率，但所有块长均保证至少为 2。\n- 输出元组的起始位置可能因随机旋转而改变；这不代表环等价，真正的新旧环邻接集合已经不同。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n == 3:\n        return tour\n\n    if n < 8 or rng.randrange(4) == 0:\n        i = rng.randrange(n)\n        seg_len = 2 + rng.randrange(n - 3)\n        rot = tour[i:] + tour[:i]\n        return rot[:seg_len][::-1] + rot[seg_len:]\n\n    start = rng.randrange(n)\n    rot = tour[start:] + tour[:start]\n\n    m = n - 8\n    u = [\n        rng.randrange(m + 1),\n        rng.randrange(m + 1),\n        rng.randrange(m + 1)\n    ]\n    u.sort()\n\n    a = 2 + u[0]\n    b = 2 + u[1] - u[0]\n    c = 2 + u[2] - u[1]\n\n    A = rot[:a]\n    B = rot[a:a + b]\n    C = rot[a + b:a + b + c]\n    D = rot[a + b + c:]\n\n    segs = (B, C, D)\n    order = (\n        (0, 1, 2),\n        (0, 2, 1),\n        (1, 0, 2),\n        (1, 2, 0),\n        (2, 0, 1),\n        (2, 1, 0)\n    )[rng.randrange(6)]\n\n    i1, i2, i3 = order\n    return A + segs[i1][::-1] + segs[i2] + segs[i3][::-1]\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 18281,
+    "prompt_tokens": 203,
+    "total_tokens": 18484,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 17227,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 85.54767785600052,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

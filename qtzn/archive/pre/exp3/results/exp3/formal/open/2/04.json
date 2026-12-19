@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则\n\n该算子可称为“对称感知的少断点多尺度剪接变异”：\n\n1. **先消除环的表示冗余**：把输入旋转到编号 `0` 开头，并在正向、反向之间取字典序较小者作为规范表示。由于无向环的旋转和反向等价，这一步避免把表示差异误当成新环。\n2. 当 `n=3` 时直接返回合法排列。此时所有排列都对应同一个无向三角形，无法产生非等价环。\n3. 否则最多尝试 12 次，每次从三类操作中随机选择：\n   - **2-opt 弧反转**（约 30%）：随机选一段长度 `2..floor(n/2)` 的弧并反转。只改变两条无向边，段内无向邻接全部保留。\n   - **Or-opt 分段搬运**（约 50%）：取一段连续顶点，段长用两次均匀抽样取小值以偏向短段；把它插入剩余环的非原位间隙，并随机决定是否反转该段。通常只改变三条无向边，段内邻接仍保留。\n   - **双桥 4-opt**（约 20%）：随机选起点，把环切成四个非空段 `A,B,C,D`，以 `A+C+B+D` 或 `A+C+D+B` 重接，并可随机反转 `B、C`。最多改变四条无向边，同时保留四个连续块。\n4. 每次候选环都转成规范表示；若与输入规范表示相同则丢弃重试。\n5. 若随机尝试均被拒绝，则执行确定性兜底：在规范表示中反转位置 `1、2` 两个顶点。对 `n>=4`，该操作必然得到不同的无向环。\n\n### 与已知机制的关系\n\n它继承了 TSP 中常见的 2-opt、Or-opt/3-opt 和双桥 4-opt，但把它们放进同一个“断边预算”框架：优先只破坏 2、3 或 4 条边，保留尽量多连续块；同时加入无向环规范化、等价结果拒绝和必然非等价兜底。这里的“有价值邻接”只能以“未被打断的既有无向邻接数量”作代理；因为没有边权或评分，不能判断哪些边真正昂贵。\n\n### 反例与退化条件\n\n- `n=3` 只有唯一的无向哈密顿环，任何输出都与输入等价。\n- 2-opt 若切相邻边，即反转长度 `1` 或 `n-1` 的段，会无变化或仅得到整体反向；代码已排除这些长度。\n- Or-opt 中长度为 `1` 的段反转无效果；在剩余环的“原间隙”插入也会还原输入，因此不选原间隙，并仍用规范表示检查拒绝偶然等价。\n- 小规模如 `n=4` 时某些重接或反转可能恰好等于原环的反向表示；会被规范表示比较拒绝，并由兜底保证返回另一个等价类。\n- 每次尝试需要 `O(n)` 时间和空间；最多 12 次，整体仍为 `O(n)`。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    def canonical(p):\n        z = p.index(0)\n        f = list(p[z:]) + list(p[:z])\n        r = [f[0]] + f[:0:-1]\n        tf = tuple(f)\n        tr = tuple(r)\n        return tf if tf <= tr else tr\n\n    if n == 3:\n        return tuple(tour)\n\n    base_t = canonical(tour)\n    base = list(base_t)\n\n    for _ in range(12):\n        kind = rng.randrange(10)\n\n        if kind < 3:\n            half = n // 2\n            length = rng.randrange(2, half + 1)\n            start = rng.randrange(n)\n            t = base[start:] + base[:start]\n            cand = t[:length][::-1] + t[length:]\n\n        elif kind < 8:\n            r1 = 1 + rng.randrange(n - 2)\n            r2 = 1 + rng.randrange(n - 2)\n            length = r1 if r1 < r2 else r2\n\n            start = rng.randrange(n)\n            t = base[start:] + base[:start]\n            block = t[:length]\n            rest = t[length:]\n\n            if rng.randrange(2):\n                block = block[::-1]\n\n            m = len(rest)\n            gap = rng.randrange(m - 1)\n            cand = rest[:gap + 1] + block + rest[gap + 1:]\n\n        else:\n            start = rng.randrange(n)\n            t = base[start:] + base[:start]\n\n            p = rng.randrange(1, n - 2)\n            q = rng.randrange(p + 1, n - 1)\n            r = rng.randrange(q + 1, n)\n\n            A = t[:p]\n            B = t[p:q]\n            C = t[q:r]\n            D = t[r:]\n\n            if rng.randrange(2):\n                B = B[::-1]\n            if rng.randrange(2):\n                C = C[::-1]\n\n            if rng.randrange(2):\n                cand = A + C + B + D\n            else:\n                cand = A + C + D + B\n\n        ct = canonical(cand)\n        if ct != base_t:\n            return ct\n\n    fallback = [base[0], base[2], base[1]] + base[3:]\n    return canonical(fallback)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 13991,
+    "prompt_tokens": 203,
+    "total_tokens": 14194,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 12741,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 62.588618930998564,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

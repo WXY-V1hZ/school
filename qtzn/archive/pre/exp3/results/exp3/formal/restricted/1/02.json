@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：双环混合的“散布输运”**\n\n将输入环先规范化：旋转到顶点 0 开头，并比较两个方向，取较小者作为无向环的唯一代表。随后：\n\n1. 从当前环提取顶点后继置换 \\(S\\)。\n2. 用传入的 `rng` 另造一个与编号大小无关的随机参考环 \\(R\\)。它只用于选取顶点，不直接重排当前环。\n3. 考察置换 \\(P=S\\circ R\\) 的一条轨道。从随机顶点开始沿 \\(P\\) 前进，得到长度可变的顶点序列；若轨道过早闭合，则依次转到当前环后继、参考环后继，最后沿当前环寻找未选顶点作为“逃逸”。\n4. 选取约 \\(3\\) 到 \\(3+\\lfloor n/12\\rfloor\\) 个顶点，把它们当前在环中的位置作为散布的输运槽位，沿选中序列同时循环输运一次；若所得无向环与原环二面体等价，则反向循环输运一次或作极少量重试。\n5. 输出再次规范化，因此旋转、反向等价的环只会有同一个元组表示。\n\n这与 2-opt/反转、单点交换、剪切插入、区间打乱、固定切口重排块都不同：它不是在当前环上切段，而是用两个环置换的乘积轨道选出若干个通常彼此分散的位置，再让这些位置上的顶点同时沿轨道循环输运。它能保留未被选中顶点之间的全部邻接，只改动选中顶点附近；改变的位置数目及间距由轨道结构决定，而不是固定的 2、3、4 个断点。\n\n**与已知机制的关系**\n\n概念上它借用了置换乘积、双环交织/meander 分解和循环输运，但不是标准的 k-opt 或块重排。随机参考环只是“选取轨道的辅助结构”，并未用来打乱旅游环。随机性控制辅助环、起点和输运长度，始终属于同一个规则，不是对若干禁忌操作的随机混合或固定串联。\n\n**可观察的区分性质**\n\n只比较输入、输出环即可观察：\n\n- 被改变的位置通常有 3 个以上，且散布在环的多个区间；未改变的顶点形成多个孤立段。\n- 每个被选中位置的顶点被送到另一个被选中位置，通常每个受影响点破坏其两侧邻接，其余邻接原样保留。\n- 切口数、段长和受影响位置数不是预设常数；标准交换只改两个位置，反转只涉及一个连续区间，剪切插入只移动一个连续块，区间打乱只在一个区间内，固定切口重排只会产生固定数量的大块边界。\n\n**反例与退化条件**\n\n- \\(n=3\\) 时只有一种无向三环，任何合法输出都与输入等价，只能返回规范表示。\n- 小 \\(n\\) 或轨道极短时，逃逸规则可能使选中位置相邻，局部看起来像一次连续三点输运，甚至偶然等价于剪切插入；这是退化情形，不是规则主体。\\(n=4\\) 还有固定规范类兜底。\n- 若选中位置恰好成段，或输运恰好产生二面体等价，规范化比较会拒绝它并改用反向输运或重试。\n- 随机参考环可能使 \\(P\\) 有短轨道；逃逸会改变轨道的连续性，但仍保证不选重复顶点，且选中数不超过 \\(n-1\\)。\n\n```python\ndef mutate(tour, rng):\n    def canon(seq):\n        a = list(seq)\n        z = a.index(0)\n        a = a[z:] + a[:z]\n        r = [a[0]] + a[:0:-1]\n        ta = tuple(a)\n        tr = tuple(r)\n        return ta if ta <= tr else tr\n\n    n = len(tour)\n    base = canon(tour)\n\n    if n <= 3:\n        return base\n\n    v = list(base)\n\n    # 当前无向环的任一方向后继；规范化已固定方向。\n    succ = [0] * n\n    pos = [0] * n\n    for i in range(n):\n        x = v[i]\n        pos[x] = i\n        succ[x] = v[(i + 1) % n]\n\n    cap = min(n - 1, 3 + n // 12)\n    if cap < 3:\n        return base\n\n    # 每次尝试使用不同的随机参考环及轨道片段；\n    # 只拒绝二面体等价的输出，不进行评分或局部搜索。\n    for _ in range(10):\n        order = list(range(n))\n        for i in range(n - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        # 随机参考环 R。\n        ref = [0] * n\n        for i in range(n):\n            ref[order[i]] = order[(i + 1) % n]\n\n        m = 3 + rng.randrange(cap - 2)\n        start = rng.randrange(n)\n\n        used = set()\n        selected = []\n        cur = start\n        guard = 0\n\n        # 沿 P = S o R 行走；闭合时用 S、R、最后沿当前环逃逸。\n        while len(selected) < m and guard < 4 * n:\n            guard += 1\n\n            if cur not in used:\n                used.add(cur)\n                selected.append(cur)\n                if len(selected) == m:\n                    break\n\n            nxt = succ[ref[cur]]\n\n            if nxt in used:\n                nxt = succ[cur]\n\n                if nxt in used:\n                    nxt = ref[cur]\n\n                    if nxt in used:\n                        x = cur\n                        for __ in range(n):\n                            x = succ[x]\n                            if x not in used:\n                                nxt = x\n                                break\n\n            if nxt in used:\n                break\n            cur = nxt\n\n        if len(selected) < 3:\n            continue\n\n        k = len(selected)\n        positions = [pos[x] for x in selected]\n\n        # 正向同步输运。\n        newv = v[:]\n        for j in range(k):\n            newv[positions[j]] = selected[(j + 1) % k]\n\n        cand = canon(newv)\n        if cand != base:\n            return cand\n\n        # 等价时只改输运方向。\n        newv = v[:]\n        for j in range(k):\n            newv[positions[j]] = selected[(j - 1) % k]\n\n        cand = canon(newv)\n        if cand != base:\n            return cand\n\n    # n=4 时共有三个无向环等价类，使用独立于评分的退化兜底。\n    if n == 4:\n        classes = (\n            (0, 1, 2, 3),\n            (0, 1, 3, 2),\n            (0, 2, 1, 3),\n        )\n        for i in range(3):\n            if base == classes[i]:\n                return classes[(i + 1) % 3]\n        return classes[0]\n\n    # 极端且极不可能的退化输入：仍返回合法规范排列。\n    return base\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 22280,
+    "prompt_tokens": 262,
+    "total_tokens": 22542,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 20703,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 118.39693932800037,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

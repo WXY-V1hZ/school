@@ -1,0 +1,114 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n == 3:
+        return tuple(tour)
+
+    t = list(tour)
+    pos = [0] * n
+    for i in range(n):
+        pos[tour[i]] = i
+
+    for _ in range(12):
+        prior = []
+        for i in range(n):
+            prior.append((rng.randrange(1 << 30), i))
+
+        cuts = []
+        for i in range(n):
+            if (prior[i] > prior[(i - 1) % n] and
+                    prior[i] > prior[(i + 1) % n]):
+                cuts.append(i)
+
+        cutset = set(cuts)
+        if len(cuts) < 3:
+            order = sorted(range(n), key=lambda z: prior[z], reverse=True)
+
+            for i in order:
+                if len(cuts) >= 3:
+                    break
+                if i in cutset:
+                    continue
+                if (((i - 1) % n) not in cutset and
+                        ((i + 1) % n) not in cutset):
+                    cuts.append(i)
+                    cutset.add(i)
+
+            for i in order:
+                if len(cuts) >= 3:
+                    break
+                if i not in cutset:
+                    cuts.append(i)
+                    cutset.add(i)
+
+        cuts.sort()
+        k = len(cuts)
+
+        strides = []
+        for cand_d in range(2, k):
+            a = cand_d
+            b = k
+            while b != 0:
+                a, b = b, a % b
+            if a == 1:
+                strides.append(cand_d)
+
+        if not strides:
+            continue
+
+        d = strides[rng.randrange(len(strides))]
+
+        blocks = []
+        for j in range(k):
+            start = (cuts[j] + 1) % n
+            end = cuts[(j + 1) % k]
+            block = []
+            p = start
+            while True:
+                block.append(t[p])
+                if p == end:
+                    break
+                p = (p + 1) % n
+            blocks.append(block)
+
+        out = []
+        idx = 0
+        for _j in range(k):
+            out.extend(blocks[idx])
+            idx = (idx + d) % k
+
+        same = True
+        for i in range(n):
+            u = out[i]
+            v = out[(i + 1) % n]
+            delta = (pos[v] - pos[u]) % n
+            if delta != 1 and delta != n - 1:
+                same = False
+                break
+
+        if not same:
+            return tuple(out)
+
+    cuts = [0, 1, 2]
+    k = 3
+    d = 2
+
+    blocks = []
+    for j in range(k):
+        start = (cuts[j] + 1) % n
+        end = cuts[(j + 1) % k]
+        block = []
+        p = start
+        while True:
+            block.append(t[p])
+            if p == end:
+                break
+            p = (p + 1) % n
+        blocks.append(block)
+
+    out = []
+    idx = 0
+    for _j in range(k):
+        out.extend(blocks[idx])
+        idx = (idx + d) % k
+
+    return tuple(out)

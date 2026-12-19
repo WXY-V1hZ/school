@@ -1,0 +1,7 @@
+{
+  "mode": "quick",
+  "model": "deepseek-flash",
+  "max_tokens": 32768,
+  "repeats": 1,
+  "count": 2
+}

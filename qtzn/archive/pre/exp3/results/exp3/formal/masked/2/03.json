@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**规则：交错镜像双桥（Imbricated Mirror Double Bridge）**\n\n1. 把当前环按排列位置随机选四个不同切点，切成四个非空连续弧段 \\(A,B,C,D\\)。\n2. 保持各弧段内部的先后顺序，但按交错方式重排并镜像，得到：\n   \\[\n   A \\;+\\; \\operatorname{rev}(C) \\;+\\; B \\;+\\; \\operatorname{rev}(D)\n   \\]\n   然后首尾闭合。\n3. 由于是无向环，整段反向不会改变段内的无向邻接；因此该操作尽量保留四个弧段内部的有价值邻接，只改动四个切点附近的边界连接。\n4. 若候选环与原环旋转或反向等价，则重新取切点，最多尝试 16 次；若仍失败，则对 \\(n\\ge4\\) 使用确定性的相邻交换回退：交换当前排列的第 2、3 个元素。对 \\(n=3\\)，无向三环只有一个等价类，无法产生非等价输出，只能返回原环。\n\n与已知机制的关系：它兼有 double-bridge/4-opt 的“少切口、保留段内边”思想，以及 2-opt/inversion 的“整段反向不破坏无向段内边”性质，但把两者组合成四段的交错镜像重连，并显式过滤旋转/反向等价输出。它不读取边权、不评分、不做接受判定或局部搜索，只做无评价的随机变换与对称性过滤。\n\n可能的反例和退化条件：\\(n=3\\) 时不存在非等价环；\\(n=4\\) 或随机切点产生长度 1 的弧段时，段反向没有效果，部分“新边界”可能恰好等于旧边，实际改变的边数可少于 4；若随机源极端退化，切点碰撞前移与最终回退仍保证终止，但多样性会下降。\n\n```python\ndef mutate(tour, rng):\n    tour = tuple(tour)\n    n = len(tour)\n    if n < 4:\n        return tour\n\n    for _ in range(16):\n        cuts = []\n        for _ in range(4):\n            x = rng.randrange(n)\n            while x in cuts:\n                x = (x + 1) % n\n            cuts.append(x)\n        cuts.sort()\n        c0, c1, c2, c3 = cuts\n\n        A = tour[c0:c1]\n        B = tour[c1:c2]\n        C = tour[c2:c3]\n        D = tour[c3:] + tour[:c0]\n\n        cand = A + C[::-1] + B + D[::-1]\n\n        k = cand.index(tour[0])\n        rot = cand[k:] + cand[:k]\n        rev_rot = (rot[0],) + rot[:0:-1]\n        if rot != tour and rev_rot != tour:\n            return cand\n\n    return (tour[0], tour[2], tour[1]) + tour[3:]\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 10329,
+    "prompt_tokens": 197,
+    "total_tokens": 10526,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 9665,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 46.335040046998984,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

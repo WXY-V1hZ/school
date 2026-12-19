@@ -1,0 +1,69 @@
+def mutate(tour, rng):
+    t = tuple(tour)
+    n = len(t)
+
+    # n=3 时所有排列都属于同一个无向环等价类，无法产生非等价输出。
+    if n <= 3:
+        return t
+
+    old_edges = set()
+    for i in range(n):
+        x = t[i]
+        y = t[(i + 1) % n]
+        if x < y:
+            old_edges.add((x, y))
+        else:
+            old_edges.add((y, x))
+
+    for _ in range(32):
+        if n == 4:
+            k = 2
+        elif n <= 7:
+            k = 3
+        else:
+            k = 3 + rng.randrange(2)
+
+        cuts = []
+        while len(cuts) < k:
+            c = rng.randrange(n)
+            if c not in cuts:
+                cuts.append(c)
+        cuts.sort()
+
+        blocks = []
+        for j in range(k - 1):
+            blocks.append(list(t[cuts[j] + 1: cuts[j + 1] + 1]))
+
+        last = list(t[cuts[-1] + 1:]) + list(t[:cuts[0] + 1])
+        blocks.append(last)
+
+        # Fisher-Yates 块顺序洗牌
+        for i in range(k - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            blocks[i], blocks[j] = blocks[j], blocks[i]
+
+        # 每个块独立选择是否反向；反向不改变块内无向邻接
+        for i in range(k):
+            if rng.randrange(2):
+                blocks[i].reverse()
+
+        cand = []
+        for b in blocks:
+            cand.extend(b)
+
+        new_edges = set()
+        for i in range(n):
+            x = cand[i]
+            y = cand[(i + 1) % n]
+            if x < y:
+                new_edges.add((x, y))
+            else:
+                new_edges.add((y, x))
+
+        if new_edges != old_edges:
+            return tuple(cand)
+
+    # 保底：n>=4 时交换位置 1 和 2 必然改变无向邻接结构
+    arr = list(t)
+    arr[1], arr[2] = arr[2], arr[1]
+    return tuple(arr)

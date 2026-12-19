@@ -1,0 +1,82 @@
+def mutate(tour, rng):
+    t = tuple(tour)
+    n = len(t)
+
+    if n < 3:
+        return t
+
+    # 三个顶点的无向哈密顿环在旋转/反向下只有一个等价类。
+    if n == 3:
+        return t
+
+    # 输入环的无序边集合，用于判断旋转/反向等价。
+    original_edges = set()
+    for i in range(n):
+        a = t[i]
+        b = t[(i + 1) % n]
+        if a < b:
+            original_edges.add((a, b))
+        else:
+            original_edges.add((b, a))
+
+    for _ in range(12):
+        # 小规模优先三段以保留更多邻接；规模较大时偶尔使用三段。
+        if n <= 5:
+            m = 3
+        elif n <= 8:
+            m = 3 if rng.randrange(2) == 0 else 4
+        else:
+            m = 3 if rng.randrange(4) == 0 else 4
+
+        # 随机旋转，避免固定位置偏向。
+        start = rng.randrange(n)
+        arr = list(t[start:] + t[:start])
+
+        # 选择 m-1 个互不相同的内部切点，得到 m 个非空连续块。
+        cuts = []
+        while len(cuts) < m - 1:
+            p = 1 + rng.randrange(n - 1)
+            if p not in cuts:
+                cuts.append(p)
+        cuts.sort()
+
+        blocks = []
+        last = 0
+        for p in cuts:
+            blocks.append(arr[last:p])
+            last = p
+        blocks.append(arr[last:n])
+
+        # Fisher-Yates 随机置换块。
+        order = list(range(m))
+        for i in range(m - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        # 独立决定每块是否反向；段内无向邻接保持不变。
+        seq = []
+        for idx in order:
+            block = blocks[idx]
+            if rng.randrange(2) == 1:
+                block = block[::-1]
+            seq.extend(block)
+
+        candidate = tuple(seq)
+
+        # 计算候选环的无序边集合，拒绝等价输出。
+        candidate_edges = set()
+        for i in range(n):
+            a = candidate[i]
+            b = candidate[(i + 1) % n]
+            if a < b:
+                candidate_edges.add((a, b))
+            else:
+                candidate_edges.add((b, a))
+
+        if candidate_edges != original_edges:
+            return candidate
+
+    # 后备：对 n>=4，交换相邻的两个非端点位置不会等价于原环。
+    fallback = list(t)
+    fallback[1], fallback[2] = fallback[2], fallback[1]
+    return tuple(fallback)

@@ -1,0 +1,156 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # 规范化：以 0 为锚点，并在两个方向中取第二项较小者。
+    seq = list(tour)
+    z = seq.index(0)
+    seq = seq[z:] + seq[:z]
+    rev = [seq[0]] + seq[:0:-1]
+    if rev[1] < seq[1]:
+        seq = rev
+    base = tuple(seq)
+
+    # n=3 时只有一个无向环等价类。
+    if n == 3:
+        return base
+
+    # 多次尝试，接受第一个与 base 不等价的候选。
+    for _ in range(24):
+        # 约 65% 使用带长保护块的局部模式，35% 使用分散断点模式。
+        if rng.randrange(100) < 65:
+            p = rng.randrange(100)
+            if p < 22:
+                k = 2
+            elif p < 57:
+                k = 3
+            elif p < 87:
+                k = 4
+            else:
+                k = 5
+
+            min_long = (n + 1) // 2
+            max_k_local = n - min_long + 1
+            if max_k_local < 2:
+                max_k_local = 2
+            if k > max_k_local:
+                k = max_k_local
+            if k > n:
+                k = n
+            if k < 2:
+                k = 2
+
+            max_long = n - (k - 1)
+            long_len = min_long + rng.randrange(max_long - min_long + 1)
+
+            rem = n - long_len
+            others = [1] * (k - 1)
+            extra = rem - (k - 1)
+
+            # 将剩余长度随机分给短块。
+            for j in range(k - 2):
+                if extra <= 0:
+                    break
+                take = rng.randrange(extra + 1)
+                others[j] += take
+                extra -= take
+            if k - 1 >= 1:
+                others[-1] += extra
+
+            lengths = [long_len] + others
+
+            s = rng.randrange(n)
+            arr = seq[s:] + seq[:s]
+            blocks = []
+            pos = 0
+            valid = True
+
+            for length in lengths:
+                if length <= 0 or pos + length > n:
+                    valid = False
+                    break
+                blocks.append(arr[pos:pos + length])
+                pos += length
+
+            if not valid or pos != n:
+                continue
+
+        else:
+            p = rng.randrange(100)
+            if p < 15:
+                k = 2
+            elif p < 45:
+                k = 3
+            elif p < 75:
+                k = 4
+            else:
+                k = 5
+
+            if k > n:
+                k = n
+            if k < 2:
+                k = 2
+
+            # 随机选取 k 条不同的切边位置。
+            pool = list(range(n))
+            cuts = []
+            for _j in range(k):
+                idx = rng.randrange(len(pool))
+                cuts.append(pool.pop(idx))
+            cuts.sort()
+
+            # 切点 cuts[t] 表示边 cuts[t] -> cuts[t]+1 被切断。
+            blocks = []
+            for t in range(k):
+                if t < k - 1:
+                    length = cuts[t + 1] - cuts[t]
+                else:
+                    length = cuts[0] + n - cuts[t]
+
+                start = cuts[t] + 1
+                block = [seq[(start + q) % n] for q in range(length)]
+                blocks.append(block)
+
+        m = len(blocks)
+
+        # 块顺序的 Fisher–Yates 洗牌。
+        order = list(range(m))
+        for i in range(m - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        # 独立决定每块是否反向；反向不改变块内无向邻接。
+        assembled = []
+        for idx in order:
+            block = blocks[idx]
+            if rng.randrange(2):
+                block = block[::-1]
+            assembled.extend(block)
+
+        # 规范化候选并检查是否与原环不同。
+        z2 = assembled.index(0)
+        cand_list = assembled[z2:] + assembled[:z2]
+        cand_rev = [cand_list[0]] + cand_list[:0:-1]
+        if cand_rev[1] < cand_list[1]:
+            cand_list = cand_rev
+        cand = tuple(cand_list)
+
+        if cand != base:
+            return cand
+
+    # 确定性回退：交换两个非零位置，直到得到不同等价类。
+    for i in range(1, n):
+        for j in range(i + 1, n):
+            arr = list(base)
+            arr[i], arr[j] = arr[j], arr[i]
+
+            z3 = arr.index(0)
+            cand_list = arr[z3:] + arr[:z3]
+            cand_rev = [cand_list[0]] + cand_list[:0:-1]
+            if cand_rev[1] < cand_list[1]:
+                cand_list = cand_rev
+            cand = tuple(cand_list)
+
+            if cand != base:
+                return cand
+
+    return base

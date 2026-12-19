@@ -1,0 +1,60 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    if n == 3:
+        return (tour[1], tour[0], tour[2])
+
+    for _ in range(16):
+        pool = list(range(n))
+        for i in range(4):
+            j = i + rng.randrange(n - i)
+            pool[i], pool[j] = pool[j], pool[i]
+
+        cuts = pool[:4]
+        cuts.sort()
+
+        arcs = [
+            list(tour[cuts[0]:cuts[1]]),
+            list(tour[cuts[1]:cuts[2]]),
+            list(tour[cuts[2]:cuts[3]]),
+            list(tour[cuts[3]:]) + list(tour[:cuts[0]])
+        ]
+
+        perm = [1, 2, 3]
+        for i in range(2, 0, -1):
+            j = rng.randrange(i + 1)
+            perm[i], perm[j] = perm[j], perm[i]
+
+        out = list(arcs[0])
+        for idx in perm:
+            block = arcs[idx]
+            if rng.randrange(2):
+                out.extend(block[::-1])
+            else:
+                out.extend(block)
+
+        cand = tuple(out)
+
+        pos = tour.index(cand[0])
+
+        same = True
+        for k in range(n):
+            if cand[k] != tour[(pos + k) % n]:
+                same = False
+                break
+        if same:
+            continue
+
+        same = True
+        for k in range(n):
+            if cand[k] != tour[(pos - k) % n]:
+                same = False
+                break
+        if same:
+            continue
+
+        return cand
+
+    result = list(tour)
+    result[1], result[2] = result[2], result[1]
+    return tuple(result)

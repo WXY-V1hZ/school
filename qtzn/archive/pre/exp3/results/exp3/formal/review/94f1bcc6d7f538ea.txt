@@ -1,0 +1,133 @@
+def mutate(tour, rng):
+    n = len(tour)
+    t = list(tour)
+
+    # n == 3 时只有一个无向哈密顿环，任何排列都等价。
+    if n == 3:
+        return tuple(t)
+
+    # 原环的无向邻接集合。
+    original = set()
+    for i in range(n):
+        a = t[i]
+        b = t[(i + 1) % n]
+        if a < b:
+            original.add((a, b))
+        else:
+            original.add((b, a))
+
+    # 选择断点数 k，最多为 4，且每条条带至少两个顶点。
+    max_k = n // 2
+    if max_k > 4:
+        max_k = 4
+
+    if max_k <= 2:
+        k = 2
+    elif max_k == 3:
+        if rng.randrange(100) < 55:
+            k = 2
+        else:
+            k = 3
+    else:
+        r = rng.randrange(100)
+        if r < 35:
+            k = 2
+        elif r < 70:
+            k = 3
+        else:
+            k = 4
+
+    attempts = 1 if k == 2 else 8
+
+    for _ in range(attempts):
+        # 随机生成 k 个长度，每个至少为 2，总和为 n。
+        extra = n - 2 * k
+        raw = []
+        for _ in range(k - 1):
+            raw.append(rng.randrange(extra + 1))
+        raw.sort()
+
+        lengths = []
+        prev = 0
+        for x in raw:
+            lengths.append(2 + x - prev)
+            prev = x
+        lengths.append(2 + extra - prev)
+
+        # 从随机起点沿环切出连续条带。
+        start = rng.randrange(n)
+        blocks = []
+        pos = start
+        for length in lengths:
+            block = []
+            for j in range(length):
+                block.append(t[(pos + j) % n])
+            blocks.append(block)
+            pos = (pos + length) % n
+
+        if k == 2:
+            # 只反向第一条条带，等价于保持其余内部邻接的 2-opt。
+            candidate = []
+            for x in reversed(blocks[0]):
+                candidate.append(x)
+            for x in blocks[1]:
+                candidate.append(x)
+        else:
+            # 固定块 0 在首位，随机排列其余块。
+            tail = list(range(1, k))
+            for i in range(len(tail) - 1, 0, -1):
+                j = rng.randrange(i + 1)
+                tail[i], tail[j] = tail[j], tail[i]
+
+            order = [0]
+            for idx in tail:
+                order.append(idx)
+
+            # 每块独立决定是否反向。
+            flip = []
+            for _ in range(k):
+                flip.append(rng.randrange(2))
+
+            candidate = []
+            for idx in order:
+                block = blocks[idx]
+                if flip[idx]:
+                    for x in reversed(block):
+                        candidate.append(x)
+                else:
+                    for x in block:
+                        candidate.append(x)
+
+        # 邻接集合相同即只是旋转或整体反向，丢弃。
+        candidate_edges = set()
+        for i in range(n):
+            a = candidate[i]
+            b = candidate[(i + 1) % n]
+            if a < b:
+                candidate_edges.add((a, b))
+            else:
+                candidate_edges.add((b, a))
+
+        if candidate_edges != original:
+            return tuple(candidate)
+
+    # 确定性回退：反转 t[1] 到 t[n-2] 的连续区段。
+    candidate = [t[0]]
+    for x in reversed(t[1:n - 1]):
+        candidate.append(x)
+    candidate.append(t[n - 1])
+
+    candidate_edges = set()
+    for i in range(n):
+        a = candidate[i]
+        b = candidate[(i + 1) % n]
+        if a < b:
+            candidate_edges.add((a, b))
+        else:
+            candidate_edges.add((b, a))
+
+    if candidate_edges != original:
+        return tuple(candidate)
+
+    # 仅在理论上的极小退化情形到达。
+    return tuple(t)

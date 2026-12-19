@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：保邻接的变切点块重连算子**\n\n1. 将当前环按随机选出的 \\(k\\) 条边切开，得到 \\(k\\) 个连续块；块内邻接原样保留。默认尽量少切，\\(k=2\\) 为主，按规模以较小概率取 \\(k=3\\) 或 \\(4\\)。\n2. 切点尽量不相邻，使每个被保护的块至少含若干连续顶点，避免把已有邻接切得太碎；小规模下无法满足时自动放宽该限制。\n3. 对块做 Fisher–Yates 随机排列，并独立决定每块是否反向，再首尾拼接成一个新环。这样只需观察排列，不依赖边权或评分。\n4. 由于旋转、反向等价，候选会归一到以标签 `0` 开头并检查两种方向；若与输入等价则丢弃重采样。最多尝试固定次数。\n5. 对 \\(n\\ge4\\)，若所有随机尝试都失败（包括随机源退化），使用一个确定的 2-opt 式回退，保证产生不同等价类；\\(n=3\\) 时只有一个无向环等价类，只能原样返回。\n\n**与已知机制的关系**\n\n- \\(k=2\\) 且只翻转一个块等价于对称 TSP 的 2-opt/段反转。\n- \\(k=3\\) 的块换序与定向属于 3-opt、Or-opt、块交换一族的广义形式。\n- \\(k=4\\) 可看成随机化的双桥/4-opt 变体。\n- 本算子的区别在于：切点数随规模随机变化、切点尽量不相邻以显式保护连续邻接、对块顺序和方向同时随机化，并用模旋转/反向去重和确定性回退保证输出非等价。它不是局部搜索，也没有任何候选评价。\n\n**可能的反例与退化条件**\n\n- \\(n=3\\)：任意排列都旋转或反向等价，不存在不同输出。\n- \\(n=4\\)：只有 3 个无向环等价类；随机重连可能反复得到原环，但回退保证给出另一类。\n- 退化随机源（例如始终返回 0）会使随机采样失效；所有循环均有固定上界，最终由确定性回退处理。\n- 无法知道哪些邻接“真正有价值”，只能以保留多数邻接作为无权重替代；切点仍可能随机切掉较优边。\n- 块重连后某些旧切边可能偶然被重新接回，因此实际改变的边数可能少于 \\(k\\)，但只要输出不等价就至少引入了新连接。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n < 4:\n        return tuple(tour)\n\n    # 以标签 0 为锚点，记录正向与反向两种等价表示\n    z = tour.index(0)\n    base_f = tour[z:] + tour[:z]\n    base_r = (base_f[0],) + tuple(reversed(base_f[1:]))\n\n    r = rng.randrange(100)\n    if n < 6:\n        k = 2\n    elif n < 10:\n        k = 2 if r < 75 else 3\n    else:\n        if r < 65:\n            k = 2\n        elif r < 90:\n            k = 3\n        else:\n            k = 4\n\n    for _attempt in range(18):\n        # 选 k 个不同切边位置；条件允许时尽量让切边不相邻\n        cuts = None\n        for _trial in range(30):\n            tmp = []\n            for _draw in range(3 * k + 1):\n                if len(tmp) == k:\n                    break\n                c = rng.randrange(n)\n                dup = False\n                for x in tmp:\n                    if x == c:\n                        dup = True\n                        break\n                if not dup:\n                    tmp.append(c)\n\n            # 若随机源退化，用有限扫描补齐不同位置\n            if len(tmp) < k:\n                for c in range(n):\n                    if len(tmp) == k:\n                        break\n                    dup = False\n                    for x in tmp:\n                        if x == c:\n                            dup = True\n                            break\n                    if not dup:\n                        tmp.append(c)\n\n            tmp.sort()\n            ok = True\n            if n >= 2 * k:\n                for a in range(k):\n                    if (tmp[(a + 1) % k] - tmp[a]) % n < 2:\n                        ok = False\n                        break\n\n            if cuts is None:\n                cuts = tmp\n            if ok:\n                cuts = tmp\n                break\n\n        # 按切边将环分解成连续块\n        blocks = []\n        for j in range(k - 1):\n            blocks.append(tour[cuts[j] + 1: cuts[j + 1] + 1])\n        blocks.append(tour[cuts[-1] + 1:] + tour[:cuts[0] + 1])\n\n        # 随机排列块\n        order = list(range(k))\n        for i in range(k - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        # 独立决定每块是否反向，并拼接成新环\n        out = []\n        for idx in order:\n            blk = blocks[idx]\n            if rng.randrange(2) == 1:\n                blk = blk[::-1]\n            out.extend(blk)\n\n        cand = tuple(out)\n\n        # 以 0 对齐后检查旋转/反向等价\n        zc = cand.index(0)\n        cand_f = cand[zc:] + cand[:zc]\n        if cand_f != base_f and cand_f != base_r:\n            return cand\n\n    # n >= 4 时的确定性非等价回退：局部 2-opt 重连\n    return (tour[0], tour[2], tour[1]) + tour[3:]\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 12762,
+    "prompt_tokens": 203,
+    "total_tokens": 12965,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 11442,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 56.51890753800035,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

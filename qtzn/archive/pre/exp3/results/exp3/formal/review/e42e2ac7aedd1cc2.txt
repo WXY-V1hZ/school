@@ -1,0 +1,88 @@
+def mutate(tour, rng):
+    a = list(tour)
+    n = len(a)
+
+    # n == 3: all undirected cycles are equivalent.
+    if n <= 3:
+        return tuple(a)
+
+    orig = set()
+    for i in range(n):
+        u = a[i]
+        v = a[(i + 1) % n]
+        if u > v:
+            u, v = v, u
+        orig.add((u, v))
+
+    if n == 4:
+        m = 4
+    else:
+        z = rng.randrange(100)
+        if z < 25:
+            m = 2
+        elif z < 60:
+            m = 3
+        else:
+            m = 4
+        if m > n:
+            m = n
+
+    for attempt in range(24):
+        # Choose m distinct cut starts without rejection loops.
+        pool = list(range(n))
+        for i in range(n - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            pool[i], pool[j] = pool[j], pool[i]
+        starts = pool[:m]
+        starts.sort()
+
+        # Partition the cyclic tour into m nonempty blocks.
+        blocks = []
+        for j in range(m):
+            s = starts[j]
+            if j + 1 < m:
+                e = starts[j + 1]
+            else:
+                e = starts[0] + n
+            block = []
+            for k in range(s, e):
+                block.append(a[k % n])
+            blocks.append(block)
+
+        # Random permutation of blocks.
+        order = list(range(m))
+        for i in range(m - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        # Independent orientation choice for every block.
+        flips = []
+        for i in range(m):
+            flips.append(rng.randrange(2))
+
+        cand = []
+        for idx in order:
+            b = blocks[idx]
+            if flips[idx]:
+                for k in range(len(b) - 1, -1, -1):
+                    cand.append(b[k])
+            else:
+                for x in b:
+                    cand.append(x)
+
+        # Compare undirected adjacency sets.
+        sig = set()
+        for i in range(n):
+            u = cand[i]
+            v = cand[(i + 1) % n]
+            if u > v:
+                u, v = v, u
+            sig.add((u, v))
+
+        if sig != orig:
+            return tuple(cand)
+
+    # Deterministic non-equivalent fallback for n >= 4.
+    cand = a[:]
+    cand[0], cand[1] = cand[1], cand[0]
+    return tuple(cand)

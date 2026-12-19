@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：保邻接环块重接算子**\n\n1. 把当前环看成一个无向简单环，先记录其无向邻接边集合，仅用于最后排除旋转/反向等价的输出。\n2. 对 \\(n\\ge 4\\)，随机选择少量切边，把环切成 \\(k\\) 个连续块。\\(k\\) 以 2、3 为主，偶尔取 4 或 5，以控制被破坏的邻接数量。\n3. 对这些块进行随机排列，并对每个块独立决定是否翻转，然后首尾拼成一个新环。块内邻接在翻转前后保持不变；由于对称 TSP 中反向不影响无向边，所以只改变块边界附近的连接。\n4. 生成后比较新环与原环的无向边集合。若相同，说明只是旋转或整体反向，拒绝并重试。\n5. 有限次重试仍失败时，退化为在随机旋转后的序列中交换第 1、2 个元素，即反转一个长度为 2 的小段。对 \\(n\\ge4\\) 可保证得到不同无向环。\n\n**与已知机制的关系**\n\n- \\(k=2\\) 且只翻转一个块时，等价于对称 TSP 中常见的 2-opt/片段反转。\n- 四个块按不同顺序重接时，近似 double-bridge/4-opt。\n- 块换位也类似 Or-opt 或块交换，但这里不使用边权或改进量，只做无评价的随机扰动。\n- 本算子的组合特点是：随机多尺度切块、块排列与块翻转同时使用，并显式过滤旋转/反向等价输出。\n\n**反例与退化条件**\n\n- \\(n=3\\) 时只有一个无向三角形，任何排列都等价，不可能产生不同环；函数返回其一个旋转表示。\n- \\(n=4\\) 时一共只有 3 种无向环，随机尝试可能碰撞；最后的交换回退仍能保证得到不同环。\n- 所有块都保持原顺序且不翻转，或整体只发生旋转/反向时，会被边集合检查拒绝。\n- 若切块过多、块长为 1，则几乎不保留原邻接；因此限制 \\(k\\le5\\)，且偏向 \\(k=2,3\\)。\n- 算子不知道哪些邻接“有价值”，只能均匀保护块内邻接；若高价值边恰好落在切点上会被断开。\n- 对极大 \\(n\\)，每次尝试构造边集合有 \\(O(n)\\) 开销；重试次数固定为 24。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    if n == 3:\n        return (tour[1], tour[2], tour[0])\n\n    base = list(tour)\n\n    base_edges = set()\n    for i in range(n):\n        a = base[i]\n        b = base[(i + 1) % n]\n        if a < b:\n            base_edges.add((a, b))\n        else:\n            base_edges.add((b, a))\n\n    for _ in range(24):\n        if n < 6:\n            k = 2\n        else:\n            r = rng.randrange(10)\n            if r < 5:\n                k = 2\n            elif r < 8:\n                k = 3\n            elif r < 9:\n                k = 4\n            else:\n                k = 5\n\n        avail = list(range(n))\n        cuts = []\n        for _j in range(k):\n            pos = rng.randrange(len(avail))\n            cuts.append(avail.pop(pos))\n        cuts.sort()\n\n        blocks = []\n        for j in range(k):\n            start = cuts[j]\n            if j + 1 < k:\n                stop = cuts[j + 1]\n            else:\n                stop = cuts[0] + n\n\n            block = []\n            for p in range(start, stop):\n                block.append(base[p % n])\n            blocks.append(block)\n\n        order = list(range(k))\n        for i in range(k - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        cand = []\n        for idx in order:\n            block = blocks[idx]\n            if rng.randrange(2) == 0:\n                cand.extend(block)\n            else:\n                cand.extend(block[::-1])\n\n        cand_edges = set()\n        for i in range(n):\n            a = cand[i]\n            b = cand[(i + 1) % n]\n            if a < b:\n                cand_edges.add((a, b))\n            else:\n                cand_edges.add((b, a))\n\n        if cand_edges != base_edges:\n            return tuple(cand)\n\n    s = rng.randrange(n)\n    rot = [base[(s + i) % n] for i in range(n)]\n    rot[1], rot[2] = rot[2], rot[1]\n    return tuple(rot)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 10045,
+    "prompt_tokens": 203,
+    "total_tokens": 10248,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 8948,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 44.92071309699895,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

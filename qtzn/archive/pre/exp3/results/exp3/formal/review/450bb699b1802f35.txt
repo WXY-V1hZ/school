@@ -1,0 +1,73 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n < 3:
+        return tuple(tour)
+
+    pos0 = 0
+    for i in range(n):
+        if tour[i] == 0:
+            pos0 = i
+            break
+
+    nxt = tour[(pos0 + 1) % n]
+    prv = tour[(pos0 - 1) % n]
+
+    a = []
+    if nxt < prv:
+        for i in range(n):
+            a.append(tour[(pos0 + i) % n])
+    else:
+        for i in range(n):
+            a.append(tour[(pos0 - i) % n])
+
+    if n == 3:
+        return tuple(a)
+
+    p = rng.randrange(n)
+
+    if rng.randrange(2) == 0:
+        out = [a[p], a[(p + 1) % n], a[(p - 1) % n]]
+        last_side = -1
+    else:
+        out = [a[p], a[(p - 1) % n], a[(p + 1) % n]]
+        last_side = 1
+
+    cr = 1
+    cl = 1
+
+    while len(out) < n:
+        if n - len(out) == 1:
+            out.append(a[(p + cr + 1) % n])
+            break
+
+        if last_side == 1:
+            cur_idx = (p + cr) % n
+            in_idx = (p + cr - 1) % n
+            out_idx = (p + cr + 1) % n
+        else:
+            cur_idx = (p - cl) % n
+            in_idx = (p - cl + 1) % n
+            out_idx = (p - cl - 1) % n
+
+        cur = a[cur_idx]
+        vin = a[in_idx]
+        vout = a[out_idx]
+
+        is_turn = ((cur > vin and cur > vout) or
+                   (cur < vin and cur < vout))
+
+        if is_turn:
+            side = -last_side
+        else:
+            side = last_side
+
+        if side == 1:
+            cr += 1
+            out.append(a[(p + cr) % n])
+        else:
+            cl += 1
+            out.append(a[(p - cl) % n])
+
+        last_side = side
+
+    return tuple(out)

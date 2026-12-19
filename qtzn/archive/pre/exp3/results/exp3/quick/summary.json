@@ -1,0 +1,38 @@
+{
+  "open/1": {
+    "total": 2,
+    "valid": 2,
+    "probed": 2,
+    "unchanged": 0,
+    "classical_matches": 0,
+    "distinct_behaviors": 2,
+    "winner": 2
+  },
+  "masked/1": {
+    "total": 2,
+    "valid": 2,
+    "probed": 2,
+    "unchanged": 0,
+    "classical_matches": 0,
+    "distinct_behaviors": 2,
+    "winner": 2
+  },
+  "restricted/1": {
+    "total": 2,
+    "valid": 0,
+    "probed": 0,
+    "unchanged": 0,
+    "classical_matches": 0,
+    "distinct_behaviors": 0,
+    "winner": null
+  },
+  "constructive/1": {
+    "total": 2,
+    "valid": 1,
+    "probed": 1,
+    "unchanged": 0,
+    "classical_matches": 0,
+    "distinct_behaviors": 1,
+    "winner": 1
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "生成规则可称为**自适应稀疏断点再拼接变异**：\n\n1. 把当前环看成由位置连续块组成的无向环，不使用编号大小或几何信息。\n2. 根据 \\(n\\) 随机选择断点数 \\(k\\)：小规模只用 \\(k=2\\)，中等规模在 \\(2,3\\) 中选择，较大规模在 \\(2,3,4\\) 中选择。要求每个块长度至少为 2，因而每块至少保留一条内部邻接边。\n3. 随机产生 \\(k\\) 个正整数块长，每块至少 2，且总和为 \\(n\\)；再随机选一个起点把环切成 \\(k\\) 个连续块。这一步等价于在环上随机选择 \\(k\\) 条边作为断点，同时避免相邻断点造成单点块。\n4. 随机打乱这些块的循环次序，并对每块独立决定是否反向；然后顺序拼接成一个新环。反向不破坏块内部的对称邻接关系，只会改变块端点与别的块的连接。\n5. 把结果按无向环等价类规范化：固定从 0 开始，正向和反向序列取字典序较小者；若与输入的等价类相同则重试。重试失败时，用交换两个顶点的结构退路寻找不同等价类，它仍不使用任何边权或评分。\n\n它与已知机制的关系：\\(k=2\\) 且只翻转一个块是 2-opt 的特例；\\(k=3\\) 覆盖多种 3-opt 和块搬移；\\(k=4\\) 包含 double-bridge 型重接。差别在于断点数自适应、块长受约束、块排列与独立翻转同时随机化，并显式拒绝二面体等价输出。所有块内部原邻接都被保留，只替换或增加至多 \\(k\\) 条块间连接。\n\n可能的反例与退化条件：\n\n- \\(n=3\\) 时无向哈密顿环只有一个等价类，不存在非等价输出；只能返回合法环。\n- \\(n=4\\) 时只有三个无向环等价类，多样性天然受限；退路可保证尽量返回不同类。\n- \\(n<8\\) 时不能同时取四个长度至少为 2 的块，因此没有真正的四段 double-bridge；\\(n=6,7\\) 最多用三段。\n- 随机重接可能碰巧恢复原连接，代码会检测并重试；若 `rng` 病态，最终退路会退化为确定性的顶点交换，此时最多改变四条邻接，保留邻接数少于正常稀疏重接。\n- 由于完全不可见边权，只保证结构上少破坏、不同类，不保证评分改善；新连接是否有价值只能由外部选择压力决定。\n\n```python\ndef mutate(tour, rng):\n    t = tuple(tour)\n    n = len(t)\n    if n <= 3:\n        return t\n\n    # 输入的规范化表示：以 0 为锚点，取正反两个方向的字典序较小者。\n    z = 0\n    for i in range(n):\n        if t[i] == 0:\n            z = i\n            break\n    r = t[z:] + t[:z]\n    opp = (0,) + tuple(reversed(r[1:]))\n    target = r if r <= opp else opp\n\n    # 最多重试 18 次；正常情形下通常一两次即可得到不同等价类。\n    for _attempt in range(18):\n        if n <= 5:\n            k = 2\n        elif n <= 7:\n            k = 2 + rng.randrange(2)      # 2 或 3\n        else:\n            k = 2 + rng.randrange(3)      # 2、3 或 4\n\n        # 生成 k 个 >=2 的随机块长，总和为 n。\n        # 等价于把 m=n-2k 个额外单位随机分到 k 个块中。\n        m = n - 2 * k\n        total = m + k - 1\n        pool = list(range(total))\n        bars = []\n        for _ in range(k - 1):\n            p = rng.randrange(len(pool))\n            bars.append(pool.pop(p))\n        bars.sort()\n\n        extras = []\n        prev = -1\n        for b in bars:\n            extras.append(b - prev - 1)\n            prev = b\n        extras.append(total - 1 - prev)\n        lengths = [2 + e for e in extras]\n\n        # 从随机的切边之后开始切出连续块。\n        s = rng.randrange(n)\n        start = s + 1\n        if start == n:\n            start = 0\n\n        segments = []\n        idx = start\n        for length in lengths:\n            seg = []\n            for _ in range(length):\n                seg.append(t[idx])\n                idx += 1\n                if idx == n:\n                    idx = 0\n            segments.append(tuple(seg))\n\n        # 随机排列各块。\n        order = list(range(k))\n        for i in range(k - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        # 独立决定每块是否反向，再拼接成环。\n        flat = []\n        for seg_id in order:\n            seg = segments[seg_id]\n            if rng.randrange(2) == 1:\n                seg = seg[::-1]\n            flat.extend(seg)\n        cand = tuple(flat)\n\n        # 规范化候选环。\n        z = 0\n        for i in range(n):\n            if cand[i] == 0:\n                z = i\n                break\n        r = cand[z:] + cand[:z]\n        opp = (0,) + tuple(reversed(r[1:]))\n        canon = r if r <= opp else opp\n\n        if canon != target:\n            return canon\n\n    # 结构退路：只检查环是否等价，不做评分或局部搜索。\n    for i in range(n):\n        for j in range(i + 1, n):\n            arr = list(t)\n            arr[i], arr[j] = arr[j], arr[i]\n            cand = tuple(arr)\n\n            z = 0\n            for h in range(n):\n                if cand[h] == 0:\n                    z = h\n                    break\n            r = cand[z:] + cand[:z]\n            opp = (0,) + tuple(reversed(r[1:]))\n            canon = r if r <= opp else opp\n\n            if canon != target:\n                return canon\n\n    return t\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 16102,
+    "prompt_tokens": 203,
+    "total_tokens": 16305,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 14657,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 68.89120615399952,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

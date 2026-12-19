@@ -1,0 +1,73 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    def canonical(p):
+        z = p.index(0)
+        f = list(p[z:]) + list(p[:z])
+        r = [f[0]] + f[:0:-1]
+        tf = tuple(f)
+        tr = tuple(r)
+        return tf if tf <= tr else tr
+
+    if n == 3:
+        return tuple(tour)
+
+    base_t = canonical(tour)
+    base = list(base_t)
+
+    for _ in range(12):
+        kind = rng.randrange(10)
+
+        if kind < 3:
+            half = n // 2
+            length = rng.randrange(2, half + 1)
+            start = rng.randrange(n)
+            t = base[start:] + base[:start]
+            cand = t[:length][::-1] + t[length:]
+
+        elif kind < 8:
+            r1 = 1 + rng.randrange(n - 2)
+            r2 = 1 + rng.randrange(n - 2)
+            length = r1 if r1 < r2 else r2
+
+            start = rng.randrange(n)
+            t = base[start:] + base[:start]
+            block = t[:length]
+            rest = t[length:]
+
+            if rng.randrange(2):
+                block = block[::-1]
+
+            m = len(rest)
+            gap = rng.randrange(m - 1)
+            cand = rest[:gap + 1] + block + rest[gap + 1:]
+
+        else:
+            start = rng.randrange(n)
+            t = base[start:] + base[:start]
+
+            p = rng.randrange(1, n - 2)
+            q = rng.randrange(p + 1, n - 1)
+            r = rng.randrange(q + 1, n)
+
+            A = t[:p]
+            B = t[p:q]
+            C = t[q:r]
+            D = t[r:]
+
+            if rng.randrange(2):
+                B = B[::-1]
+            if rng.randrange(2):
+                C = C[::-1]
+
+            if rng.randrange(2):
+                cand = A + C + B + D
+            else:
+                cand = A + C + D + B
+
+        ct = canonical(cand)
+        if ct != base_t:
+            return ct
+
+    fallback = [base[0], base[2], base[1]] + base[3:]
+    return canonical(fallback)

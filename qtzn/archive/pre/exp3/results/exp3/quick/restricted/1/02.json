@@ -1,0 +1,25 @@
+{
+  "finish_reason": "length",
+  "raw": "**生成规则：随机色道–四拍螺旋抽丝（chromatic four-beat spiral）**\n\n1. 沿当前环的循环位置生成一个二态随机场 `bit`：下一位置以概率 `q` 翻转，否则保持；`q` 随 `sqrt(n)` 缩小并带随机扰动，小规模时提高翻转率。\n2. 不预先指定切口，而把 `bit` 从 0 变 1 或 1 变 0 的位置视为自然边界，把环分解成极大",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 32768,
+    "prompt_tokens": 262,
+    "total_tokens": 33030,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 32650,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 262
+  },
+  "seconds": 174.5082605810003,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

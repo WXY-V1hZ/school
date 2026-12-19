@@ -1,0 +1,107 @@
+def mutate(tour, rng):
+    t = tuple(tour)
+    n = len(t)
+
+    # n=3 时所有表示都属于同一个无向环，无法产生非等价环。
+    if n <= 3:
+        return t
+
+    for _ in range(12):
+        if n < 6:
+            mode = 0
+        elif n < 8:
+            r = rng.randrange(100)
+            mode = 0 if r < 70 else 1
+        else:
+            r = rng.randrange(100)
+            if r < 55:
+                mode = 0
+            elif r < 82:
+                mode = 1
+            else:
+                mode = 2
+
+        out = None
+
+        if mode == 0:
+            # 2-割反序：保留 n-2 条无向邻接。
+            s = rng.randrange(n)
+            arr = [t[(s + k) % n] for k in range(n)]
+            lmax = n // 2
+            L = 2 + rng.randrange(lmax - 1)
+            out = arr[:L][::-1] + arr[L:]
+
+        elif mode == 1:
+            # 3-割段迁移：保留 n-3 条无向邻接。
+            s = rng.randrange(n)
+            arr = [t[(s + k) % n] for k in range(n)]
+
+            lmax = n // 3
+            if lmax < 1:
+                lmax = 1
+            L = 1 + rng.randrange(lmax)
+
+            seg = arr[:L]
+            if L > 1 and rng.randrange(2) == 1:
+                seg = seg[::-1]
+
+            rest = arr[L:]
+            m = len(rest)
+
+            # 排除原缺口 rest[-1] 与 rest[0] 之间。
+            if m >= 2:
+                k = rng.randrange(m - 1)
+                out = rest[:k + 1] + seg + rest[k + 1:]
+
+        else:
+            # 4-割双桥：A,B,C,D -> A,D,C,B。
+            s = rng.randrange(n)
+            arr = [t[(s + k) % n] for k in range(n)]
+
+            # n>=8，先给每块分配 2 个元素，再随机分配余量。
+            slack = n - 8
+            e1 = rng.randrange(slack + 1)
+            e2 = rng.randrange(slack - e1 + 1)
+            e3 = rng.randrange(slack - e1 - e2 + 1)
+
+            a = 2 + e1
+            b = 2 + e2
+            c = 2 + e3
+
+            c1 = a
+            c2 = a + b
+            c3 = a + b + c
+
+            out = (
+                arr[:c1]
+                + arr[c3:]
+                + arr[c2:c3]
+                + arr[c1:c2]
+            )
+
+        if out is None:
+            continue
+
+        # 检查 out 是否为 t 的旋转或反向旋转。
+        first = out[0]
+        pos = 0
+        while t[pos] != first:
+            pos += 1
+
+        same_fwd = True
+        same_rev = True
+
+        for i in range(n):
+            v = out[i]
+            if v != t[(pos + i) % n]:
+                same_fwd = False
+            if v != t[(pos - i) % n]:
+                same_rev = False
+            if not same_fwd and not same_rev:
+                break
+
+        if not (same_fwd or same_rev):
+            return tuple(out)
+
+    # 后备：对 n>=4 反转 t[1], t[2]，必然改变环结构。
+    return (t[0], t[2], t[1]) + t[3:]

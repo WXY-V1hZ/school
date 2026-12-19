@@ -1,0 +1,98 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # n=3 时只有一个无向三环，无法产生不等价环，仅返回非相同表示的旋转。
+    if n == 3:
+        return tour[1:] + tour[:1]
+
+    # 原环中每个编号的位置，用于 O(n) 判断旋转/反向等价。
+    pos = [0] * n
+    for i in range(n):
+        pos[tour[i]] = i
+
+    lo = (n + 1) // 2  # 锚定块最小长度
+
+    for _ in range(12):
+        r = rng.randrange(100)
+        if r < 38:
+            k = 2
+        elif r < 72:
+            k = 3
+        else:
+            k = 4
+
+        # 保证锚定块后仍有足够顶点切出 k-1 个非空片段。
+        while k > 2 and n - (k - 1) < lo:
+            k -= 1
+
+        # k=2 时互补片段至少长 2，使反转真正改变环。
+        if k == 2:
+            high = n - 2
+        else:
+            high = n - (k - 1)
+
+        if high < lo:
+            continue
+
+        L = lo + rng.randrange(high - lo + 1)
+        m = n - L
+
+        # 随机选择锚定块起点，沿原环正向取块。
+        s = rng.randrange(n)
+        anchor = [tour[(s + i) % n] for i in range(L)]
+        comp = [tour[(s + L + j) % n] for j in range(m)]
+
+        # 在互补弧内部选 k-2 个切点，形成 k-1 个非空片段。
+        cuts = []
+        available = list(range(1, m))
+        for _j in range(k - 2):
+            idx = rng.randrange(len(available))
+            cuts.append(available.pop(idx))
+        cuts.sort()
+
+        frags = []
+        prev = 0
+        for c in cuts + [m]:
+            frags.append(comp[prev:c])
+            prev = c
+
+        # 用 Fisher-Yates 随机置换片段顺序。
+        order = list(range(k - 1))
+        for i in range(len(order) - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        cand = anchor[:]
+        for idx in order:
+            fr = frags[idx]
+            if rng.randrange(2):
+                for q in range(len(fr) - 1, -1, -1):
+                    cand.append(fr[q])
+            else:
+                cand.extend(fr)
+
+        # 判断 cand 是否与原环旋转或反向等价。
+        p = pos[cand[0]]
+        forward = True
+        for i in range(n):
+            if cand[i] != tour[(p + i) % n]:
+                forward = False
+                break
+
+        equivalent = False
+        if forward:
+            equivalent = True
+        else:
+            backward = True
+            for i in range(n):
+                if cand[i] != tour[(p - i) % n]:
+                    backward = False
+                    break
+            if backward:
+                equivalent = True
+
+        if not equivalent:
+            return tuple(cand)
+
+    # 确定性兜底：反转位置 1..n-2，两段均至少长 2。
+    return tour[:1] + tour[1:n - 1][::-1] + tour[n - 1:]

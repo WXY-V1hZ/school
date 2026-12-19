@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "生成规则采用“门控式多尺度邻接保持重接”：\n\n- **双缝翻转（60%）**：在环序中选一个长度为 \\(2\\) 到 \\(\\lfloor n/2\\rfloor\\) 的连续段，将其反向。等价于无向环上的 2-opt：只切断并重接两条边，严格保留 \\(n-2\\) 条邻接，是最小破坏尺度。\n- **三缝节段交锁（25%）**：把环随机切成三个非空连续段 \\(A,B,C\\)，由 \\(A\\!-\\!B\\!-\\!C\\) 变为 \\(A\\!-\\!C\\!-\\!B\\)。它保持各段内部邻接，通常只替换三条边界边；某些段长为 1 时会自然退化为 2-opt 型变化。\n- **双缝叠接（15%）**：连续施加两次双缝翻转，破坏尺度最多约为 4 条边，用于跨越单一 2-opt 更新难以离开的邻域。\n- 每次候选都用无向边集合判断是否与原环等价。无向环在旋转、反向下的不变量正是边集合；相等则重抽。最多尝试 12 次，之后强制执行一次长度 2 的双缝翻转作为兜底，保证 \\(n\\ge4\\) 时返回非等价环。\n\n与已知机制的关系：它是 2-opt、三缝节段转置（Or-opt/block relocation 类）和双桥/双重 2-opt 思想的随机门控组合；没有依据评分选择方向，也没有局部搜索。高概率走最小破坏路径以保留已有邻接，低概率走较大破坏路径以引入新连接。\n\n可能的反例和退化条件：\n\n- \\(n=3\\) 时无向哈密顿环只有一种等价类，任何合法输出都与输入等价，无法避免；函数直接原样返回。\n- 三缝交锁在某个段长为 1 或两个段长均为 1 时可能退化成 2-opt，甚至产生与输入等价的候选；双缝叠接也可能相互抵消。边集合检查会拒绝这些结果并重试。\n- 若 12 次随机尝试全部等价，兜底翻转仍保证 \\(n\\ge4\\) 时至少替换两条原边；因为不同顶点的邻接关系被改变，不可能只是旋转或反向。\n- 算法只使用位置随机性和环结构，不解释编号大小，也不使用外部状态或边权。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    orig_edges = set()\n    for j in range(n):\n        u = tour[j]\n        v = tour[(j + 1) % n]\n        if u < v:\n            orig_edges.add((u, v))\n        else:\n            orig_edges.add((v, u))\n\n    half = n // 2\n\n    for attempt in range(12):\n        roll = rng.randrange(100)\n\n        if roll < 60:\n            pos = rng.randrange(n)\n            k = 2 + rng.randrange(half - 1)\n            seq = list(tour[pos:]) + list(tour[:pos])\n            cand = seq[:k][::-1] + seq[k:]\n\n        elif roll < 85:\n            pos = rng.randrange(n)\n            a = 1 + rng.randrange(n - 2)\n            b = 1 + rng.randrange(n - a - 1)\n            seq = list(tour[pos:]) + list(tour[:pos])\n            cand = seq[:a] + seq[a + b:] + seq[a:a + b]\n\n        else:\n            cand = list(tour)\n            for step in range(2):\n                pos = rng.randrange(n)\n                k = 2 + rng.randrange(half - 1)\n                seq = cand[pos:] + cand[:pos]\n                cand = seq[:k][::-1] + seq[k:]\n\n        cand_edges = set()\n        for j in range(n):\n            u = cand[j]\n            v = cand[(j + 1) % n]\n            if u < v:\n                cand_edges.add((u, v))\n            else:\n                cand_edges.add((v, u))\n\n        if cand_edges != orig_edges:\n            return tuple(cand)\n\n    pos = rng.randrange(n)\n    seq = list(tour[pos:]) + list(tour[:pos])\n    cand = seq[:2][::-1] + seq[2:]\n    return tuple(cand)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 13229,
+    "prompt_tokens": 197,
+    "total_tokens": 13426,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 12232,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 59.28936111400071,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

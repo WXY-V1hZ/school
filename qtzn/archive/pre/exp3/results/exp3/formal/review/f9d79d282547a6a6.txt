@@ -1,0 +1,30 @@
+def mutate(tour, rng):
+    tour = tuple(tour)
+    n = len(tour)
+    if n < 4:
+        return tour
+
+    for _ in range(16):
+        cuts = []
+        for _ in range(4):
+            x = rng.randrange(n)
+            while x in cuts:
+                x = (x + 1) % n
+            cuts.append(x)
+        cuts.sort()
+        c0, c1, c2, c3 = cuts
+
+        A = tour[c0:c1]
+        B = tour[c1:c2]
+        C = tour[c2:c3]
+        D = tour[c3:] + tour[:c0]
+
+        cand = A + C[::-1] + B + D[::-1]
+
+        k = cand.index(tour[0])
+        rot = cand[k:] + cand[:k]
+        rev_rot = (rot[0],) + rot[:0:-1]
+        if rot != tour and rev_rot != tour:
+            return cand
+
+    return (tour[0], tour[2], tour[1]) + tour[3:]

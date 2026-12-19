@@ -1,0 +1,109 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # n == 3 时只有一个无向环，任何输出都必然等价。
+    if n == 3:
+        return (tour[0], tour[2], tour[1])
+
+    dimers = []
+    singleton = -1
+
+    # 选择当前环上的最大匹配 M。
+    if n % 2 == 0:
+        # 两个交替完美匹配中随机选一个。
+        phase = rng.randrange(2)
+        for i in range(n // 2):
+            a = tour[(phase + 2 * i) % n]
+            b = tour[(phase + 2 * i + 1) % n]
+            dimers.append((a, b))
+    else:
+        # 随机一个未匹配点，再随机一个环方向。
+        u = rng.randrange(n)
+        direction = 1 if rng.randrange(2) == 0 else -1
+        singleton = tour[u]
+        for i in range(n // 2):
+            a = tour[(u + (2 * i + 1) * direction) % n]
+            b = tour[(u + (2 * i + 2) * direction) % n]
+            dimers.append((a, b))
+
+    # 原环中的位置，只用来判断两顶点是否原本相邻。
+    pos = {}
+    for i in range(n):
+        pos[tour[i]] = i
+
+    # 每个匹配顶点有一个空闲槽；奇数时的单点有两个空闲槽。
+    stub_template = []
+    if n % 2 == 1:
+        stub_template.append(singleton)
+        stub_template.append(singleton)
+    for a, b in dimers:
+        stub_template.append(a)
+        stub_template.append(b)
+
+    # 随机配对全部空闲槽；只接受形成单一环且不重连任何旧边的结果。
+    for attempt in range(32):
+        stubs = list(stub_template)
+
+        # Fisher-Yates 洗牌，只使用传入的 rng。
+        for i in range(len(stubs) - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            stubs[i], stubs[j] = stubs[j], stubs[i]
+
+        good = True
+        for i in range(0, len(stubs), 2):
+            a = stubs[i]
+            b = stubs[i + 1]
+            if a == b:
+                good = False
+                break
+            delta = (pos[a] - pos[b]) % n
+            if delta == 1 or delta == n - 1:
+                good = False
+                break
+
+        if not good:
+            continue
+
+        adj = [[] for _ in range(n)]
+
+        # 加入保留匹配 M。
+        for a, b in dimers:
+            adj[a].append(b)
+            adj[b].append(a)
+
+        # 加入新配对 N。
+        for i in range(0, len(stubs), 2):
+            a = stubs[i]
+            b = stubs[i + 1]
+            adj[a].append(b)
+            adj[b].append(a)
+
+        # 每个顶点现在度数为 2；检查是否只有一个环。
+        start = tour[0]
+        seq = []
+        prev = -1
+        cur = start
+
+        for _ in range(n):
+            seq.append(cur)
+            n0 = adj[cur][0]
+            n1 = adj[cur][1]
+            nxt = n0 if n0 != prev else n1
+            prev, cur = cur, nxt
+
+        if cur == start and len(set(seq)) == n:
+            return tuple(seq)
+
+    # 有限次失败后的确定性单环回退；仍保留同一个最大匹配。
+    if n == 4:
+        a0, b0 = dimers[0]
+        a1, b1 = dimers[1]
+        return (a0, b0, b1, a1)
+
+    seq = []
+    if n % 2 == 1:
+        seq.append(singleton)
+    for a, b in dimers:
+        seq.append(b)
+        seq.append(a)
+    return tuple(seq)

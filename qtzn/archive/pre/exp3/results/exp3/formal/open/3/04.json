@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则\n\n设计“骨干锚定分块重接”变异算子：\n\n1. 在环上随机选取起点，把一段长度不小于 `ceil(n/2)` 的连续区间作为锚定骨干块；骨干块内部不切开。\n2. 随机选择断边数 `k∈{2,3,4}`（小 `n` 时自动降低），把剩余互补弧切成 `k-1` 个非空连续片段。因此最多切断 `k` 条边，其余原始邻接全部保留。\n3. 固定骨干块方向作为参照，随机置换互补片段，并以 1/2 概率反转每个片段，最后首尾相接成新环。由于是对称 TSP，片段内部反向不改变其无向邻接集合，只改变边界连接。\n4. 用原排列中的位置表检查候选环是否与原环旋转或反向等价；若等价则重试。\n5. 有限次重试失败后，执行确定性的两段均至少长 2 的 2-opt 型反转作为兜底，保证 `n>=4` 时得到不等价的新环。\n\n### 与已知机制的关系\n\n- `k=2` 时等价于一次 2-opt/片段反转。\n- `k=3` 时包含 Or-opt、3-opt 中的短块移位和片段反转。\n- `k=4` 时包含双桥（double bridge）及其他 4-opt 块重排。\n- 与单纯反转或随机交换相比，它显式保留一个至少半环长的骨干，并让其余片段保持连续，因而只重接少量边界边；`k` 的随机变化又提供了不同扰动强度。\n- 这不是局部搜索：不访问边权、不评分，也不根据结果选择候选，只排除与原环等价的输出。\n\n### 可能的反例与退化条件\n\n- `n=3` 时所有合法排列都表示同一个无向三环，不可能产生不等价输出，只能返回一个不同排列形式的旋转。\n- 小 `n` 时不同无向环数量有限，随机候选较容易等价；等价检查和兜底会保证 `n>=4` 时仍返回不同环。\n- 单元素片段反转没有作用；但可通过片段置换或其它片段反转产生变化。`k=2` 时特意保证互补片段长度至少为 2。\n- 没有边权时无法真正判断哪些边“高价值”，只能倾向于少切边、保留长连续块；若所有原始边都很好，任何变异都可能破坏好边。\n- 锚定块至少占半个环，扰动集中在互补弧附近；需要同时改动大量连接的场景可能需要多代积累。相反，若群体已收敛，`k=4` 的块重排仍有助跳出局部结构。\n- 复杂度为每次尝试 `O(n)`，最多 12 次尝试；候选构造始终为合法排列。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # n=3 时只有一个无向三环，无法产生不等价环，仅返回非相同表示的旋转。\n    if n == 3:\n        return tour[1:] + tour[:1]\n\n    # 原环中每个编号的位置，用于 O(n) 判断旋转/反向等价。\n    pos = [0] * n\n    for i in range(n):\n        pos[tour[i]] = i\n\n    lo = (n + 1) // 2  # 锚定块最小长度\n\n    for _ in range(12):\n        r = rng.randrange(100)\n        if r < 38:\n            k = 2\n        elif r < 72:\n            k = 3\n        else:\n            k = 4\n\n        # 保证锚定块后仍有足够顶点切出 k-1 个非空片段。\n        while k > 2 and n - (k - 1) < lo:\n            k -= 1\n\n        # k=2 时互补片段至少长 2，使反转真正改变环。\n        if k == 2:\n            high = n - 2\n        else:\n            high = n - (k - 1)\n\n        if high < lo:\n            continue\n\n        L = lo + rng.randrange(high - lo + 1)\n        m = n - L\n\n        # 随机选择锚定块起点，沿原环正向取块。\n        s = rng.randrange(n)\n        anchor = [tour[(s + i) % n] for i in range(L)]\n        comp = [tour[(s + L + j) % n] for j in range(m)]\n\n        # 在互补弧内部选 k-2 个切点，形成 k-1 个非空片段。\n        cuts = []\n        available = list(range(1, m))\n        for _j in range(k - 2):\n            idx = rng.randrange(len(available))\n            cuts.append(available.pop(idx))\n        cuts.sort()\n\n        frags = []\n        prev = 0\n        for c in cuts + [m]:\n            frags.append(comp[prev:c])\n            prev = c\n\n        # 用 Fisher-Yates 随机置换片段顺序。\n        order = list(range(k - 1))\n        for i in range(len(order) - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        cand = anchor[:]\n        for idx in order:\n            fr = frags[idx]\n            if rng.randrange(2):\n                for q in range(len(fr) - 1, -1, -1):\n                    cand.append(fr[q])\n            else:\n                cand.extend(fr)\n\n        # 判断 cand 是否与原环旋转或反向等价。\n        p = pos[cand[0]]\n        forward = True\n        for i in range(n):\n            if cand[i] != tour[(p + i) % n]:\n                forward = False\n                break\n\n        equivalent = False\n        if forward:\n            equivalent = True\n        else:\n            backward = True\n            for i in range(n):\n                if cand[i] != tour[(p - i) % n]:\n                    backward = False\n                    break\n            if backward:\n                equivalent = True\n\n        if not equivalent:\n            return tuple(cand)\n\n    # 确定性兜底：反转位置 1..n-2，两段均至少长 2。\n    return tour[:1] + tour[1:n - 1][::-1] + tour[n - 1:]\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 14119,
+    "prompt_tokens": 203,
+    "total_tokens": 14322,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 12691,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 61.99043841900129,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

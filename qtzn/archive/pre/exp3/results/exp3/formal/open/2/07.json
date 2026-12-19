@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "下面给出一种“多尺度环形块重接”变异算子：\n\n1. **生成规则**：把父代环看成无向环，随机选择 \\(k\\in\\{2,3,4\\}\\) 条不同的边切开，得到 \\(k\\) 个非空连续块。由于是无向环，块内顶点反向不改变块内邻接。  \n   - \\(k=2\\) 时，固定第一块方向，反向第二块，相当于一次 2-opt。  \n   - \\(k=3,4\\) 时，随机置换块的环形次序，并随机决定每块是否反向，从而得到 3-opt/双桥型重接及其混合形式。  \n   每次只切断少量边，因此保留全部块内邻接，只替换少量边界边。输出前统一旋转到以顶点 0 开头，并在正向、反向两种表示中取字典序较小者作为规范代表；若候选与父代规范形式相同，则重试。重试有上限，最后使用确定性的两位交换式 2-opt 作为保底。\n2. **与已知机制的关系**：\\(k=2\\) 是经典 2-opt/inversion；\\(k=4\\) 的保块重排包含 double-bridge；一般情形是 3-opt、Or-opt/块移动与双桥重接的随机混合。它不使用边权，不是局部搜索，也不是边组装交叉。规范化和重试只用于排除旋转/反向等价退化。\n3. **反例与退化条件**：  \n   - \\(n=3\\) 时无向哈密顿环只有一个，任何输出都与输入等价，这是不可消除的数学退化。  \n   - 相邻切口会产生长度为 1 的块；反转单点块无效果，可能与父代等价，此时被规范比较拒绝。  \n   - \\(n=4\\) 只有三个无向环；随机可能重复产生另一个非父代环，但因禁止外部状态，无法保证跨调用不重复。  \n   - 若传入的 `rng` 很差、长时间只返回同一个值，有限次重试后会走确定性保底，对 \\(n\\ge4\\) 仍返回不同且合法的环。  \n   - 反向整个块只改变表示方向而不改变块内边；真正变化来自块间连接。部分随机重接可能恰好重新形成某条旧边界边，这只会多保留邻接，仍可用规范比较排除完全等价的情况。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    def canon(seq):\n        m = len(seq)\n        z = 0\n        for i in range(m):\n            if seq[i] == 0:\n                z = i\n                break\n        fwd = [0] * m\n        rev = [0] * m\n        for j in range(m):\n            fwd[j] = seq[(z + j) % m]\n            rev[j] = seq[(z - j) % m]\n        if fwd <= rev:\n            return tuple(fwd)\n        return tuple(rev)\n\n    parent = canon(tour)\n\n    if n <= 3:\n        return parent\n\n    for _ in range(32):\n        if n == 4:\n            k = 2\n        elif n == 5:\n            k = 2 if rng.randrange(100) < 70 else 3\n        else:\n            u = rng.randrange(100)\n            if u < 55:\n                k = 2\n            elif u < 75:\n                k = 3\n            else:\n                k = 4\n\n        cuts = []\n        tries = 0\n        while len(cuts) < k and tries < 24:\n            c = rng.randrange(n)\n            if c not in cuts:\n                cuts.append(c)\n            tries += 1\n\n        if len(cuts) < k:\n            continue\n\n        cuts.sort()\n        blocks = []\n\n        for j in range(k):\n            start = (cuts[j] + 1) % n\n            nxt = cuts[(j + 1) % k]\n            length = (nxt - cuts[j]) % n\n            if length <= 0:\n                continue\n\n            block = []\n            for q in range(length):\n                block.append(tour[(start + q) % n])\n            blocks.append(block)\n\n        if len(blocks) != k:\n            continue\n\n        pieces = []\n\n        if k == 2:\n            pieces.append(blocks[0])\n            pieces.append(list(reversed(blocks[1])))\n        else:\n            order = list(range(k))\n            for i in range(k - 1, 0, -1):\n                j = rng.randrange(i + 1)\n                order[i], order[j] = order[j], order[i]\n\n            for idx in order:\n                if rng.randrange(2) == 0:\n                    pieces.append(blocks[idx])\n                else:\n                    pieces.append(list(reversed(blocks[idx])))\n\n        cand = []\n        for piece in pieces:\n            cand.extend(piece)\n\n        result = canon(cand)\n        if result != parent:\n            return result\n\n    base = list(parent)\n    fallback = base[:1] + [base[2], base[1]] + base[3:]\n    return canon(fallback)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 12377,
+    "prompt_tokens": 203,
+    "total_tokens": 12580,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 11237,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 55.588905194999825,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

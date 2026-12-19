@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则\n\n采用“**非退化风车—二接混合更新**”规则：\n\n1. **规范化表示**：把环旋转到顶点 `0` 开头；再在两个方向中选取第二个顶点编号较小的方向。这里编号只用于打破旋转/反向的表示歧义，不表示任何几何距离。\n2. **随机旋转锚点**：随机移动起点，避免总是切断顶点 `0` 附近的边。\n3. **按环长选择重接方式**：\n   - 当 `n >= 6` 且随机命中时，把环切成三个长度都至少为 2 的连续段 `A、B、C`，返回 `A + reverse(C) + B`。这切断并重接 3 条边，保留其余 `n-3` 条邻接，称为“风车拼接”。\n   - 否则，选择长度 `k ∈ [2, floor(n/2)]`，固定一个切点并反转随后长度为 `k` 的弧，即 `x0 + reverse(x1..xk) + 其余部分`。这是 2-opt 型操作，恰好保留 `n-2` 条邻接、替换 2 条边。\n4. 最后再次规范化输出。\n\n三个风车分段都要求长度至少为 2，是为了避免长度为 1 的分段造成新旧边重合，从而产生退化的 2-opt 或等价环。二接长度同时限制在 `[2, n/2]`，排除了反转单点、反转整环或只反转补弧等平凡情况。\n\n### 与已知机制的关系\n\n- 第二条分支就是无向环上的 **2-opt**：内部邻接不变，只需反转一段的表示方向。\n- 第一条分支属于 **非对称 3-opt**：三段顺序由 `A-B-C` 变成 `A-C^R-B`，改变 3 条边而保留 `n-3` 条边。\n- 与常见的 **double-bridge（4-opt）** 相比，本规则更温和，只破坏 2 或 3 条边；与纯 2-opt 相比，偶发的三断点“风车”可以一步改变三个连接，提供不同的邻域跳跃。\n- 规则的新意主要在组合方式：随机锚定、三弧非退化约束、偶发风车与 2-opt 的无状态混合，以及用唯一顶点 `0` 做旋转/反向规范化。它不是凭空发明新的图论重接类型，而是对 2-opt/3-opt 的对称安全化组合。\n\n### 可能的反例和退化条件\n\n- **`n = 3`**：带标号三点环只有一种无向邻接集合，任意排列都旋转或反向等价，因此不可能产生非等价新环；函数只能原样返回。\n- **`n = 4` 或 `5`**：无法把环分成三个长度均至少为 2 的段，自动退化为 2-opt；但对 `n >= 4` 仍会产生真正的不同邻接。\n- **`n = 6`**：风车分支只有 `2+2+2` 一种分段。\n- **不知道哪些邻接“有价值”**：规则只能保证尽量少切边，不能保证不切中当前最有价值的边；如果随机切点正好落在关键边上，该邻接会丢失。\n- **可能回退历史状态**：2-opt 是自反的，连续调用可能撤销上一次修改；无状态规则无法阻止这种往返。\n- **随机源退化**：若传入的 `rng` 总是给出同一结果，仍会返回合法且在 `n >= 4` 时非等价的环，但多样性会降低。\n- 对 `n >= 4`，所选的二接或非退化风车都会改变原环的边集，因此输出不与输入旋转/反向等价；唯一不可避免的例外是 `n = 3`。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n == 3:\n        return tuple(tour)\n\n    z = tour.index(0)\n    base = list(tour[z:]) + list(tour[:z])\n    if base[1] > base[-1]:\n        base = [base[0]] + base[:0:-1]\n\n    s = rng.randrange(n)\n    x = base[s:] + base[:s]\n\n    if n >= 6 and rng.randrange(3) == 0:\n        a = rng.randrange(2, n - 3)\n        b = rng.randrange(2, n - a - 1)\n        cand = x[:a] + x[a + b:][::-1] + x[a:a + b]\n    else:\n        k = rng.randrange(2, n // 2 + 1)\n        cand = [x[0]] + x[1:k + 1][::-1] + x[k + 1:]\n\n    z = cand.index(0)\n    out = cand[z:] + cand[:z]\n    if out[1] > out[-1]:\n        out = [out[0]] + out[:0:-1]\n    return tuple(out)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 14536,
+    "prompt_tokens": 197,
+    "total_tokens": 14733,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 13394,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 69.56743790499968,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

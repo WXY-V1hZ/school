@@ -1,0 +1,100 @@
+def mutate(tour, rng):
+    # 将无向环标准化：旋转到 0 开头，并选择与原环等价的较小表示
+    s = list(tour)
+    z = s.index(0)
+    f = s[z:] + s[:z]
+    r = [f[0]] + f[:0:-1]
+    base = tuple(f if f <= r else r)
+
+    n = len(base)
+
+    # n == 3 时只有一个无向环等价类，无法产生非等价输出
+    if n == 3:
+        return base
+
+    b = list(base)
+
+    for _attempt in range(28):
+        u = rng.random()
+
+        if n >= 8:
+            if u < 0.60:
+                k = 2
+            elif u < 0.88:
+                k = 3
+            else:
+                k = 4
+        elif n >= 6:
+            k = 2 if u < 0.68 else 3
+        else:
+            k = 2
+
+        # 随机选取 k 条两两不相邻的环边作为切口
+        cuts = []
+        for _try in range(160):
+            if len(cuts) >= k:
+                break
+            c = int(rng.random() * n)
+            ok = True
+            for d in cuts:
+                dist = c - d
+                if dist < 0:
+                    dist = -dist
+                if dist == 0 or dist == 1 or dist == n - 1:
+                    ok = False
+                    break
+            if ok:
+                cuts.append(c)
+
+        if len(cuts) < k:
+            continue
+
+        cuts.sort()
+
+        # 沿环切开为 k 个连续路径块
+        segs = []
+        for i in range(k - 1):
+            segs.append(b[cuts[i] + 1:cuts[i + 1] + 1])
+        tail = b[cuts[-1] + 1:] + b[:cuts[0] + 1]
+        segs.append(tail)
+
+        # 选最长块为锚，保持其方向和内部邻接不变
+        anchor = 0
+        for i in range(1, k):
+            if len(segs[i]) > len(segs[anchor]):
+                anchor = i
+
+        # 随机排列除锚块之外的块
+        rest = []
+        for i in range(k):
+            if i != anchor:
+                rest.append(i)
+
+        for i in range(len(rest) - 1, 0, -1):
+            j = int(rng.random() * (i + 1))
+            rest[i], rest[j] = rest[j], rest[i]
+
+        # 各块独立选择是否反转，再与锚块重新拼接
+        out = list(segs[anchor])
+        for idx in rest:
+            piece = segs[idx]
+            if rng.random() < 0.5:
+                out.extend(reversed(piece))
+            else:
+                out.extend(piece)
+
+        # 标准化候选，去除旋转和整体反向等价于输入的结果
+        cs = list(out)
+        cz = cs.index(0)
+        cf = cs[cz:] + cs[:cz]
+        cr = [cf[0]] + cf[:0:-1]
+        cand = tuple(cf if cf <= cr else cr)
+
+        if cand != base:
+            return cand
+
+    # 后备 2-opt：反转位置 1 与 2 两个顶点；
+    # 对任意 n >= 4 必然改变两条边并与输入不等价
+    fb = [b[0], b[2], b[1]]
+    fb.extend(b[3:])
+    return tuple(fb)

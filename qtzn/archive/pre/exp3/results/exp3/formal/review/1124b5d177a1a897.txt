@@ -1,0 +1,78 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    vals = list(tour)
+
+    # 归一化：最小编号处为起点；两个方向中选较小的邻接编号在前。
+    z = 0
+    for i in range(1, n):
+        if vals[i] < vals[z]:
+            z = i
+    base = vals[z:] + vals[:z]
+    if base[-1] < base[1]:
+        base = [base[0]] + base[:0:-1]
+    base_t = tuple(base)
+
+    # rng 只决定全环的唯一起始相位。
+    r = rng.randrange(n)
+    last = base_t
+
+    # 等价时只做起始相位平移，不做评分或局部搜索。
+    for _ in range(3):
+        ring = base[r:] + base[:r]
+        res = []
+
+        # (lo, hi, depth, last_branch_bit)
+        stack = [(0, n, 0, 0)]
+        while stack:
+            lo, hi, dep, bit = stack.pop()
+            m = hi - lo
+
+            if m <= 2:
+                if m == 2:
+                    # 深层右支叶翻转；n=4 为最小可行规模的唯一例外。
+                    flip = (bit == 1 and (dep >= 2 or n == 4))
+                    if flip:
+                        res.append(ring[lo + 1])
+                        res.append(ring[lo])
+                    else:
+                        res.append(ring[lo])
+                        res.append(ring[lo + 1])
+                else:
+                    res.append(ring[lo])
+                continue
+
+            half = (m + 1) // 2
+            mid = lo + half
+
+            left = (lo, mid, dep + 1, 0)
+            right = (mid, hi, dep + 1, 1)
+
+            # 偶数层先左后右；奇数层先右后左。栈为后进先出。
+            if dep & 1:
+                stack.append(left)
+                stack.append(right)
+            else:
+                stack.append(right)
+                stack.append(left)
+
+        # 输出也做无向环归一化。
+        z = 0
+        for i in range(1, n):
+            if res[i] < res[z]:
+                z = i
+        cand = res[z:] + res[:z]
+        if cand[-1] < cand[1]:
+            cand = [cand[0]] + cand[:0:-1]
+
+        cand_t = tuple(cand)
+        last = cand_t
+
+        if cand_t != base_t:
+            return cand_t
+
+        r = (r + 1) % n
+
+    return last

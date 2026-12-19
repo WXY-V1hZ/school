@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**更新规则：双端剥层惯性更新。**  \n把当前环按输入顺序看成位置 \\(0,\\dots,n-1\\)，只利用这些环形位置，不使用编号大小或几何含义。随机选一个种子位置，把它作为输出首点；尚未取出的点始终是原环上的一段连续区间，因此只有该区间的左右两个端点可选。规则按下面的“惯性剥层”不断取端点：\n\n1. 随机决定初始端向和惯性上限。\n2. 前三次有意交替取左右端，使输出必然出现一个原环中不存在的“跨两邻点”连接，同时避免两次以内就退化成简单的单切口重连。\n3. 以后保持当前端向连续剥层；只有当随机转向事件发生，或同一端向已持续达到惯性上限时，才切换到另一端。\n4. 按取点次序组成新环。\n\n同向连续取点保留了原环上的相邻关系；换端时产生跨越已剥层区间的新弦。换端次数随 \\(n\\) 增长且受随机状态影响，并非固定切口数。\n\n**与已知机制的关系。**  \n它属于双端出队排列（deque permutation）或“按二进制方向字编码排列”的一类，也可视为一种嵌套式的多点重连：重连位置沿原环的两个移动前沿逐步向外推进。它不是 TSP 中常用的单次 2-opt、Or-opt、双桥或固定 \\(k\\)-opt，也没有增益评价或局部搜索。某一次输出在切口足够多时当然也可事后描述成块重排，但规则本身不是先选固定切口再排块；切点由移动前沿和惯性状态逐点产生。\n\n**可观察的区分性质。**\n\n- 输出的每个前缀所对应的原环顶点集合始终是一段连续区间；这是“双端剥层”的强特征。\n- 连续输出点若来自同一端，就是原环邻接；若换端，则新边连接当前已剥层弧的两侧前沿。新边是嵌套推进产生的，不是任意选点交换。\n- 换端次数随 \\(n\\) 增长且上限由随机惯性控制；对足够大的 \\(n\\)，对称差中的新边数超过任何固定常数，也不会集中在单个连续区间内。这排除了单次交换、单段反转、单次剪切插入、区间内打乱和固定少数切口重排。\n- 保留了同端连续段内的原有邻接；没有边权时，以“同向前沿连续推进”作为保留邻接的无偏结构判据。\n\n**反例与退化条件。**\n\n- \\(n=3\\) 时无向环只有一个等价类，不可能产生非等价输出；只能返回合法环。\n- \\(n=4\\) 时可选结构很少，某些输出可能恰好也可由一次交换或 2-opt 描述；这是小规模环本身的塌缩。\n- 小 \\(n\\) 或偶然连续转向时，输出可能与一次三切口重连重合；但规则的中断次数不是固定值。\n- 随机频繁转向会降低原邻接保留比例；惯性上限保证同端连续段不会无限长，从而保证对较大 \\(n\\) 仍有分散的新连接。对 \\(n\\ge 4\\)，前两次取相反端所引入的“种子两邻点之间的弦”保证输出至少包含一条原环没有的边，因而不会与原环等价。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n == 3:\n        return tuple(tour)\n\n    seed = rng.randrange(n)\n    right = (seed + 1) % n\n    left = (seed - 1) % n\n\n    base = rng.randrange(2)\n    cap = 3 + rng.randrange(4)\n\n    out = [tour[seed]]\n    cur = base\n    run = 0\n\n    for step in range(n - 1):\n        if step == 0:\n            d = base\n            run = 1\n        elif step == 1:\n            cur ^= 1\n            d = cur\n            run = 1\n        elif step == 2:\n            cur ^= 1\n            d = cur\n            run = 1\n        else:\n            if run >= cap or rng.randrange(4) == 0:\n                cur ^= 1\n                run = 0\n            d = cur\n            run += 1\n\n        if d == 0:\n            out.append(tour[right])\n            right = (right + 1) % n\n        else:\n            out.append(tour[left])\n            left = (left - 1) % n\n\n    return tuple(out)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 25328,
+    "prompt_tokens": 262,
+    "total_tokens": 25590,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 24320,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 135.6486011779998,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

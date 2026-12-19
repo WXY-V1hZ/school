@@ -1,0 +1,54 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    if n <= 3:
+        if n == 3:
+            return (tour[1], tour[2], tour[0])
+        return tuple(tour)
+
+    base = tuple(tour)
+
+    original_edges = set()
+    for i in range(n):
+        a = base[i]
+        b = base[(i + 1) % n]
+        if a > b:
+            a, b = b, a
+        original_edges.add((a, b))
+
+    for _ in range(24):
+        k = 1 + rng.randrange(n - 3)
+        s = rng.randrange(n)
+        m = n - k
+
+        block = [0] * k
+        for i in range(k):
+            block[i] = base[(s + i) % n]
+
+        comp = [0] * m
+        for i in range(m):
+            comp[i] = base[(s + k + i) % n]
+
+        j = rng.randrange(m)
+
+        if rng.randrange(2):
+            seg = block[::-1]
+        else:
+            seg = block
+
+        candidate = tuple(comp[:j + 1] + seg + comp[j + 1:])
+
+        candidate_edges = set()
+        for i in range(n):
+            a = candidate[i]
+            b = candidate[(i + 1) % n]
+            if a > b:
+                a, b = b, a
+            candidate_edges.add((a, b))
+
+        if candidate_edges != original_edges:
+            return candidate
+
+    out = list(base)
+    out[1], out[2] = out[2], out[1]
+    return tuple(out)

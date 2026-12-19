@@ -1,0 +1,65 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    def canonical(seq):
+        z = 0
+        while seq[z] != 0:
+            z += 1
+        f = [seq[(z + i) % n] for i in range(n)]
+        if f[1] > f[-1]:
+            f = [f[0]] + f[:0:-1]
+        return f
+
+    a = canonical(tour)
+
+    if n == 3:
+        return tuple(a)
+
+    if n == 4:
+        if rng.randrange(2) == 0:
+            c = [a[0], a[1], a[3], a[2]]
+        else:
+            c = [a[0], a[2], a[1], a[3]]
+        return tuple(canonical(c))
+
+    # 偶数 k 的上限约为 n/4，并偏向较小值以多保留邻接。
+    k_max = n // 4
+    if k_max < 2:
+        k_max = 2
+    if k_max & 1:
+        k_max -= 1
+    levels = k_max // 2
+    k = 2 * (1 + min(rng.randrange(levels), rng.randrange(levels)))
+
+    m = 2 * k
+
+    # 部分 Fisher-Yates 抽样，得到互异的 2k 个位置。
+    pool = list(range(n))
+    for i in range(m):
+        j = i + rng.randrange(n - i)
+        pool[i], pool[j] = pool[j], pool[i]
+
+    sel = pool[:m]
+    sel.sort()
+
+    # 原环的后继置换。
+    succ = [0] * n
+    for i in range(n):
+        succ[a[i]] = a[(i + 1) % n]
+
+    # 一次完成全部交错配对的后继交换。
+    new_succ = succ[:]
+    for i in range(k):
+        u = a[sel[i]]
+        v = a[sel[k + i]]
+        new_succ[u] = succ[v]
+        new_succ[v] = succ[u]
+
+    # 偶数 k 与完全交错保证这是一条包含全部顶点的单环。
+    out = []
+    cur = 0
+    for _ in range(n):
+        out.append(cur)
+        cur = new_succ[cur]
+
+    return tuple(canonical(out))

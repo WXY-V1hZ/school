@@ -1,0 +1,138 @@
+def mutate(tour, rng):
+    p0 = list(tour)
+    n = len(p0)
+
+    z = p0.index(0)
+    p = p0[z:] + p0[:z]
+    rp = [p[0]] + p[:0:-1]
+    if rp < p:
+        p = rp
+    base = tuple(p)
+
+    if n == 3:
+        return base
+
+    if n == 4:
+        start = rng.randrange(n)
+        q = p[start:] + p[:start]
+        q[0], q[1] = q[1], q[0]
+
+        z = q.index(0)
+        q = q[z:] + q[:z]
+        rq = [q[0]] + q[:0:-1]
+        if rq < q:
+            q = rq
+        return tuple(q)
+
+    if n < 8:
+        k = 3
+    else:
+        k = 4
+
+    shift = rng.randrange(n)
+    cuts = []
+    j = 0
+    while j < k:
+        cuts.append((shift + (j * n) // k) % n)
+        j += 1
+    cuts.sort()
+
+    blocks = []
+    j = 0
+    while j < k:
+        s = cuts[j]
+        if j + 1 < k:
+            e = cuts[j + 1]
+            blocks.append(p[s:e])
+        else:
+            e = cuts[0]
+            blocks.append(p[s:] + p[:e])
+        j += 1
+
+    old_cut = set()
+    j = 0
+    while j < k:
+        a = blocks[j][-1]
+        b = blocks[(j + 1) % k][0]
+        if a < b:
+            old_cut.add((a, b))
+        else:
+            old_cut.add((b, a))
+        j += 1
+
+    attempt = 0
+    while attempt < 32:
+        perm = list(range(k))
+        i = k - 1
+        while i > 0:
+            r = rng.randrange(i + 1)
+            perm[i], perm[r] = perm[r], perm[i]
+            i -= 1
+
+        orient = []
+        i = 0
+        while i < k:
+            orient.append(rng.randrange(2))
+            i += 1
+
+        q = []
+        starts = []
+        ends = []
+
+        i = 0
+        while i < k:
+            idx = perm[i]
+            blk = blocks[idx]
+            if orient[idx] == 0:
+                q.extend(blk)
+                starts.append(blk[0])
+                ends.append(blk[-1])
+            else:
+                q.extend(blk[::-1])
+                starts.append(blk[-1])
+                ends.append(blk[0])
+            i += 1
+
+        fresh = True
+        i = 0
+        while i < k:
+            a = ends[i]
+            b = starts[(i + 1) % k]
+            if a < b:
+                pair = (a, b)
+            else:
+                pair = (b, a)
+
+            if pair in old_cut:
+                fresh = False
+                break
+            i += 1
+
+        if fresh:
+            z = q.index(0)
+            q = q[z:] + q[:z]
+            rq = [q[0]] + q[:0:-1]
+            if rq < q:
+                q = rq
+
+            cand = tuple(q)
+            if cand != base:
+                return cand
+
+        attempt += 1
+
+    start = rng.randrange(n)
+    length = rng.randrange(2, n - 1)
+    q = p[start:] + p[:start]
+
+    seg = q[:length]
+    seg.reverse()
+    q = seg + q[length:]
+
+    z = q.index(0)
+    q = q[z:] + q[:z]
+    rq = [q[0]] + q[:0:-1]
+    if rq < q:
+        q = rq
+
+    return tuple(q)

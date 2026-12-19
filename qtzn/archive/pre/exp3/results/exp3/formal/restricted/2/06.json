@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则：极值门控的双前沿剥织\n\n先把无向环规范化：从顶点 `0` 出发，并选择使它的较小邻居出现在前面的方向。这里只把编号大小用于确定唯一方向和判断局部峰谷，不把差值当作距离或权重。规范化后得到线性表示 `a[0..n-1]`。\n\n然后执行以下在线过程：\n\n1. 用 `rng` 随机选取一个种子位置 `p`，输出从 `a[p]` 开始。\n2. 从种子的顺时针、逆时针两侧各取一个邻居，随机决定这两个邻居的先后次序。对 `n>=4`，这会使原本不相邻的两个种子邻居在输出中相邻，从而保证新环不等价于旧环。\n3. 维护两个向外扩张的前沿：顺时针计数 `cr` 和逆时针计数 `cl`。最后压入的顶点所在的侧称为“当前活跃侧”。\n4. 检查当前活跃侧的前沿顶点在**原环**中是否是严格局部峰或严格局部谷：\n   - 若是，就翻转活跃侧；\n   - 若不是，就保持当前活跃侧。\n   然后从所选前沿取一个新顶点追加到输出。\n5. 若只剩一个顶点，直接取两个前沿共同指向的最后顶点。最后把输出首尾相连。\n\n关键点是：切口不是事先选定的。活跃侧每走一步，下一处是否换侧才由刚到达的顶点是否为原环局部峰谷决定。因此换侧次数、切口位置和方向交替模式都是数据相关且递归耦合的。\n\n### 与已知机制的关系\n\n它借用了双端队列构造、保持连续边的路径拼接以及变阶 k-opt 重连的思想，但不是一个固定阶数的操作。相对于：\n\n- 两点交换、片段反转、剪切插入：它们通常只改变常数个边界边，或有单一的连续删除/插入区间；\n- 固定切口数后重排块：其切口数或切口选择机制在构造前就基本确定；\n- 随机打乱区间：丢失边的情况不受原环结构反馈控制。\n\n本规则是“局部极值触发的双前沿在线重织”：每次换侧都发生在当前前沿遇到原环结构转折处；下一次换侧又取决于本次选择后所到达的新前沿。它不是这些操作的随机混合或固定串联。\n\n### 可观察的区分性质\n\n可从输出与输入直接观察到：\n\n- 原邻接边被保留下来的部分，来自从单个种子出发沿两个方向逐段扩张的连续区段；\n- 被切断的边数不是固定的 2、3、4 条，而是可随局部峰谷数量在常数到线性量级之间变化；\n- 切点不是任意分布，也不是预先等距或随机选定的，而是由“当前活跃侧是否刚到达局部极值”这一在线反馈决定；\n- 输出中来自顺时针侧和逆时针侧的顶点段可以多次交替，且交替发生在原环局部转折处，这不同于单个区间反转或单次剪切插入的边界形状。\n\n### 反例与退化条件\n\n- `n=3`：完全图上只有一种无向三环，任何输出都等价，无法避免。\n- 严格交替上升/下降的环：几乎每个顶点都是局部峰谷，可能频繁换侧，保留的原邻接边很少；输出仍合法，但更接近强扰动。\n- 只有很少局部极值的近单调环：在很长一段中不触发换侧，输出接近一次双端重接，多样性较低；但 `n>=4` 时仍由种子两邻居形成的弦保证不等价。\n- 规则依赖编号的相对顺序来识别峰谷及规范化方向；任意重编号可能改变所选切口，但不会把编号差值解释为几何距离。\n- 随机数只用于种子位置和最初两邻居的先后次序，不用于随机选择算子或随机决定换侧概率。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n < 3:\n        return tuple(tour)\n\n    pos0 = 0\n    for i in range(n):\n        if tour[i] == 0:\n            pos0 = i\n            break\n\n    nxt = tour[(pos0 + 1) % n]\n    prv = tour[(pos0 - 1) % n]\n\n    a = []\n    if nxt < prv:\n        for i in range(n):\n            a.append(tour[(pos0 + i) % n])\n    else:\n        for i in range(n):\n            a.append(tour[(pos0 - i) % n])\n\n    if n == 3:\n        return tuple(a)\n\n    p = rng.randrange(n)\n\n    if rng.randrange(2) == 0:\n        out = [a[p], a[(p + 1) % n], a[(p - 1) % n]]\n        last_side = -1\n    else:\n        out = [a[p], a[(p - 1) % n], a[(p + 1) % n]]\n        last_side = 1\n\n    cr = 1\n    cl = 1\n\n    while len(out) < n:\n        if n - len(out) == 1:\n            out.append(a[(p + cr + 1) % n])\n            break\n\n        if last_side == 1:\n            cur_idx = (p + cr) % n\n            in_idx = (p + cr - 1) % n\n            out_idx = (p + cr + 1) % n\n        else:\n            cur_idx = (p - cl) % n\n            in_idx = (p - cl + 1) % n\n            out_idx = (p - cl - 1) % n\n\n        cur = a[cur_idx]\n        vin = a[in_idx]\n        vout = a[out_idx]\n\n        is_turn = ((cur > vin and cur > vout) or\n                   (cur < vin and cur < vout))\n\n        if is_turn:\n            side = -last_side\n        else:\n            side = last_side\n\n        if side == 1:\n            cr += 1\n            out.append(a[(p + cr) % n])\n        else:\n            cl += 1\n            out.append(a[(p - cl) % n])\n\n        last_side = side\n\n    return tuple(out)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 19124,
+    "prompt_tokens": 262,
+    "total_tokens": 19386,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 17758,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 102.78759584200088,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

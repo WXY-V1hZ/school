@@ -1,0 +1,80 @@
+def mutate(tour, rng):
+    def canon(seq):
+        seq = tuple(seq)
+        k = seq.index(min(seq))
+        a = seq[k:] + seq[:k]
+        b = (a[0],) + tuple(reversed(a[1:]))
+        if a <= b:
+            return a
+        return b
+
+    cur_tour = canon(tour)
+    n = len(cur_tour)
+
+    # n == 3 时所有无向三环等价，没有真正不同的输出。
+    if n <= 3:
+        return cur_tour
+
+    start = int(rng.random() * n)
+    if start >= n:
+        start = n - 1
+    seed = int(rng.random() * 1000003) + 1
+
+    nxt = [0] * n
+    prv = [0] * n
+    i = 0
+    while i < n:
+        nxt[i] = (i + 1) % n
+        prv[i] = (i - 1) % n
+        i += 1
+
+    out = [cur_tour[start]]
+
+    nn = nxt[start]
+    pp = prv[start]
+    nxt[pp] = nn
+    prv[nn] = pp
+
+    cursor = nn
+    remaining = n - 1
+    momentum = (seed * 7919 + 17 * n + 3) % 1000003 + 1
+    do_leap = True
+    max_leap = 11
+
+    while remaining > 0:
+        momentum = (
+            5 * momentum + 3 * remaining + 2 * cursor + 7
+        ) % 1000003
+
+        if do_leap:
+            if remaining >= 3:
+                limit = remaining - 2
+                if limit > max_leap:
+                    limit = max_leap
+                skip = 1 + (momentum % limit)
+            elif remaining == 2:
+                skip = momentum & 1
+            else:
+                skip = 0
+        else:
+            skip = 0
+
+        node = cursor
+        k = skip
+        while k > 0:
+            node = nxt[node]
+            k -= 1
+
+        out.append(cur_tour[node])
+
+        if remaining > 1:
+            nn = nxt[node]
+            pp = prv[node]
+            nxt[pp] = nn
+            prv[nn] = pp
+            cursor = nn
+
+        remaining -= 1
+        do_leap = not do_leap
+
+    return canon(out)

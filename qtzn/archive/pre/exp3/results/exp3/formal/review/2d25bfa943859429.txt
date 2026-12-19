@@ -1,0 +1,176 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    if n == 3:
+        return tuple(tour)
+
+    if n == 4:
+        return (tour[0], tour[2], tour[1], tour[3])
+
+    def full_rank(rows, m):
+        r = rows[:]
+        rank = 0
+        for col in range(m):
+            pivot = -1
+            for i in range(rank, m):
+                if (r[i] >> col) & 1:
+                    pivot = i
+                    break
+            if pivot < 0:
+                continue
+            r[rank], r[pivot] = r[pivot], r[rank]
+            for i in range(m):
+                if i != rank and ((r[i] >> col) & 1):
+                    r[i] ^= r[rank]
+            rank += 1
+        return rank == m
+
+    def equivalent(a, b):
+        ia = a.index(0)
+        ib = b.index(0)
+        forward = True
+        reverse = True
+        for k in range(n):
+            x = a[(ia + k) % n]
+            if x != b[(ib + k) % n]:
+                forward = False
+            if x != b[(ib - k) % n]:
+                reverse = False
+            if not forward and not reverse:
+                return False
+        return forward or reverse
+
+    def build(cut_edges, paired_edges):
+        cut_flag = [False] * n
+        for e in cut_edges:
+            cut_flag[e] = True
+
+        adj = [[] for _ in range(n)]
+
+        def put(u, v):
+            if u == v:
+                return False
+            if len(adj[u]) >= 2 or len(adj[v]) >= 2:
+                return False
+            if v in adj[u]:
+                return False
+            adj[u].append(v)
+            adj[v].append(u)
+            return True
+
+        for i in range(n):
+            if not cut_flag[i]:
+                if not put(tour[i], tour[(i + 1) % n]):
+                    return None
+
+        for a, b in paired_edges:
+            if not put(tour[a], tour[(b + 1) % n]):
+                return None
+            if not put(tour[b], tour[(a + 1) % n]):
+                return None
+
+        for i in range(n):
+            if len(adj[i]) != 2:
+                return None
+
+        visited = [False] * n
+        visited[0] = True
+        result = [0]
+        prev = -1
+        cur = 0
+
+        for _ in range(n - 1):
+            ne = adj[cur]
+            if prev == -1:
+                nxt = ne[0]
+            elif ne[0] == prev:
+                nxt = ne[1]
+            elif ne[1] == prev:
+                nxt = ne[0]
+            else:
+                return None
+
+            if visited[nxt]:
+                return None
+
+            visited[nxt] = True
+            result.append(nxt)
+            prev, cur = cur, nxt
+
+        if 0 not in adj[cur]:
+            return None
+
+        return tuple(result)
+
+    upper = n // 4
+    if upper < 2:
+        upper = 2
+    if upper > 8:
+        upper = 8
+    if upper % 2:
+        upper -= 1
+    if upper < 2:
+        upper = 2
+
+    choices = []
+    x = 2
+    while x <= upper:
+        choices.append(x)
+        x += 2
+    if not choices:
+        choices = [2]
+    choices.append(2)
+
+    for attempt in range(96):
+        m = choices[rng.randrange(len(choices))]
+        k = 2 * m
+
+        cut_edges = []
+        while len(cut_edges) < k:
+            e = rng.randrange(n)
+            if e not in cut_edges:
+                cut_edges.append(e)
+        cut_edges.sort()
+
+        perm = list(range(k))
+        for i in range(k):
+            j = i + rng.randrange(k - i)
+            perm[i], perm[j] = perm[j], perm[i]
+
+        pairs = []
+        q = 0
+        while q < k:
+            a = perm[q]
+            b = perm[q + 1]
+            if a > b:
+                a, b = b, a
+            pairs.append((a, b))
+            q += 2
+
+        rows = [0] * m
+        for i in range(m):
+            a, b = pairs[i]
+            for j in range(i + 1, m):
+                c, d = pairs[j]
+                if (a < c < b < d) or (c < a < d < b):
+                    rows[i] |= 1 << j
+                    rows[j] |= 1 << i
+
+        if not full_rank(rows, m):
+            continue
+
+        paired_edges = []
+        for a, b in pairs:
+            paired_edges.append((cut_edges[a], cut_edges[b]))
+
+        candidate = build(cut_edges, paired_edges)
+        if candidate is not None and not equivalent(tour, candidate):
+            return candidate
+
+    fallback_cuts = [0, 1, 2, 3]
+    fallback_pairs = [(0, 2), (1, 3)]
+    candidate = build(fallback_cuts, fallback_pairs)
+    if candidate is not None:
+        return candidate
+
+    return tuple(tour)

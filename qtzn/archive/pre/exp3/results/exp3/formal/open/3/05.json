@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则\n\n采用一种**分层全换边块重接变异**（Stratified Boundary-Renewing Block Reconnection）：\n\n1. 先把输入环规范化为以顶点 `0` 开头，并在正向与反向表示中取字典序较小者，从而消除旋转和整体反向造成的等价表示。这里顶点 `0` 只用于表示消歧，不赋予几何意义。\n2. 对 \\(n \\ge 8\\) 使用四个切口，对 \\(5 \\le n < 8\\) 使用三个切口；切口沿当前环的位置近似等距，再加一个随机整体偏移。这样避免切口过度聚集，同时保证各块非空。\n3. 切开后得到若干连续块。随机排列这些块，并独立决定是否反转每个块。由于是无向环，反转一个块不会改变块内的无序邻接，只会影响块与块之间的连接。\n4. 拒绝任何使某个新块间连接恰好等于某个旧切口连接的候选，从而保证所有选中的切线都被更换。主操作至少是一次三边或四边重接，而不是普通的单次 2-opt。\n5. 最多随机尝试 32 次；若均未满足条件，则退化为随机选择长度 \\(2\\) 到 \\(n-2\\) 的连续片段做 2-opt。\n6. 输出再次规范化，避免旋转、反向等价表示。\n7. 全程不接触边权、评分或局部搜索；所有判断仅为合法性、新旧切口是否重合及等价性判断。\n\n### 与已知机制的关系\n\n- 单片段反转就是 2-opt。\n- 交换或重排若干连续块是 3-opt、Or-opt、段重接等思想的共同形式。\n- 标准 double-bridge 通常保留四个块并作特定重排；本算子允许块的任意排列和任意方向，并要求所有切口连接均被替换，可看作带方向随机化的全换边双桥/三桥推广。\n- 分层切口用于避免连续切口造成的退化小块；对无向环的块内邻接保持不变，因此是在不依赖几何信息时对“保留邻接”的直接操作化。\n\n### 可能的反例与退化条件\n\n- 没有任何边权信息，无法知道哪些邻接真正“有价值”。若被选中的切口恰好包含高价值边，变异必然破坏它；反过来，保留下来的块内边也可能质量很差，这是信息受限下不可避免的。\n- 近似等距切口在某些环结构上可能正好切中一簇关键连接；此时探索性较强但破坏也可能较大。\n- `n == 3` 时所有排列都表示同一个无向三元环，不可能产生非等价新环，只能返回规范化表示。\n- `n == 4` 时不同哈密顿环之间必然共享两条边，使用特化的两顶点反转产生另一个环。\n- `5 <= n < 8` 时四块会保留过少邻接，因此使用三块重接。\n- 若 32 次随机重接均未得到“全换边”候选，则回退到 2-opt；该回退仍保证对 \\(n \\ge 4\\) 得到不同等价类，但只更换两条边。\n- 顶点编号仅用于规范化和构造合法排列，不用于推断距离或几何位置。\n\n```python\ndef mutate(tour, rng):\n    p0 = list(tour)\n    n = len(p0)\n\n    z = p0.index(0)\n    p = p0[z:] + p0[:z]\n    rp = [p[0]] + p[:0:-1]\n    if rp < p:\n        p = rp\n    base = tuple(p)\n\n    if n == 3:\n        return base\n\n    if n == 4:\n        start = rng.randrange(n)\n        q = p[start:] + p[:start]\n        q[0], q[1] = q[1], q[0]\n\n        z = q.index(0)\n        q = q[z:] + q[:z]\n        rq = [q[0]] + q[:0:-1]\n        if rq < q:\n            q = rq\n        return tuple(q)\n\n    if n < 8:\n        k = 3\n    else:\n        k = 4\n\n    shift = rng.randrange(n)\n    cuts = []\n    j = 0\n    while j < k:\n        cuts.append((shift + (j * n) // k) % n)\n        j += 1\n    cuts.sort()\n\n    blocks = []\n    j = 0\n    while j < k:\n        s = cuts[j]\n        if j + 1 < k:\n            e = cuts[j + 1]\n            blocks.append(p[s:e])\n        else:\n            e = cuts[0]\n            blocks.append(p[s:] + p[:e])\n        j += 1\n\n    old_cut = set()\n    j = 0\n    while j < k:\n        a = blocks[j][-1]\n        b = blocks[(j + 1) % k][0]\n        if a < b:\n            old_cut.add((a, b))\n        else:\n            old_cut.add((b, a))\n        j += 1\n\n    attempt = 0\n    while attempt < 32:\n        perm = list(range(k))\n        i = k - 1\n        while i > 0:\n            r = rng.randrange(i + 1)\n            perm[i], perm[r] = perm[r], perm[i]\n            i -= 1\n\n        orient = []\n        i = 0\n        while i < k:\n            orient.append(rng.randrange(2))\n            i += 1\n\n        q = []\n        starts = []\n        ends = []\n\n        i = 0\n        while i < k:\n            idx = perm[i]\n            blk = blocks[idx]\n            if orient[idx] == 0:\n                q.extend(blk)\n                starts.append(blk[0])\n                ends.append(blk[-1])\n            else:\n                q.extend(blk[::-1])\n                starts.append(blk[-1])\n                ends.append(blk[0])\n            i += 1\n\n        fresh = True\n        i = 0\n        while i < k:\n            a = ends[i]\n            b = starts[(i + 1) % k]\n            if a < b:\n                pair = (a, b)\n            else:\n                pair = (b, a)\n\n            if pair in old_cut:\n                fresh = False\n                break\n            i += 1\n\n        if fresh:\n            z = q.index(0)\n            q = q[z:] + q[:z]\n            rq = [q[0]] + q[:0:-1]\n            if rq < q:\n                q = rq\n\n            cand = tuple(q)\n            if cand != base:\n                return cand\n\n        attempt += 1\n\n    start = rng.randrange(n)\n    length = rng.randrange(2, n - 1)\n    q = p[start:] + p[:start]\n\n    seg = q[:length]\n    seg.reverse()\n    q = seg + q[length:]\n\n    z = q.index(0)\n    q = q[z:] + q[:z]\n    rq = [q[0]] + q[:0:-1]\n    if rq < q:\n        q = rq\n\n    return tuple(q)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 17487,
+    "prompt_tokens": 203,
+    "total_tokens": 17690,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 15882,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 80.65177875900008,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

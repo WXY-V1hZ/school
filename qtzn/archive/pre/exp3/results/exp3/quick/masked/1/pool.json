@@ -1,0 +1,83 @@
+[
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    t = tuple(tour)\n    n = len(t)\n\n    if n < 3:\n        return t\n\n    if n == 3:\n        return (t[1], t[2], t[0])\n\n    def same_ring(a, b):\n        p = b.index(a[0])\n\n        same = True\n        for i in range(n):\n            if a[i] != b[(p + i) % n]:\n                same = False\n                break\n        if same:\n            return True\n\n        for i in range(n):\n            if a[i] != b[(p - i) % n]:\n                return False\n        return True\n\n    kmax = n // 2\n    if kmax > 4:\n        kmax = 4\n\n    for _ in range(32):\n        if kmax <= 2:\n            k = 2\n        elif kmax == 3:\n            if rng.random() < 0.65:\n                k = 2\n            else:\n                k = 3\n        else:\n            u = rng.random()\n            if u < 0.55:\n                k = 2\n            elif u < 0.85:\n                k = 3\n            else:\n                k = 4\n\n        rem = n - 2 * k\n        gaps = []\n\n        for _i in range(k - 1):\n            if rem > 0:\n                e = rng.randrange(rem + 1)\n            else:\n                e = 0\n            gaps.append(2 + e)\n            rem -= e\n\n        gaps.append(2 + rem)\n\n        start = rng.randrange(n)\n        cuts = []\n        pos = start\n\n        for g in gaps:\n            cuts.append(pos % n)\n            pos += g\n\n        cuts.sort()\n\n        comps = []\n        for i in range(k):\n            c = cuts[i]\n            nxt = cuts[(i + 1) % k]\n            length = (nxt - c) % n\n            comp = [t[(c + 1 + j) % n] for j in range(length)]\n            comps.append(comp)\n\n        order = list(range(k))\n        for i in range(k - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        out = []\n        for idx in order:\n            comp = comps[idx]\n            if rng.randrange(2) == 1:\n                comp = comp[::-1]\n            out.extend(comp)\n\n        cand = tuple(out)\n        if not same_ring(cand, t):\n            return cand\n\n    return (t[0], t[2], t[1]) + t[3:]\n",
+    "number": 1,
+    "digest": "2da6cd35bf0a8bac6401bbc40003fc316c534a77d57a262cbe8b88558a56b77e",
+    "same_edges": 0.0,
+    "inherited": 0.7945192307692308,
+    "changed": 2.385,
+    "score": 94.00573813249869,
+    "feedback": {
+      "eil51": [
+        65.49295774647888,
+        6.3380281690140805,
+        0.06616355200094404
+      ],
+      "st70": [
+        122.51851851851852,
+        2.3703703703703667,
+        0.0833150790003856
+      ]
+    },
+    "signature": "5f7578a645254cc02ac9dd28fe5be29b9a983ea75cc6fb87dca7434fe6d32576",
+    "histogram": {
+      "16/2": 42,
+      "16/3": 17,
+      "16/4": 5,
+      "31/4": 7,
+      "31/2": 39,
+      "31/3": 18,
+      "64/4": 8,
+      "64/3": 15,
+      "64/2": 41,
+      "101/3": 18,
+      "101/2": 42,
+      "101/4": 4
+    },
+    "nearest": "invert",
+    "distance": 0.359375,
+    "exact": null,
+    "unchanged": false,
+    "validation": 50.3717472118959
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    a = list(tour)\n\n    if n == 3:\n        s = rng.randrange(3)\n        return tuple(a[s:] + a[:s])\n\n    anchor = rng.randrange(n)\n    a = a[anchor:] + a[:anchor]\n\n    if n <= 5:\n        la = 1 + rng.randrange(n - 2)\n        lb = 1 + rng.randrange(n - la - 1)\n        lc = n - la - lb\n    else:\n        mode = rng.randrange(3)\n\n        if mode == 0:\n            m = 1 + rng.randrange(n // 4)\n            lb = 1 + rng.randrange(m)\n            lc = 1 + rng.randrange(m)\n            la = n - lb - lc\n        elif mode == 1:\n            m = 1 + rng.randrange(n // 4)\n            la = 1 + rng.randrange(m)\n            lc = 1 + rng.randrange(m)\n            lb = n - la - lc\n        else:\n            la = 1 + rng.randrange(n - 2)\n            lb = 1 + rng.randrange(n - la - 1)\n            lc = n - la - lb\n\n    A = a[:la]\n    B = a[la:la + lb]\n    C = a[la + lb:la + lb + lc]\n\n    return tuple(A + C + B)\n",
+    "number": 2,
+    "digest": "c621b2a4a725005ea94c2260e416b65589575179f465c1dd15202b9ad25ef880",
+    "same_edges": 0.0,
+    "inherited": 0.7912055052790347,
+    "changed": 2.6125,
+    "score": 83.65779864371413,
+    "feedback": {
+      "eil51": [
+        42.72300469483567,
+        -16.431924882629126,
+        0.050395749998642714
+      ],
+      "st70": [
+        124.59259259259258,
+        4.444444444444429,
+        0.0659980069995072
+      ]
+    },
+    "signature": "a97c9d8df3a7789d7eb810d9cdfa7cca12a661d50ce076fb448482b04d58bf79",
+    "histogram": {
+      "16/2": 8,
+      "16/3": 56,
+      "31/3": 49,
+      "31/2": 15,
+      "64/3": 62,
+      "64/2": 2,
+      "101/3": 62,
+      "101/2": 2
+    },
+    "nearest": "insert",
+    "distance": 0.04296875,
+    "exact": null,
+    "unchanged": false,
+    "validation": 45.72490706319703,
+    "sha256": "9688525a844680f123526da768eee056d79287399596c1abc66cfc0b1acc4284"
+  }
+]

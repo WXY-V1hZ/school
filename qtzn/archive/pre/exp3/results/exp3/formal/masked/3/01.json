@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "下面给出一种**“最长弧锚定的多尺度环重织”**规则。它只依赖当前排列的位置结构，不读取编号大小所暗示的几何关系，也不访问边权或评分。\n\n### 生成规则\n\n1. **消除表示差异**  \n   先把输入环旋转到以顶点 `0` 开头，并在正向与反向序列中取字典序较小者，得到无向环的标准表示。这样同一无向环的旋转、整体反向输入会产生一致的处理起点；`0` 仅作定位标记，不解释为几何坐标。\n\n2. **多尺度断边**  \n   每次访问优先做小尺度更新：\n   - `n >= 8` 时，以约 60% 选 2 个切口、28% 选 3 个、12% 选 4 个；\n   - `6 <= n < 8` 时，只在 2、3 个切口中选；\n   - `n < 6` 时只选 2 个切口。  \n   切口是环上的边位置，并尽量保证两两不相邻。断开的环成为 `k` 个连续路径块；这些块内部的所有无向邻接都被保留。\n\n3. **最长块锚定**  \n   选最长的路径块作为“锚”，保留其内部顺序和方向不动。因为环是无向的，任意包含该锚块的新环都可以整体定向为与锚块同向，所以固定锚块方向不会排除任何无向环结构。\n\n4. **随机重织其余短块**  \n   对剩余 `k-1` 个块随机排列，并对每个块以 1/2 概率反转，再与锚块首尾相接。块的内部邻接不会因反转而丢失，只有切口附近产生新连接。因为大多数时候 `k=2`，通常保留 `n-2` 条原有邻接；`k=3,4` 时至少保留 `n-k` 条原有邻接。\n\n5. **剔除环等价结果**  \n   把候选重新标准化；若与输入属于同一个无向环，则重新抽样，最多进行固定次数尝试。仍失败时退回一个确定的 2-opt 型更新：反转标准序列中位置 `1` 和 `2` 两个顶点。对任意 `n>=4`，该后备结果必然改变两条环边并与输入不等价。\n\n### 与已知机制的关系\n\n- `k=2` 情形本质上是一次无向 2-opt 段反转，但用“最长块锚定”消除了整体方向与旋转的冗余。\n- `k=3,4` 情形属于受限的 k-opt、块重排或双桥类变异的统一形式；区别在于切口尽量不相邻、优先小 `k`，并固定最长块，使更新偏向保留连续邻接链。\n- 与常规 2-opt、Or-opt、double-bridge 及进化算法中的块交换变异相比，这里没有增益计算和局部搜索；创新点主要是无参数几何假设下的**多尺度断点选择、最长弧锚定、无向环规范化去重**的组合。\n- 它不保证找到更优评分，只保证产生不同于父环的合法连接，同时尽量少破坏原有邻接。\n\n### 可能的反例与退化条件\n\n- **`n=3`**：三个顶点的所有排列在旋转和反向下都属于同一个无向环，不存在非等价输出，只能返回输入等价类。\n- **`n=4,5`**：无向 Hamilton 环数量很少，连续迭代可能在少数环之间往返；函数只保证与本次输入不同，无外部状态所以不能保证不回到更早访问过的环。\n- **退化 RNG**：若传入的 `rng.random()` 长期返回同一值，切口抽样或候选去重可能失败，此时会使用确定性的后备更新；结果仍合法且与父环不同，但随机多样性下降。\n- **有价值邻接分散而非成段**：随机切口仍可能切断这些邻接。算法只能按块长保护连续弧，无法知道哪些具体邻接真正有价值。\n- **块连接偶然复原**：多块重织时，个别切口可能重新接回原边；去重只排除与整环等价的结果，不保证恰好改变 `k` 条边。\n- **小 `n` 与最大切口数冲突**：通过限制 `k <= n/2` 并采用不相邻切口避免空块或单点退化；若抽样不到足够切口则重试或走后备路径。\n\n```python\ndef mutate(tour, rng):\n    # 将无向环标准化：旋转到 0 开头，并选择与原环等价的较小表示\n    s = list(tour)\n    z = s.index(0)\n    f = s[z:] + s[:z]\n    r = [f[0]] + f[:0:-1]\n    base = tuple(f if f <= r else r)\n\n    n = len(base)\n\n    # n == 3 时只有一个无向环等价类，无法产生非等价输出\n    if n == 3:\n        return base\n\n    b = list(base)\n\n    for _attempt in range(28):\n        u = rng.random()\n\n        if n >= 8:\n            if u < 0.60:\n                k = 2\n            elif u < 0.88:\n                k = 3\n            else:\n                k = 4\n        elif n >= 6:\n            k = 2 if u < 0.68 else 3\n        else:\n            k = 2\n\n        # 随机选取 k 条两两不相邻的环边作为切口\n        cuts = []\n        for _try in range(160):\n            if len(cuts) >= k:\n                break\n            c = int(rng.random() * n)\n            ok = True\n            for d in cuts:\n                dist = c - d\n                if dist < 0:\n                    dist = -dist\n                if dist == 0 or dist == 1 or dist == n - 1:\n                    ok = False\n                    break\n            if ok:\n                cuts.append(c)\n\n        if len(cuts) < k:\n            continue\n\n        cuts.sort()\n\n        # 沿环切开为 k 个连续路径块\n        segs = []\n        for i in range(k - 1):\n            segs.append(b[cuts[i] + 1:cuts[i + 1] + 1])\n        tail = b[cuts[-1] + 1:] + b[:cuts[0] + 1]\n        segs.append(tail)\n\n        # 选最长块为锚，保持其方向和内部邻接不变\n        anchor = 0\n        for i in range(1, k):\n            if len(segs[i]) > len(segs[anchor]):\n                anchor = i\n\n        # 随机排列除锚块之外的块\n        rest = []\n        for i in range(k):\n            if i != anchor:\n                rest.append(i)\n\n        for i in range(len(rest) - 1, 0, -1):\n            j = int(rng.random() * (i + 1))\n            rest[i], rest[j] = rest[j], rest[i]\n\n        # 各块独立选择是否反转，再与锚块重新拼接\n        out = list(segs[anchor])\n        for idx in rest:\n            piece = segs[idx]\n            if rng.random() < 0.5:\n                out.extend(reversed(piece))\n            else:\n                out.extend(piece)\n\n        # 标准化候选，去除旋转和整体反向等价于输入的结果\n        cs = list(out)\n        cz = cs.index(0)\n        cf = cs[cz:] + cs[:cz]\n        cr = [cf[0]] + cf[:0:-1]\n        cand = tuple(cf if cf <= cr else cr)\n\n        if cand != base:\n            return cand\n\n    # 后备 2-opt：反转位置 1 与 2 两个顶点；\n    # 对任意 n >= 4 必然改变两条边并与输入不等价\n    fb = [b[0], b[2], b[1]]\n    fb.extend(b[3:])\n    return tuple(fb)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 15323,
+    "prompt_tokens": 197,
+    "total_tokens": 15520,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 13534,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 75.02652403899992,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

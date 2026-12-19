@@ -1,0 +1,81 @@
+def mutate(tour, rng):
+    t = tuple(tour)
+    n = len(t)
+    if n < 3:
+        return t
+
+    r = int(rng.random() * n) % n
+    if n == 3:
+        return (t[(r + 1) % n], t[(r + 2) % n], t[r])
+
+    where = [-1] * n
+    pool = []
+    for i in range(n):
+        if i != r:
+            where[i] = len(pool)
+            pool.append(i)
+
+    out = [t[r]]
+
+    p1 = (r + 1) % n
+    out.append(t[p1])
+    k = where[p1]
+    last = pool[-1]
+    pool[k] = last
+    pool.pop()
+    where[last] = k
+    where[p1] = -1
+
+    p2 = (r - 1) % n
+    out.append(t[p2])
+    k = where[p2]
+    last = pool[-1]
+    pool[k] = last
+    pool.pop()
+    where[last] = k
+    where[p2] = -1
+
+    cur = p2
+    run = 0
+
+    while pool:
+        left = (cur - 1) % n
+        right = (cur + 1) % n
+        has_left = where[left] != -1
+        has_right = where[right] != -1
+
+        cand = -1
+        if has_left or has_right:
+            follow_prob = 0.56 + 0.24 * (run / (run + 4.0))
+            if rng.random() < follow_prob:
+                if has_left and has_right:
+                    if rng.random() < 0.5:
+                        cand = left
+                    else:
+                        cand = right
+                elif has_left:
+                    cand = left
+                else:
+                    cand = right
+                run += 1
+            else:
+                run = 0
+        else:
+            run = 0
+
+        if cand == -1:
+            cand = pool[int(rng.random() * len(pool)) % len(pool)]
+            run = 0
+
+        out.append(t[cand])
+
+        k = where[cand]
+        last = pool[-1]
+        pool[k] = last
+        pool.pop()
+        where[last] = k
+        where[cand] = -1
+
+        cur = cand
+
+    return tuple(out)

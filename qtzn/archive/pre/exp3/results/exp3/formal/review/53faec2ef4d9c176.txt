@@ -1,0 +1,24 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n < 3:
+        return tuple(tour)
+
+    t = tuple(tour)
+
+    # n == 3 时所有无向三环等价，只能改变表示。
+    if n == 3:
+        return (t[1], t[2], t[0])
+
+    # 选择第一切点边 i，以及沿环向前的段长 d。
+    # 2 <= d <= n-2 保证两段都至少含两个顶点，避免等价退化。
+    i = rng.randrange(n)
+    d = rng.randrange(2, n - 1)
+
+    # 旋转序列，使第一切点位于序列首尾之间。
+    start = (i + 1) % n
+    seq = t[start:] + t[:start]
+
+    # 分成 A、B 两段；反转 A 后与 B 拼接。
+    a = seq[:d]
+    b = seq[d:]
+    return a[::-1] + b

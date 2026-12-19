@@ -1,0 +1,38 @@
+def mutate(tour, rng):
+    n = len(tour)
+    a = list(tour)
+
+    if n == 3:
+        s = rng.randrange(3)
+        return tuple(a[s:] + a[:s])
+
+    anchor = rng.randrange(n)
+    a = a[anchor:] + a[:anchor]
+
+    if n <= 5:
+        la = 1 + rng.randrange(n - 2)
+        lb = 1 + rng.randrange(n - la - 1)
+        lc = n - la - lb
+    else:
+        mode = rng.randrange(3)
+
+        if mode == 0:
+            m = 1 + rng.randrange(n // 4)
+            lb = 1 + rng.randrange(m)
+            lc = 1 + rng.randrange(m)
+            la = n - lb - lc
+        elif mode == 1:
+            m = 1 + rng.randrange(n // 4)
+            la = 1 + rng.randrange(m)
+            lc = 1 + rng.randrange(m)
+            lb = n - la - lc
+        else:
+            la = 1 + rng.randrange(n - 2)
+            lb = 1 + rng.randrange(n - la - 1)
+            lc = n - la - lb
+
+    A = a[:la]
+    B = a[la:la + lb]
+    C = a[la + lb:la + lb + lc]
+
+    return tuple(A + C + B)

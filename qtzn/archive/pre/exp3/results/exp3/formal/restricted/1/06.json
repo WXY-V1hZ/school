@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "## 生成规则：平衡短链的进位扭转星织\n\n先按抽象环本身对输入做规范化：以顶点 `0` 为锚点旋转，再选择使 `0` 的较小邻点位于前方的方向。这里比较编号只用于消除旋转/反向二义性，不把编号大小当作几何距离。最后输出也做同样规范化，因此等价环具有同一元组表示。\n\n对规范化后的环执行一个统一的“星织”变换：\n\n1. 令块数 `M = ceil(n/4)`，小规模时至少取 2。把环分成 `M` 条连续短链，链长只差至多 1，约为 3 或 4；较长链按平衡词  \n   `floor((i+1)r/M) > floor(ir/M)`  \n   分散放置，避免长短链聚集。切分起点由 `rng` 选取。\n2. 保留每条短链内部的全部旧邻接，因此大约保留 `n - ceil(n/4)` 条旧边。\n3. 取与 `M` 互素的步长 `k`，优先取非 `±1 mod M` 的步长。按  \n   `(s + j*k) mod M`  \n   的模步进顺序访问所有短链；互素保证恰好访问一次，形成一条星形收缩环。\n4. 每条短链在拼回时有两种方向。第 `j` 个位置的翻转位不是独立随机数，而是由模乘法的“进位”和位置共同控制：  \n   `e_j = (j + floor(j*k/M) + q) mod 2`。  \n   这使方向既随步进交替，又在模数回绕处发生非周期偏转，形成耦合的进位扭转。\n5. 依次拼接各块，得到新环，再做规范化并检查是否与原环等价；若偶然等价则换极性或切分起点重试。\n\n随机量只用于选择切分相位、起始块、互素步长和极性，并没有随机混合不同算子。\n\n## 与已知机制的关系\n\n它和广义 `k-opt`、多边重组/路径收缩、星形多边形环以及完美洗牌式块重排有形式联系，但核心不是其中任一个：\n\n- 不是交换两点、反转片段、剪切再插入或打乱区间。\n- 不是固定少数切口的三点/四点重排：切口数约为 `n/4`，随规模增长，且由平衡词分散。\n- 也不是普通块洗牌：块序由互素模步长构成的单一星形轨道给出，块方向又由模乘进位的奇偶性耦合决定。\n- 与 EAX/边重组相似之处是保留若干旧路径；这里只有一个父环，不处理第二个环，也不进行适应度比较。\n- 不使用边权、评分或局部搜索；“是否与原环等价”的检查只是去重，不是质量评价。\n\n## 可区分该规则的可观察性质\n\n只比较输入环和输出环的旧无向邻接即可观察：\n\n1. **旧邻接分布**：旧边保留约四分之三，并形成约 `ceil(n/4)` 条互不相连的短链；大 `n` 时每条最多含 3 条连续旧边，没有长的旧弧。\n2. **切口分布**：切口等距但不完全等长，链长只差 1，由平衡词分散；不是固定常数切口，也不是连续区间洗牌留下的大段旧环。\n3. **收缩块序**：把保留的短链收缩成节点后，输出块序是模 `M` 的等差数列，步长与 `M` 互素；通常不是恒等、单段反转或任意随机洗牌。\n4. **端接方式**：每个收缩块的进入/离开端点方向满足“位置 + 模步进位”的奇偶模式，在模回绕处出现非周期翻转，不是全部同向或简单隔块翻转。\n\n这些性质仅由输入、输出排列即可检测，因此能与题中列出的操作区分。\n\n## 反例与退化条件\n\n- `n=3` 时无向三环只有一个等价类，任何输出都必然与原环等价。\n- `M ∈ {2,3,4,6}` 时可能不存在既与 `M` 互素又非 `±1` 的步长，此时只能依赖切分相位和进位极性制造差异，新连接较弱。\n- 对很小规模，某些“新边界”可能偶然等于被删掉的旧边界，使结果与原环等价；代码会翻转极性并重试，但十次有限尝试不构成对每个极端输入的绝对证明。\n- 若真正有价值的边恰好落在均匀切口中，规则无法知道；它只是无评分地保留约四分之三的任意旧邻接。\n- 当 `rng` 退化或十次尝试都失败时，函数返回最后一次合法结果，仍保证输出是合法排列，但不保证一定不等价。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # 规范化输入无向环：以顶点 0 为锚点，并让较小邻点在前。\n    s = list(tour)\n    z = s.index(0)\n    s = s[z:] + s[:z]\n    if s[1] > s[-1]:\n        s = [s[0]] + s[:0:-1]\n    base = tuple(s)\n\n    # 三个顶点只有一个无向环等价类。\n    if n == 3:\n        return base\n\n    # 约 n/4 个短链块，小规模至少 2 块。\n    M = (n + 3) // 4\n    if M < 2:\n        M = 2\n\n    last = base\n\n    for _ in range(10):\n        # 选择切分相位，使被保留的旧邻接集合发生变化。\n        p = rng.randrange(n)\n        seq = list(base[p:]) + list(base[:p])\n\n        # 将 n 平衡地分成 M 个长度至多相差 1 的块。\n        qlen = n // M\n        rem = n % M\n        blocks = []\n        pos = 0\n        for i in range(M):\n            if ((i + 1) * rem) // M > (i * rem) // M:\n                L = qlen + 1\n            else:\n                L = qlen\n            blocks.append(seq[pos:pos + L])\n            pos += L\n\n        # 取与 M 互素的模步长；优先排除 1 和 M-1。\n        valid = []\n        far = []\n        for kk in range(1, M):\n            a = kk\n            b = M\n            while b:\n                a, b = b, a % b\n            if a == 1:\n                valid.append(kk)\n                if kk != 1 and kk != M - 1:\n                    far.append(kk)\n\n        pool = far if far else valid\n        k = pool[rng.randrange(len(pool))]\n\n        # 随机选择星形轨道起点和整体极性。\n        s0 = rng.randrange(M)\n        q0 = rng.randrange(2)\n\n        # 同一星形轨道上测试两种总极性，避免偶然等价。\n        for qq in (q0, q0 ^ 1):\n            out = []\n            for j in range(M):\n                idx = (s0 + j * k) % M\n                blk = blocks[idx]\n\n                # 模乘法进位与位置共同决定该块是否反向。\n                carry = (j * k) // M\n                if (j + carry + qq) & 1:\n                    out.extend(blk[::-1])\n                else:\n                    out.extend(blk)\n\n            # 规范化输出，消除旋转和反向等价。\n            s = list(out)\n            z = s.index(0)\n            s = s[z:] + s[:z]\n            if s[1] > s[-1]:\n                s = [s[0]] + s[:0:-1]\n            cand = tuple(s)\n\n            last = cand\n            if cand != base:\n                return cand\n\n    return last\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 25345,
+    "prompt_tokens": 262,
+    "total_tokens": 25607,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 23551,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 123.97870072799924,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

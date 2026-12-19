@@ -1,0 +1,315 @@
+[
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    i0 = tour.index(0)\n    a = tour[i0:] + tour[:i0]\n    if a[1] > a[-1]:\n        a = (a[0],) + tuple(reversed(a[1:]))\n    base = list(a)\n\n    if n & 1:\n        s = rng.randrange(n)\n        m = (n + 1) // 2\n        units = [(base[s],)]\n        for j in range(1, m):\n            p = (s + 2 * j - 1) % n\n            q = (s + 2 * j) % n\n            units.append((base[p], base[q]))\n    else:\n        s = rng.randrange(2)\n        m = n // 2\n        units = []\n        for j in range(m):\n            p = (s + 2 * j) % n\n            q = (s + 2 * j + 1) % n\n            units.append((base[p], base[q]))\n\n    cands = []\n    for k in range(1, m):\n        x = k\n        y = m\n        while y != 0:\n            x, y = y, x % y\n        if x == 1:\n            cands.append(k)\n\n    k = cands[rng.randrange(len(cands))]\n    rev = 1 if (m > 2 and k == m - 1) else 0\n\n    res = []\n    for t in range(m):\n        j = (t * k) % m\n        u = units[j]\n        if len(u) == 1:\n            res.append(u[0])\n        else:\n            z = t\n            par = 0\n            while z != 0:\n                par ^= z & 1\n                z >>= 1\n            if par ^ rev:\n                res.append(u[1])\n                res.append(u[0])\n            else:\n                res.append(u[0])\n                res.append(u[1])\n\n    return tuple(res)\n",
+    "number": 1,
+    "digest": "fe4664ee93c86d81512ecf1ebf36109828c0e531a3a869ae9cb277ba5d730c56",
+    "same_edges": 0.0,
+    "inherited": 0.5010595776772248,
+    "changed": 24.245,
+    "score": 78.86275710842264,
+    "feedback": {
+      "eil51": [
+        27.58215962441315,
+        22.065727699530512,
+        1.5144289290001325
+      ],
+      "kroA100": [
+        121.54872662343766,
+        85.43839864674375,
+        2.4957943669996894
+      ],
+      "pr107": [
+        107.1349570006546,
+        72.6982371396971,
+        2.4951315540001815
+      ],
+      "st70": [
+        59.18518518518518,
+        49.77777777777777,
+        1.3909123089997593
+      ]
+    },
+    "signature": "1bdb825f818feecd045b3fb24d9929dd80a05b26ba60708638577d2ed46c19ff",
+    "histogram": {
+      "16/8": 29,
+      "16/7": 35,
+      "31/9": 64,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.25,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    def canon(seq):\n        a = list(seq)\n        z = a.index(0)\n        a = a[z:] + a[:z]\n        r = [a[0]] + a[:0:-1]\n        ta = tuple(a)\n        tr = tuple(r)\n        return ta if ta <= tr else tr\n\n    n = len(tour)\n    base = canon(tour)\n\n    if n <= 3:\n        return base\n\n    v = list(base)\n\n    # 当前无向环的任一方向后继；规范化已固定方向。\n    succ = [0] * n\n    pos = [0] * n\n    for i in range(n):\n        x = v[i]\n        pos[x] = i\n        succ[x] = v[(i + 1) % n]\n\n    cap = min(n - 1, 3 + n // 12)\n    if cap < 3:\n        return base\n\n    # 每次尝试使用不同的随机参考环及轨道片段；\n    # 只拒绝二面体等价的输出，不进行评分或局部搜索。\n    for _ in range(10):\n        order = list(range(n))\n        for i in range(n - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        # 随机参考环 R。\n        ref = [0] * n\n        for i in range(n):\n            ref[order[i]] = order[(i + 1) % n]\n\n        m = 3 + rng.randrange(cap - 2)\n        start = rng.randrange(n)\n\n        used = set()\n        selected = []\n        cur = start\n        guard = 0\n\n        # 沿 P = S o R 行走；闭合时用 S、R、最后沿当前环逃逸。\n        while len(selected) < m and guard < 4 * n:\n            guard += 1\n\n            if cur not in used:\n                used.add(cur)\n                selected.append(cur)\n                if len(selected) == m:\n                    break\n\n            nxt = succ[ref[cur]]\n\n            if nxt in used:\n                nxt = succ[cur]\n\n                if nxt in used:\n                    nxt = ref[cur]\n\n                    if nxt in used:\n                        x = cur\n                        for __ in range(n):\n                            x = succ[x]\n                            if x not in used:\n                                nxt = x\n                                break\n\n            if nxt in used:\n                break\n            cur = nxt\n\n        if len(selected) < 3:\n            continue\n\n        k = len(selected)\n        positions = [pos[x] for x in selected]\n\n        # 正向同步输运。\n        newv = v[:]\n        for j in range(k):\n            newv[positions[j]] = selected[(j + 1) % k]\n\n        cand = canon(newv)\n        if cand != base:\n            return cand\n\n        # 等价时只改输运方向。\n        newv = v[:]\n        for j in range(k):\n            newv[positions[j]] = selected[(j - 1) % k]\n\n        cand = canon(newv)\n        if cand != base:\n            return cand\n\n    # n=4 时共有三个无向环等价类，使用独立于评分的退化兜底。\n    if n == 4:\n        classes = (\n            (0, 1, 2, 3),\n            (0, 1, 3, 2),\n            (0, 2, 1, 3),\n        )\n        for i in range(3):\n            if base == classes[i]:\n                return classes[(i + 1) % 3]\n        return classes[0]\n\n    # 极端且极不可能的退化输入：仍返回合法规范排列。\n    return base\n",
+    "number": 2,
+    "error": "ValueError",
+    "detail": "forbidden name"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    a = list(tour)\n    pos = [0] * n\n    for i, v in enumerate(a):\n        pos[v] = i\n\n    nb = [None] * n\n    for i, v in enumerate(a):\n        nb[v] = (a[(i - 1) % n], a[(i + 1) % n])\n\n    # Random priorities are used only as construction order, never as scores.\n    pri = [rng.random() for _ in range(n)]\n    ranked = [(pri[v], pos[v], v) for v in range(n)]\n    ranked.sort()\n    order = [v for _, _, v in ranked]\n\n    # Choose a seed vertex and a non-neighbor seed vertex.\n    s = a[rng.randrange(n)]\n    sn0, sn1 = nb[s]\n    t = -1\n    for v in order:\n        if v != s and v != sn0 and v != sn1:\n            t = v\n            break\n\n    used = [False] * n\n    used[s] = True\n    used[t] = True\n\n    # The growing sequence is:\n    # reversed(left_added) + [s, t] + right_added\n    left_added = []\n    right_added = []\n    L = s\n    R = t\n\n    remaining = n - 2\n    step = 0\n    phase = rng.randrange(2)\n    qptr = 0\n\n    while remaining > 0:\n        l0, l1 = nb[L]\n        r0, r1 = nb[R]\n\n        lu0 = not used[l0]\n        lu1 = not used[l1]\n        ru0 = not used[r0]\n        ru1 = not used[r1]\n\n        left_has = lu0 or lu1\n        right_has = ru0 or ru1\n        prefer_left = ((step + phase) & 1) == 0\n\n        side = -1\n        if prefer_left:\n            if left_has:\n                side = 0\n            elif right_has:\n                side = 1\n        else:\n            if right_has:\n                side = 1\n            elif left_has:\n                side = 0\n\n        if side == 0:\n            if lu0 and lu1:\n                x, y = l0, l1\n                if (pri[x], pos[x]) <= (pri[y], pos[y]):\n                    v = x\n                else:\n                    v = y\n            elif lu0:\n                v = l0\n            else:\n                v = l1\n\n            used[v] = True\n            left_added.append(v)\n            L = v\n            remaining -= 1\n\n        elif side == 1:\n            if ru0 and ru1:\n                x, y = r0, r1\n                if (pri[x], pos[x]) <= (pri[y], pos[y]):\n                    v = x\n                else:\n                    v = y\n            elif ru0:\n                v = r0\n            else:\n                v = r1\n\n            used[v] = True\n            right_added.append(v)\n            R = v\n            remaining -= 1\n\n        else:\n            # Both ends are dead: make a priority bridge.\n            while qptr < n and used[order[qptr]]:\n                qptr += 1\n\n            v = order[qptr]\n            used[v] = True\n            qptr += 1\n\n            if prefer_left:\n                left_added.append(v)\n                L = v\n            else:\n                right_added.append(v)\n                R = v\n\n            remaining -= 1\n\n        step += 1\n\n    seq = left_added[::-1] + [s, t] + right_added\n    return tuple(seq)\n",
+    "number": 3,
+    "digest": "7da0ce27f4f6ea813625d835814bce9c784bb3458bab011a23587d9729f9585b",
+    "same_edges": 0.0,
+    "inherited": 0.7835086726998491,
+    "changed": 3.015,
+    "score": 38.809641147465726,
+    "feedback": {
+      "eil51": [
+        8.80281690140845,
+        3.286384976525813,
+        1.7508652790011183
+      ],
+      "kroA100": [
+        64.8952166149798,
+        28.784888638285892,
+        2.9259198970003126
+      ],
+      "pr107": [
+        54.577568110511706,
+        20.14084824955421,
+        2.694552303999444
+      ],
+      "st70": [
+        26.962962962962955,
+        17.555555555555546,
+        1.9498083974995097
+      ]
+    },
+    "signature": "2d916294599f2be88b4106bb1845ce92c75ca9c66d7ce5ae1211c75d6c956f0b",
+    "histogram": {
+      "16/2": 34,
+      "16/4": 17,
+      "16/5": 8,
+      "16/3": 5,
+      "31/4": 15,
+      "31/7": 3,
+      "31/6": 6,
+      "31/2": 30,
+      "31/5": 8,
+      "31/3": 2,
+      "64/2": 37,
+      "64/4": 9,
+      "64/3": 2,
+      "64/5": 4,
+      "64/6": 5,
+      "64/8": 2,
+      "64/7": 4,
+      "64/9": 1,
+      "101/6": 10,
+      "101/2": 41,
+      "101/7": 4,
+      "101/4": 3,
+      "101/5": 2,
+      "101/8": 2,
+      "101/9": 1,
+      "101/3": 1
+    },
+    "nearest": "invert",
+    "distance": 0.4453125,
+    "exact": null,
+    "unchanged": false,
+    "validation": 17.189150050991177,
+    "sha256": "e58fa7b507c26eb4d2c20fe0af849b831ac11af1c1e07c76f39d4bafc037cfc8"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    vals = list(tour)\n\n    # 归一化：最小编号处为起点；两个方向中选较小的邻接编号在前。\n    z = 0\n    for i in range(1, n):\n        if vals[i] < vals[z]:\n            z = i\n    base = vals[z:] + vals[:z]\n    if base[-1] < base[1]:\n        base = [base[0]] + base[:0:-1]\n    base_t = tuple(base)\n\n    # rng 只决定全环的唯一起始相位。\n    r = rng.randrange(n)\n    last = base_t\n\n    # 等价时只做起始相位平移，不做评分或局部搜索。\n    for _ in range(3):\n        ring = base[r:] + base[:r]\n        res = []\n\n        # (lo, hi, depth, last_branch_bit)\n        stack = [(0, n, 0, 0)]\n        while stack:\n            lo, hi, dep, bit = stack.pop()\n            m = hi - lo\n\n            if m <= 2:\n                if m == 2:\n                    # 深层右支叶翻转；n=4 为最小可行规模的唯一例外。\n                    flip = (bit == 1 and (dep >= 2 or n == 4))\n                    if flip:\n                        res.append(ring[lo + 1])\n                        res.append(ring[lo])\n                    else:\n                        res.append(ring[lo])\n                        res.append(ring[lo + 1])\n                else:\n                    res.append(ring[lo])\n                continue\n\n            half = (m + 1) // 2\n            mid = lo + half\n\n            left = (lo, mid, dep + 1, 0)\n            right = (mid, hi, dep + 1, 1)\n\n            # 偶数层先左后右；奇数层先右后左。栈为后进先出。\n            if dep & 1:\n                stack.append(left)\n                stack.append(right)\n            else:\n                stack.append(right)\n                stack.append(left)\n\n        # 输出也做无向环归一化。\n        z = 0\n        for i in range(1, n):\n            if res[i] < res[z]:\n                z = i\n        cand = res[z:] + res[:z]\n        if cand[-1] < cand[1]:\n            cand = [cand[0]] + cand[:0:-1]\n\n        cand_t = tuple(cand)\n        last = cand_t\n\n        if cand_t != base_t:\n            return cand_t\n\n        r = (r + 1) % n\n\n    return last\n",
+    "number": 4,
+    "digest": "1124b5d177a1a897a5a311d7212b8dbf09be5f5de43bc68024114b000f740e60",
+    "same_edges": 0.0,
+    "inherited": 0.558785822021116,
+    "changed": 22.25,
+    "score": 79.72686944518284,
+    "feedback": {
+      "eil51": [
+        28.9906103286385,
+        23.474178403755865,
+        1.3554175740000574
+      ],
+      "kroA100": [
+        111.08918334742977,
+        74.97885537073586,
+        2.4187955819998024
+      ],
+      "pr107": [
+        113.04990632688529,
+        78.6131864659278,
+        2.141856453999935
+      ],
+      "st70": [
+        65.77777777777777,
+        56.37037037037037,
+        1.8613729874996352
+      ]
+    },
+    "signature": "71ecf8202afd1c7676178ddb6844d7e7070b6f02e323b182d53f92dab88944d5",
+    "histogram": {
+      "16/8": 64,
+      "31/9": 64,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.25,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    # 随机旋转并随机选择观察方向，使匹配选择不偏向输入表示的起点。\n    shift = int(rng.random() * n)\n    if shift >= n:\n        shift = n - 1\n    inward = 1 if rng.random() < 0.5 else -1\n    w = [tour[(shift + inward * i) % n] for i in range(n)]\n\n    q = n // 2\n    m = (n + 1) // 2\n\n    # 每个二元块的端口极性。\n    bits = [0] * q\n    ones = 0\n    for i in range(q):\n        b = 1 if rng.random() < 0.5 else 0\n        bits[i] = b\n        ones += b\n\n    # 除极小情形外避免所有块极性相同。\n    if q >= 2 and (ones == 0 or ones == q):\n        j = int(rng.random() * q)\n        if j >= q:\n            j = q - 1\n        if bits[j] == 0:\n            bits[j] = 1\n        else:\n            bits[j] = 0\n\n    # 选择锚点及先向哪一侧展开。\n    anchor = int(rng.random() * m)\n    if anchor >= m:\n        anchor = m - 1\n    side = 1 if rng.random() < 0.5 else -1\n\n    # 双向展开：距锚点 1、1、2、2、... 的块交替加入。\n    order = [anchor]\n    used = [False] * m\n    used[anchor] = True\n    radius = 1\n\n    while len(order) < m:\n        j = (anchor + side * radius) % m\n        if not used[j]:\n            order.append(j)\n            used[j] = True\n        if len(order) >= m:\n            break\n\n        j = (anchor - side * radius) % m\n        if not used[j]:\n            order.append(j)\n            used[j] = True\n\n        radius += 1\n\n    # n == 6：块次序只能退化成环向次序，使用与原边界全错开的极性。\n    if q == 3 and m == 3:\n        v = 1 if side == 1 else 0\n        bits = [v, v, v]\n\n    # 按展开次序拼接各块，并按极性决定二元块内部方向。\n    out = []\n    for j in order:\n        if j < q:\n            a = w[2 * j]\n            b = w[2 * j + 1]\n            if bits[j]:\n                out.append(b)\n                out.append(a)\n            else:\n                out.append(a)\n                out.append(b)\n        else:\n            out.append(w[2 * q])\n\n    return tuple(out)\n",
+    "number": 5,
+    "digest": "8bf7a5917c2262342c2afc3e8e4f6c3ee851a2a6b9180b72b926811991e038d9",
+    "same_edges": 0.0,
+    "inherited": 0.510987556561086,
+    "changed": 24.165,
+    "score": 74.99547990223056,
+    "feedback": {
+      "eil51": [
+        29.460093896713616,
+        23.943661971830977,
+        1.1486434549997284
+      ],
+      "kroA100": [
+        111.20665351000846,
+        75.09632553331456,
+        1.9769599080000262
+      ],
+      "pr107": [
+        105.83369072071869,
+        71.3969708597612,
+        2.0536345109994727
+      ],
+      "st70": [
+        53.481481481481474,
+        44.07407407407406,
+        1.409894971500762
+      ]
+    },
+    "signature": "b32971761780207b98f7d5dd447b79ba4cb19be786cbd2e1c4ec87b061982c1f",
+    "histogram": {
+      "16/8": 38,
+      "16/7": 21,
+      "16/6": 5,
+      "31/9": 64,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.25,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    # 规范化输入无向环：以顶点 0 为锚点，并让较小邻点在前。\n    s = list(tour)\n    z = s.index(0)\n    s = s[z:] + s[:z]\n    if s[1] > s[-1]:\n        s = [s[0]] + s[:0:-1]\n    base = tuple(s)\n\n    # 三个顶点只有一个无向环等价类。\n    if n == 3:\n        return base\n\n    # 约 n/4 个短链块，小规模至少 2 块。\n    M = (n + 3) // 4\n    if M < 2:\n        M = 2\n\n    last = base\n\n    for _ in range(10):\n        # 选择切分相位，使被保留的旧邻接集合发生变化。\n        p = rng.randrange(n)\n        seq = list(base[p:]) + list(base[:p])\n\n        # 将 n 平衡地分成 M 个长度至多相差 1 的块。\n        qlen = n // M\n        rem = n % M\n        blocks = []\n        pos = 0\n        for i in range(M):\n            if ((i + 1) * rem) // M > (i * rem) // M:\n                L = qlen + 1\n            else:\n                L = qlen\n            blocks.append(seq[pos:pos + L])\n            pos += L\n\n        # 取与 M 互素的模步长；优先排除 1 和 M-1。\n        valid = []\n        far = []\n        for kk in range(1, M):\n            a = kk\n            b = M\n            while b:\n                a, b = b, a % b\n            if a == 1:\n                valid.append(kk)\n                if kk != 1 and kk != M - 1:\n                    far.append(kk)\n\n        pool = far if far else valid\n        k = pool[rng.randrange(len(pool))]\n\n        # 随机选择星形轨道起点和整体极性。\n        s0 = rng.randrange(M)\n        q0 = rng.randrange(2)\n\n        # 同一星形轨道上测试两种总极性，避免偶然等价。\n        for qq in (q0, q0 ^ 1):\n            out = []\n            for j in range(M):\n                idx = (s0 + j * k) % M\n                blk = blocks[idx]\n\n                # 模乘法进位与位置共同决定该块是否反向。\n                carry = (j * k) // M\n                if (j + carry + qq) & 1:\n                    out.extend(blk[::-1])\n                else:\n                    out.extend(blk)\n\n            # 规范化输出，消除旋转和反向等价。\n            s = list(out)\n            z = s.index(0)\n            s = s[z:] + s[:z]\n            if s[1] > s[-1]:\n                s = [s[0]] + s[:0:-1]\n            cand = tuple(s)\n\n            last = cand\n            if cand != base:\n                return cand\n\n    return last\n",
+    "number": 6,
+    "digest": "62f47f355814627fb920e9a0d4a7b393a22c6d652f3ecbcd199f56df7789c14e",
+    "same_edges": 0.0,
+    "inherited": 0.6858129713423832,
+    "changed": 12.62,
+    "score": 68.12637797512068,
+    "feedback": {
+      "eil51": [
+        25.821596244131452,
+        20.305164319248817,
+        1.365097859999878
+      ],
+      "kroA100": [
+        108.84550324217648,
+        72.73517526548257,
+        2.1684091175011417
+      ],
+      "pr107": [
+        94.13470871047107,
+        59.69798884951358,
+        2.062637349000397
+      ],
+      "st70": [
+        43.7037037037037,
+        34.29629629629629,
+        1.7013761179996436
+      ]
+    },
+    "signature": "d0c4d1415f5a170b5cb1c78bb672373777eff9fedbfbda6a439e6108c19a6060",
+    "histogram": {
+      "16/4": 51,
+      "16/2": 13,
+      "31/8": 64,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.5,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    def canonical(seq):\n        m = len(seq)\n        p = 0\n        while seq[p] != 0:\n            p += 1\n        fwd = [seq[(p + i) % m] for i in range(m)]\n        bwd = [seq[(p - i) % m] for i in range(m)]\n        if bwd < fwd:\n            return tuple(bwd)\n        return tuple(fwd)\n\n    n = len(tour)\n    base_cycle = canonical(tour)\n\n    if n <= 3:\n        return base_cycle\n\n    nxt = [0] * n\n    prv = [0] * n\n    for i in range(n):\n        v = base_cycle[i]\n        nxt[v] = base_cycle[(i + 1) % n]\n        prv[v] = base_cycle[(i - 1) % n]\n\n    def build_if_valid(removed, added):\n        adj = [[] for _ in range(n)]\n        for i in range(n):\n            u = base_cycle[i]\n            v = base_cycle[(i + 1) % n]\n            adj[u].append(v)\n            adj[v].append(u)\n\n        for u, v in removed:\n            found = False\n            for i in range(len(adj[u])):\n                if adj[u][i] == v:\n                    adj[u].pop(i)\n                    found = True\n                    break\n            if not found:\n                return None\n\n            found = False\n            for i in range(len(adj[v])):\n                if adj[v][i] == u:\n                    adj[v].pop(i)\n                    found = True\n                    break\n            if not found:\n                return None\n\n        for u, v in added:\n            if u == v:\n                return None\n            duplicate = False\n            for x in adj[u]:\n                if x == v:\n                    duplicate = True\n                    break\n            if duplicate:\n                return None\n            adj[u].append(v)\n            adj[v].append(u)\n\n        for v in range(n):\n            if len(adj[v]) != 2:\n                return None\n\n        seen = [False] * n\n        order = []\n        start = 0\n        prev_vertex = -1\n        cur = start\n\n        for _ in range(n):\n            if seen[cur]:\n                return None\n            seen[cur] = True\n            order.append(cur)\n\n            a = adj[cur][0]\n            b = adj[cur][1]\n            if a != prev_vertex:\n                following = a\n            else:\n                following = b\n\n            prev_vertex, cur = cur, following\n\n        if cur != start:\n            return None\n        return tuple(order)\n\n    max_k = n // 2\n    if max_k > 6:\n        max_k = 6\n    min_k = 3 if n >= 6 else 2\n    if min_k > max_k:\n        min_k = max_k\n\n    for attempt in range(48):\n        span = max_k - min_k + 1\n        k = min_k + ((rng.randrange(span) + attempt) % span)\n\n        start_pos = (rng.randrange(n) + attempt) % n\n        t1 = base_cycle[start_pos]\n\n        side = (rng.randrange(2) + attempt) % 2\n        if side == 0:\n            t2 = nxt[t1]\n        else:\n            t2 = prv[t1]\n\n        used = set()\n        used.add(t1)\n        used.add(t2)\n\n        removed = [(t1, t2)]\n        added = []\n        cur = t2\n        failed = False\n\n        for step in range(1, k):\n            candidates = []\n            for v in base_cycle:\n                if v in used:\n                    continue\n                if v == nxt[cur] or v == prv[cur]:\n                    continue\n\n                a = nxt[v]\n                b = prv[v]\n                if (a not in used) or (b not in used):\n                    candidates.append(v)\n\n            if not candidates:\n                failed = True\n                break\n\n            pick = (rng.randrange(len(candidates)) + attempt + step) % len(candidates)\n            t3 = candidates[pick]\n\n            exits = []\n            a = nxt[t3]\n            b = prv[t3]\n            if a not in used:\n                exits.append(a)\n            if b not in used and b != a:\n                exits.append(b)\n\n            if not exits:\n                failed = True\n                break\n\n            pick_exit = (rng.randrange(len(exits)) + attempt + 2 * step) % len(exits)\n            t4 = exits[pick_exit]\n\n            added.append((cur, t3))\n            removed.append((t3, t4))\n            used.add(t3)\n            used.add(t4)\n            cur = t4\n\n        if failed:\n            continue\n\n        if cur == nxt[t1] or cur == prv[t1]:\n            continue\n\n        added.append((cur, t1))\n        candidate = build_if_valid(removed, added)\n\n        if candidate is None:\n            continue\n\n        candidate = canonical(candidate)\n        if candidate != base_cycle:\n            return candidate\n\n    if n < 6:\n        positions = [0, 1, 3, 2]\n    else:\n        positions = [0, 1, 3, 2, 5, 4]\n\n    verts = [base_cycle[i] for i in positions]\n\n    removed = []\n    for i in range(0, len(verts) - 1, 2):\n        removed.append((verts[i], verts[i + 1]))\n\n    added = []\n    for i in range(1, len(verts) - 1, 2):\n        added.append((verts[i], verts[i + 1]))\n    added.append((verts[-1], verts[0]))\n\n    fallback = build_if_valid(removed, added)\n    if fallback is None:\n        return base_cycle\n\n    fallback = canonical(fallback)\n    if fallback == base_cycle:\n        return base_cycle\n    return fallback\n",
+    "number": 7,
+    "digest": "4c429e881d15683e6dcf87174b98e7f049733750229eec7f72cbd1b68b399fe7",
+    "same_edges": 0.0,
+    "inherited": 0.7534958521870287,
+    "changed": 3.66,
+    "score": 57.23214469782313,
+    "feedback": {
+      "eil51": [
+        24.178403755868537,
+        18.661971830985898,
+        2.510322395500225
+      ],
+      "kroA100": [
+        91.36594305046518,
+        55.25561507377127,
+        4.076087189499958
+      ],
+      "pr107": [
+        76.7916393923662,
+        42.35491953140871,
+        4.413948108999648
+      ],
+      "st70": [
+        36.592592592592595,
+        27.185185185185187,
+        3.086615805499605
+      ]
+    },
+    "signature": "06a171a0734886a5982f3c5e64b0ba67b1ee854243d88e4dc8e85b0ceb2fef50",
+    "histogram": {
+      "16/3": 24,
+      "16/4": 11,
+      "16/6": 15,
+      "16/5": 14,
+      "31/3": 19,
+      "31/5": 14,
+      "31/4": 16,
+      "31/6": 15,
+      "64/4": 14,
+      "64/3": 25,
+      "64/6": 11,
+      "64/5": 14,
+      "101/5": 14,
+      "101/4": 12,
+      "101/3": 20,
+      "101/6": 18
+    },
+    "nearest": "insert",
+    "distance": 0.65625,
+    "exact": null,
+    "unchanged": false,
+    "validation": 35.06295128917782
+  },
+  {
+    "line": "mutate",
+    "source": "## 生成规则\n\n先把无向环规范化：旋转到顶点 `0` 开头，并令 `0` 的较小邻接点位于第二位；这样旋转和反向得到的输入具有同一表示。随后在规范序列上构造以顶点编号为全序键的**最小笛卡尔树**。这棵树的中序遍历正好是当前环序列。编号大小在这里只用于确定一棵组合树，不表示几何距离或边权。\n\n设 `s(u)` 为节点 `u` 的子树大小，`d(u)` 为树深。取尺度\n\\[\nT=\\max(3,\\lfloor\\sqrt n\\rfloor),\n\\]\n把满足\n\\[\nT\\le s(u)<2T,\\qquad (d(u)+\\text{phase})\\bmod 2=1\n\\]\n的节点称为活动节点。对树作递归遍历：\n\n- 非活动节点：按 `左子树、节点、右子树` 输出；\n- 活动节点：按 `右子树、节点、左子树` 输出，但左右子树内部仍按同一规则遍历。\n\n最后把结果重新规范化。若结果与原环等价，则切换 `phase` 或尝试相邻尺度带；只有退化情形才使用同一“树节点三块绕轴”规则的循环移位变体。`rng` 只决定初始深度相位，不是随机挑选若干已知操作。\n\n直观上，它只在笛卡尔树的某个“子树大小壳层”中交换根两侧的递归块，其他部分保留中序邻接。多数原有邻接因此被保留，而改变位置的数量和分布由输入序列的相对次序结构决定，而非固定切口数。\n\n## 与已知机制的关系\n\n它借用了排列问题中的笛卡尔树表示、树结点旋转和递归块交换思想，也属于多站点结构变异；但不同于 TSP 中常见的 2-opt、Or-opt、交换、区间反转、区间洗牌或固定 `k`-opt。这里没有预先选定端点，也没有固定的切口数；切口来自笛卡尔树中特定子树大小带和深度奇偶层的节点。\n\n## 可能的反例与退化条件\n\n- `n=3` 时无向环只有一个等价类，任何合法输出都与输入等价，不可避免。\n- 严格单调序列的笛卡尔树是一条链，没有双子树节点；规则仍通过单子树节点的绕轴交换工作。\n- 极端“梳状”偏斜树可能使很多节点落入同一大小带，比典型情况破坏更多邻接。\n- 当某深度相位只激活根节点时，根交换可能只是整体旋转，因而等价；代码会切换相位和尺度带重试。\n- 重编号会改变哪个结构位置被选中，这是规则用于打破对称性的现象；它不把编号大小解释成距离或质量。\n- `rng` 若碰巧选中退化相位，会自动回退；因此不保证相同输入总返回不同输出，但会尽量避免等价输出。\n\n## 可观察的区分性质\n\n观察输入环与输出环的边集，把原环中仍出现的边标为“旧边”，其余标为“新边”：\n\n- 交换两点最多影响其邻接处；反转片段只改变两个边界邻接；剪切再插入通常只有三个新邻接；区间洗牌只在一个连续区间内改变。\n- 固定 `k` 个切口重排块时，新旧边指示序列至多有 `k` 个连续旧边块，且 `k` 与排列内部相对次序无关。\n- 本规则的改变位置由笛卡尔树中 `T≤子树大小<2T` 且深度满足奇偶条件的节点决定：同规模的两个不同排列会产生不同的活动节点数；改变位置通常分散在多个互不相邻或嵌套的树壳层，旧边块的长度分布也随子树大小分布变化。它可能一次产生多个彼此分离的改变点，而且改变点的数量不是固定常数，也不局限于单个连续区间。\n\n因此，仅从旧/新边指示串、旧边连通块的数量与长度分布，以及这些边界在输入最小笛卡尔树上的子树大小和深度位置，就能把它与上述操作区分开。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    a = list(tour)\n    p = a.index(0)\n    a = a[p:] + a[:p]\n    if a[1] > a[-1]:\n        a = [a[0]] + a[:0:-1]\n    base = tuple(a)\n\n    def canon(seq):\n        q = list(seq)\n        s = q.index(0)\n        q = q[s:] + q[:s]\n        if q[1] > q[-1]:\n            q = [q[0]] + q[:0:-1]\n        return tuple(q)\n\n    # n == 3: 只有一个无向哈密顿环等价类。\n    if n == 3:\n        return base\n\n    # 以顶点编号为总序键构造最小笛卡尔树。\n    left = [-1] * n\n    right = [-1] * n\n    st = []\n    for i in range(n):\n        last = -1\n        vi = a[i]\n        while st and a[st[-1]] > vi:\n            last = st.pop()\n        if st:\n            right[st[-1]] = i\n        if last != -1:\n            left[i] = last\n        st.append(i)\n    root = st[0]\n\n    # 迭代计算深度和子树大小，避免递归深度限制。\n    depth = [0] * n\n    order = []\n    todo = [root]\n    while todo:\n        u = todo.pop()\n        order.append(u)\n        v = left[u]\n        if v != -1:\n            depth[v] = depth[u] + 1\n            todo.append(v)\n        v = right[u]\n        if v != -1:\n            depth[v] = depth[u] + 1\n            todo.append(v)\n\n    size = [1] * n\n    for u in reversed(order):\n        z = 1\n        v = left[u]\n        if v != -1:\n            z += size[v]\n        v = right[u]\n        if v != -1:\n            z += size[v]\n        size[u] = z\n\n    # 整数平方根。\n    T = int(n ** 0.5)\n    while (T + 1) * (T + 1) <= n:\n        T += 1\n    while T * T > n:\n        T -= 1\n    if T < 3:\n        T = 3\n\n    # mode=0: 活动节点输出 [右, 节点, 左]；\n    # mode=1: 退化时使用的循环绕轴形式 [节点, 右, 左]。\n    def weave(L, phase, mode):\n        hi = 2 * L\n        stack = [(0, root)]\n        out = []\n        while stack:\n            typ, u = stack.pop()\n            if typ == 1:\n                out.append(a[u])\n                continue\n            if u == -1:\n                continue\n\n            active = (\n                L <= size[u] < hi\n                and ((depth[u] + phase) & 1) == 1\n            )\n            lu = left[u]\n            ru = right[u]\n\n            if not active:\n                # 输出 [左, 节点, 右]\n                stack.append((0, ru))\n                stack.append((1, u))\n                stack.append((0, lu))\n            elif mode == 0:\n                # 输出 [右, 节点, 左]\n                stack.append((0, lu))\n                stack.append((1, u))\n                stack.append",
+    "number": 8,
+    "error": "SyntaxError",
+    "detail": "invalid character '：' (U+FF1A) (<unknown>, line 3)"
+  }
+]

@@ -1,0 +1,66 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    s = rng.randrange(n)
+    seq = list(tour[s:]) + list(tour[:s])
+
+    if n >= 6:
+        extra = n - 6
+        x = rng.randrange(extra + 1)
+        rest = extra - x
+        y = rng.randrange(rest + 1)
+        z = rest - y
+        la = 2 + x
+        lb = 2 + y
+        lc = 2 + z
+    else:
+        extra = n - 3
+        x = rng.randrange(extra + 1)
+        rest = extra - x
+        y = rng.randrange(rest + 1)
+        z = rest - y
+        la = 1 + x
+        lb = 1 + y
+        lc = 1 + z
+
+    a = seq[:la]
+    b = seq[la:la + lb]
+    c = seq[la + lb:la + lb + lc]
+
+    nbr = {}
+    for i in range(n):
+        u = tour[i]
+        nbr[u] = (tour[(i - 1) % n], tour[(i + 1) % n])
+
+    first = rng.randrange(6)
+    for step in range(6):
+        mode = (first + step) % 6
+
+        if mode == 0:
+            cand = a + b[::-1] + c
+        elif mode == 1:
+            cand = a + c + b
+        elif mode == 2:
+            cand = a + c[::-1] + b
+        elif mode == 3:
+            cand = a[::-1] + b + c
+        elif mode == 4:
+            cand = a + c + b[::-1]
+        else:
+            cand = a + b + c[::-1]
+
+        changed = False
+        for i in range(n):
+            u = cand[i]
+            v = cand[(i + 1) % n]
+            old = nbr[u]
+            if v != old[0] and v != old[1]:
+                changed = True
+                break
+
+        if changed:
+            return tuple(cand)
+
+    return tuple(a + c + b)

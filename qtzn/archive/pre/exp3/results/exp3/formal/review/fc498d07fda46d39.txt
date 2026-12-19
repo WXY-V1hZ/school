@@ -1,0 +1,95 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    def canon(seq):
+        m = len(seq)
+        z = 0
+        for i in range(m):
+            if seq[i] == 0:
+                z = i
+                break
+        fwd = [0] * m
+        rev = [0] * m
+        for j in range(m):
+            fwd[j] = seq[(z + j) % m]
+            rev[j] = seq[(z - j) % m]
+        if fwd <= rev:
+            return tuple(fwd)
+        return tuple(rev)
+
+    parent = canon(tour)
+
+    if n <= 3:
+        return parent
+
+    for _ in range(32):
+        if n == 4:
+            k = 2
+        elif n == 5:
+            k = 2 if rng.randrange(100) < 70 else 3
+        else:
+            u = rng.randrange(100)
+            if u < 55:
+                k = 2
+            elif u < 75:
+                k = 3
+            else:
+                k = 4
+
+        cuts = []
+        tries = 0
+        while len(cuts) < k and tries < 24:
+            c = rng.randrange(n)
+            if c not in cuts:
+                cuts.append(c)
+            tries += 1
+
+        if len(cuts) < k:
+            continue
+
+        cuts.sort()
+        blocks = []
+
+        for j in range(k):
+            start = (cuts[j] + 1) % n
+            nxt = cuts[(j + 1) % k]
+            length = (nxt - cuts[j]) % n
+            if length <= 0:
+                continue
+
+            block = []
+            for q in range(length):
+                block.append(tour[(start + q) % n])
+            blocks.append(block)
+
+        if len(blocks) != k:
+            continue
+
+        pieces = []
+
+        if k == 2:
+            pieces.append(blocks[0])
+            pieces.append(list(reversed(blocks[1])))
+        else:
+            order = list(range(k))
+            for i in range(k - 1, 0, -1):
+                j = rng.randrange(i + 1)
+                order[i], order[j] = order[j], order[i]
+
+            for idx in order:
+                if rng.randrange(2) == 0:
+                    pieces.append(blocks[idx])
+                else:
+                    pieces.append(list(reversed(blocks[idx])))
+
+        cand = []
+        for piece in pieces:
+            cand.extend(piece)
+
+        result = canon(cand)
+        if result != parent:
+            return result
+
+    base = list(parent)
+    fallback = base[:1] + [base[2], base[1]] + base[3:]
+    return canon(fallback)

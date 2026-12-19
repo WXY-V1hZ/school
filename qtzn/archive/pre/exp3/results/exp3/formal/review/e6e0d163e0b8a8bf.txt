@@ -1,0 +1,156 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    def canonical(seq):
+        s = list(seq)
+        k = s.index(0)
+        if k:
+            s = s[k:] + s[:k]
+        if n > 2 and s[1] > s[-1]:
+            s = [s[0]] + s[:0:-1]
+        return s
+
+    def edge_key(a, b):
+        if a < b:
+            return (a, b)
+        return (b, a)
+
+    C = canonical(tour)
+    if n <= 3:
+        return tuple(C)
+
+    c_next = [0] * n
+    c_edges = set()
+    for i in range(n):
+        u = C[i]
+        v = C[(i + 1) % n]
+        c_next[u] = v
+        c_edges.add(edge_key(u, v))
+
+    # Build a folded guide ring A.  The random number chooses only a
+    # global cyclic phase, not a local operation.
+    s0 = rng.randrange(n)
+    A = None
+    for shift in range(n):
+        s = (s0 + shift) % n
+        B = C[s:] + C[:s]
+        h = (n + 1) // 2
+        folded = []
+        i = 0
+        j = h
+        while i < h or j < n:
+            if i < h:
+                folded.append(B[i])
+                i += 1
+            if j < n:
+                folded.append(B[j])
+                j += 1
+        cand = canonical(folded)
+        if cand != C:
+            A = cand
+            break
+
+    if A is None:
+        folded = []
+        for i in range(0, n, 2):
+            folded.append(C[i])
+        for i in range(1, n, 2):
+            folded.append(C[i])
+        A = canonical(folded)
+
+    a_next = [0] * n
+    a_prev = [0] * n
+    for i in range(n):
+        u = A[i]
+        v = A[(i + 1) % n]
+        a_next[u] = v
+        a_prev[v] = u
+
+    # Global constraint permutation T(v) = a^{-1}(c(v)).
+    T = [0] * n
+    for v in range(n):
+        T[v] = a_prev[c_next[v]]
+
+    t_cycles = []
+    t_cid = [-1] * n
+    seen_t = [False] * n
+    for start in range(n):
+        if not seen_t[start]:
+            cid = len(t_cycles)
+            cyc = []
+            u = start
+            while not seen_t[u]:
+                seen_t[u] = True
+                t_cid[u] = cid
+                cyc.append(u)
+                u = T[u]
+            t_cycles.append(cyc)
+
+    # A selected T-cycle is useful if it contributes at least one edge
+    # absent from the original undirected ring.
+    active = []
+    for cid, cyc in enumerate(t_cycles):
+        useful = False
+        for v in cyc:
+            if edge_key(v, a_next[v]) not in c_edges:
+                useful = True
+                break
+        if useful:
+            active.append(cid)
+
+    def assemble(bits):
+        D = [0] * n
+        for v in range(n):
+            if bits[t_cid[v]]:
+                D[v] = a_next[v]
+            else:
+                D[v] = c_next[v]
+
+        seen_d = [False] * n
+        flat = []
+
+        # Each found cycle is written completely before the next one.
+        # Concatenating them cuts every component's closing edge and
+        # joins the components in series, leaving exactly one ring.
+        for start in range(n):
+            if not seen_d[start]:
+                u = start
+                while not seen_d[u]:
+                    seen_d[u] = True
+                    flat.append(u)
+                    u = D[u]
+
+        return canonical(flat)
+
+    m = len(t_cycles)
+
+    # Bounded global choices; no scoring and no local search.
+    for _ in range(6):
+        bits = [rng.randrange(2) for _ in range(m)]
+
+        selected_active = 0
+        for cid in active:
+            if bits[cid]:
+                selected_active += 1
+
+        if selected_active == 0 and active:
+            pick = active[rng.randrange(len(active))]
+            bits[pick] = 1
+        elif len(active) > 1 and selected_active == len(active):
+            pick = active[rng.randrange(len(active))]
+            bits[pick] = 0
+
+        candidate = assemble(bits)
+        if candidate != C:
+            return tuple(candidate)
+
+    # Deterministic structural fallback over single active alternating
+    # cycles, followed by the already checked distinct guide ring.
+    for cid in active:
+        bits = [0] * m
+        bits[cid] = 1
+        candidate = assemble(bits)
+        if candidate != C:
+            return tuple(candidate)
+
+    return tuple(A)

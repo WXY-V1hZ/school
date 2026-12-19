@@ -1,0 +1,85 @@
+def mutate(tour, rng):
+    n = len(tour)
+    base = tuple(tour)
+
+    if n <= 3:
+        return base
+
+    for _ in range(16):
+        mode = rng.randrange(100)
+
+        if mode < 40:
+            start = rng.randrange(n)
+            length = rng.randrange(2, n - 1)
+            seq = base[start:] + base[:start]
+            cand = list(seq[:length][::-1] + seq[length:])
+
+        elif mode < 75:
+            start = rng.randrange(n)
+            seq = base[start:] + base[:start]
+
+            l1 = rng.randrange(1, n - 1)
+            l2 = rng.randrange(1, n - l1)
+
+            A = seq[:l1]
+            B = seq[l1:l1 + l2]
+            C = seq[l1 + l2:]
+
+            variant = rng.randrange(4)
+            if variant == 0:
+                cand = list(A + C + B)
+            elif variant == 1:
+                cand = list(A + B[::-1] + C)
+            elif variant == 2:
+                cand = list(A + C[::-1] + B)
+            else:
+                cand = list(A + B + C[::-1])
+
+        else:
+            start = rng.randrange(n)
+            seq = base[start:] + base[:start]
+
+            l1 = rng.randrange(1, n - 2)
+            l2 = rng.randrange(1, n - l1 - 1)
+            l3 = rng.randrange(1, n - l1 - l2)
+
+            p1 = l1
+            p2 = p1 + l2
+            p3 = p2 + l3
+
+            A = seq[:p1]
+            B = seq[p1:p2]
+            C = seq[p2:p3]
+            D = seq[p3:]
+
+            variant = rng.randrange(3)
+            if variant == 0:
+                cand = list(A + C + B + D)
+            elif variant == 1:
+                cand = list(A + C + D + B)
+            else:
+                cand = list(A + C[::-1] + B + D)
+
+        anchor = cand.index(base[0])
+
+        same_forward = True
+        for i in range(n):
+            if cand[(anchor + i) % n] != base[i]:
+                same_forward = False
+                break
+
+        if same_forward:
+            continue
+
+        same_reverse = True
+        for i in range(n):
+            if cand[(anchor - i) % n] != base[i]:
+                same_reverse = False
+                break
+
+        if not same_reverse:
+            return tuple(cand)
+
+    fallback = list(base)
+    fallback[1], fallback[2] = fallback[2], fallback[1]
+    return tuple(fallback)

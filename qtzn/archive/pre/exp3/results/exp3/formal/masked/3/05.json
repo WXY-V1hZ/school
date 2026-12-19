@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "规则可称为“双档保邻接重接”：把一次变异看成对父环邻接边的少量删除与重连。因无权值信息，无法判断哪些邻接“更有价值”，所以用保留绝大多数父代邻接作为无评价偏置：多数调用只切两条互不相邻的边，并在两段长度均至少为 2 的约束下做随机 2-opt 重接，保留 \\(n-2\\) 条旧边；当 \\(n\\ge 8\\) 且抽中扩展档时，把环分成四个长度至少为 2 的连续段，以两段反向的双桥式 4-opt 重接，保留 \\(n-4\\) 条旧边。四段切法由非负随机间隔构成，避免退化小段。最后用无向边集比较输入与候选环；边集相同恰好表示旋转或反向等价，若相同则改用确定性的非退化 2-cut 后备构造。该比较只用于对称性拒绝，不做评分或局部搜索。\n\n它与已知机制的关系：2-cut 档是环上的对称 2-opt/段反向；4-cut 档是双向反段的 double-bridge/4-opt 变体。区别在于用“邻接预算”分档、切点非相邻且段长受保护、并内建二面体等价拒绝，而不依赖边权或外部状态。\n\n反例与退化条件：\\(n=3\\) 时在无向环意义下所有排列都等价，不存在真正的新环，只能返回旋转形式；代码对此特殊处理。\\(n=4\\) 时只使用 2-cut，仍可得到不同的第三种四环。\\(n=7\\) 及以下不启用四段档。若随机源质量极差，重复调用可能反复选到同一新环，但单个输出的合法性及 \\(n\\ge4\\) 时与输入非等价仍由构造和后备分支保证。编号只用于构造成员集合及边集比较，不被解释为几何位置。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # n=3 在无向环意义下只有一个等价类，只能改变书写形式。\n    if n <= 3:\n        if n == 3:\n            return tuple(tour[1:] + tour[:1])\n        return tuple(tour)\n\n    # 输入环的无向边集；它不受旋转和反向影响。\n    base_edges = set()\n    for k in range(n):\n        u = tour[k]\n        v = tour[(k + 1) % n]\n        if u > v:\n            u, v = v, u\n        base_edges.add((u, v))\n\n    # 扩展档：四段双桥式重接，每段至少含 2 个顶点。\n    # 仅当 n >= 8 时可能出现；其余情况直接进入 2-cut 档。\n    if n >= 8 and rng.randrange(4) == 0:\n        s = rng.randrange(n)\n        b = list(tour[s:] + tour[:s])\n\n        extra = n - 8\n        x1 = rng.randrange(extra + 1)\n        x2 = rng.randrange(extra - x1 + 1)\n        x3 = rng.randrange(extra - x1 - x2 + 1)\n\n        g1 = 2 + x1\n        g2 = 2 + x2\n        g3 = 2 + x3\n        g4 = 2 + extra - x1 - x2 - x3\n\n        k1 = g1\n        k2 = k1 + g2\n        k3 = k2 + g3\n\n        p1 = b[:k1]\n        p2 = b[k1:k2]\n        p3 = b[k2:k3]\n        p4 = b[k3:k3 + g4]\n\n        # 段序 P1, P3, reverse(P2), reverse(P4)。\n        # 四个原边界连接全部被替换，段内邻接全部保留。\n        cand = p1 + p3 + p2[::-1] + p4[::-1]\n\n        cand_edges = set()\n        for k in range(n):\n            u = cand[k]\n            v = cand[(k + 1) % n]\n            if u > v:\n                u, v = v, u\n            cand_edges.add((u, v))\n\n        if cand_edges != base_edges:\n            return tuple(cand)\n\n    # 主档：非相邻双切口 2-opt。\n    # 旋转到切口一侧后，反向中间一段；两段长度均为 2..n-2。\n    i = rng.randrange(n)\n    d = 2 + rng.randrange(n - 3)       # d 属于 [2, n-2]\n    b = list(tour[i:] + tour[:i])\n    cand = b[:1] + b[1:d + 1][::-1] + b[d + 1:]\n\n    cand_edges = set()\n    for k in range(n):\n        u = cand[k]\n        v = cand[(k + 1) % n]\n        if u > v:\n            u, v = v, u\n        cand_edges.add((u, v))\n\n    if cand_edges != base_edges:\n        return tuple(cand)\n\n    # 对称性后备构造；对 n >= 4 必与输入非等价。\n    b = list(tour)\n    d = 2\n    cand = b[:1] + b[1:d + 1][::-1] + b[d + 1:]\n    return tuple(cand)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 16320,
+    "prompt_tokens": 197,
+    "total_tokens": 16517,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 15087,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 72.89690201899975,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

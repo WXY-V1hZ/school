@@ -1,0 +1,238 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # 规范化输入：0 在首位，且首邻居小于尾邻居
+    z = 0
+    while tour[z] != 0:
+        z += 1
+    a = list(tour[z:]) + list(tour[:z])
+    if a[1] > a[-1]:
+        a = [0] + a[:0:-1]
+
+    # n=3 只有一个无向环等价类
+    if n <= 3:
+        return tuple(a)
+
+    base = tuple(a)
+
+    # 多次尝试只用于避开与输入等价的结果，不做质量评价
+    for attempt in range(8):
+        root = int(n ** 0.5)
+        span = root // 2 + 1
+        if span < 1:
+            span = 1
+
+        K = 2 + rng.randrange(span)
+        capK = n // 3
+        if capK < 2:
+            capK = 2
+        if K > capK:
+            K = capK
+
+        chosen = set()
+        tries = 0
+        while len(chosen) < K and tries < n + 8 * K:
+            chosen.add(rng.randrange(n))
+            tries += 1
+
+        p = 0
+        while len(chosen) < K:
+            chosen.add(p % n)
+            p += 1
+
+        seeds = sorted(chosen)
+
+        # 局部峰/谷处权重为 3，其余为 1
+        w = [1] * n
+        for i in range(n):
+            left_up = a[(i - 1) % n] < a[i]
+            right_up = a[i] < a[(i + 1) % n]
+            if left_up != right_up:
+                w[i] = 3
+
+        # 同步传播：按到达时刻分桶；同一时刻先汇总、破平，再向外传播
+        limit = 3 * n + 5
+        buckets = [[] for _ in range(limit)]
+        dist = [-1] * n
+        owner = [-1] * n
+
+        for s in seeds:
+            dist[s] = 0
+            owner[s] = s
+
+        assigned = len(seeds)
+
+        for s in seeds:
+            nb = (s - 1) % n
+            if dist[nb] < 0:
+                buckets[w[nb]].append((nb, s))
+            nb = (s + 1) % n
+            if dist[nb] < 0:
+                buckets[w[nb]].append((nb, s))
+
+        t = 1
+        while t < limit and assigned < n:
+            touched = []
+
+            for j, o in buckets[t]:
+                if dist[j] < 0:
+                    dist[j] = t
+                    owner[j] = o
+                    touched.append(j)
+                elif dist[j] == t:
+                    # 同一时刻到达，用源点所含编号破平
+                    if a[o] < a[owner[j]]:
+                        owner[j] = o
+
+            for j in touched:
+                o = owner[j]
+
+                nb = (j - 1) % n
+                if dist[nb] < 0:
+                    nt = t + w[nb]
+                    if nt < limit:
+                        buckets[nt].append((nb, o))
+
+                nb = (j + 1) % n
+                if dist[nb] < 0:
+                    nt = t + w[nb]
+                    if nt < limit:
+                        buckets[nt].append((nb, o))
+
+            assigned += len(touched)
+            t += 1
+
+        if assigned < n:
+            continue
+
+        res = []
+        S = len(seeds)
+
+        for jj in range(S):
+            s = seeds[jj]
+            nxt = seeds[(jj + 1) % S]
+
+            # 先放入当前源点
+            res.append(a[s])
+
+            # 收集 s 与 nxt 之间的环上位置
+            P = []
+            q = (s + 1) % n
+            while q != nxt:
+                P.append(q)
+                q = (q + 1) % n
+
+            g = len(P)
+            if g < 2:
+                for q in P:
+                    res.append(a[q])
+                continue
+
+            # owner 在间隙中从 s 切换到 nxt；找到碰撞界面
+            c = 0
+            while c < g and owner[P[c]] == s:
+                c += 1
+
+            if c == 0 or c == g:
+                for q in P:
+                    res.append(a[q])
+                continue
+
+            il = P[c - 1]
+            ir = P[c]
+
+            # 窗口宽度由局部编号、到达时刻和两侧源点共同决定
+            h = (
+                a[il] * 7
+                + a[ir] * 11
+                + dist[il] * 13
+                + dist[ir] * 17
+                + (s + 1) * 19
+                + (nxt + 1) * 23
+            )
+
+            x = 1 + (h % 3)
+            if x > c:
+                x = c
+
+            y = 1 + ((h // 3) % 3)
+            if y > g - c:
+                y = g - c
+
+            # 保留碰撞窗口之外的前缀
+            for q in P[:c - x]:
+                res.append(a[q])
+
+            # 从碰撞界面向外，比较双侧到达时刻进行锋面归并
+            li = c - 1
+            le = c - x
+            ri = c
+            re = c + y
+            step = 0
+
+            while li >= le and ri < re:
+                pl = P[li]
+                pr = P[ri]
+                dl = dist[pl]
+                dr = dist[pr]
+
+                if dl > dr:
+                    take_left = True
+                elif dl < dr:
+                    take_left = False
+                else:
+                    take_left = (
+                        ((a[pl] ^ a[pr] ^ step ^ (attempt & 1)) & 1) == 0
+                    )
+
+                if take_left:
+                    res.append(a[P[li]])
+                    li -= 1
+                else:
+                    res.append(a[P[ri]])
+                    ri += 1
+
+                step += 1
+
+            while li >= le:
+                res.append(a[P[li]])
+                li -= 1
+
+            while ri < re:
+                res.append(a[P[ri]])
+                ri += 1
+
+            # 保留碰撞窗口之外的后缀
+            for q in P[c + y:]:
+                res.append(a[q])
+
+        if len(res) != n:
+            continue
+
+        # 规范化输出并检查是否仅旋转/反向等价于输入
+        zz = 0
+        while res[zz] != 0:
+            zz += 1
+        b = res[zz:] + res[:zz]
+        if b[1] > b[-1]:
+            b = [0] + b[:0:-1]
+
+        if tuple(b) != base:
+            return tuple(b)
+
+    # 仅在极小规模或核心规则多次退化时使用；
+    # 仍只检查无向环等价性，不进行评分或局部搜索。
+    for m in range(3, n + 1):
+        cand = [a[0]] + a[2:m] + [a[1]] + a[m:]
+
+        zz = 0
+        while cand[zz] != 0:
+            zz += 1
+        b = cand[zz:] + cand[:zz]
+        if b[1] > b[-1]:
+            b = [0] + b[:0:-1]
+
+        if tuple(b) != base:
+            return tuple(b)
+
+    return tuple(a)

@@ -1,0 +1,281 @@
+[
+  {
+    "line": "mutate",
+    "number": 1,
+    "source": "",
+    "error": "empty response"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    if n < 3:\n        return tuple(tour)\n    if n == 3:\n        return tuple(tour)\n\n    def same_cycle(a, b):\n        ea = set()\n        eb = set()\n        m = len(a)\n        for i in range(m):\n            x = a[i]\n            y = a[(i + 1) % m]\n            if x > y:\n                x, y = y, x\n            ea.add((x, y))\n\n            x = b[i]\n            y = b[(i + 1) % m]\n            if x > y:\n                x, y = y, x\n            eb.add((x, y))\n        return ea == eb\n\n    def find_root(uf, x):\n        while uf[x] != x:\n            uf[x] = uf[uf[x]]\n            x = uf[x]\n        return x\n\n    original = tuple(tour)\n\n    for _attempt in range(12):\n        cut = rng.randrange(n)\n        seq = list(original[cut:] + original[:cut])\n\n        total_nodes = 2 * n - 1\n        left = [-1] * total_nodes\n        right = [-1] * total_nodes\n        lo = [0] * total_nodes\n        hi = [0] * total_nodes\n        merge_rank = [-1.0] * total_nodes\n        node_size = [1] * total_nodes\n\n        for i in range(n):\n            lo[i] = i\n            hi[i] = i\n\n        uf = list(range(n))\n        uf_size = [1] * n\n        comp_node = list(range(n))\n\n        edges = [(rng.random(), i) for i in range(n - 1)]\n        edges.sort()\n\n        next_node = n\n\n        for priority, edge_pos in edges:\n            ra = find_root(uf, edge_pos)\n            rb = find_root(uf, edge_pos + 1)\n\n            na = comp_node[ra]\n            nb = comp_node[rb]\n\n            if lo[na] < lo[nb]:\n                lc = na\n                rc = nb\n            else:\n                lc = nb\n                rc = na\n\n            nd = next_node\n            next_node += 1\n\n            left[nd] = lc\n            right[nd] = rc\n            lo[nd] = lo[lc]\n            hi[nd] = hi[rc]\n            merge_rank[nd] = priority\n            node_size[nd] = node_size[lc] + node_size[rc]\n\n            if uf_size[ra] < uf_size[rb]:\n                ra, rb = rb, ra\n\n            uf[rb] = ra\n            uf_size[ra] += uf_size[rb]\n            comp_node[ra] = nd\n\n        scale_bins = {}\n        for nd in range(n, next_node):\n            if node_size[nd] >= 3:\n                scale = node_size[nd].bit_length() - 1\n                if scale not in scale_bins:\n                    scale_bins[scale] = []\n                scale_bins[scale].append(nd)\n\n        if not scale_bins:\n            continue\n\n        scales = list(scale_bins.keys())\n        chosen_scale = scales[rng.randrange(len(scales))]\n        pool = scale_bins[chosen_scale]\n        v = pool[rng.randrange(len(pool))]\n\n        frontier = [left[v], right[v]]\n\n        internal_positions = [\n            j for j in range(len(frontier))\n            if left[frontier[j]] != -1\n        ]\n        if not internal_positions:\n            continue\n\n        j = internal_positions[rng.randrange(len(internal_positions))]\n        nd = frontier[j]\n        frontier[j:j + 1] = [left[nd], right[nd]]\n\n        limit = node_size[v].bit_length() + 2\n        if limit < 3:\n            limit = 3\n        if limit > node_size[v]:\n            limit = node_size[v]\n\n        while len(frontier) < limit:\n            internal_positions = [\n                j for j in range(len(frontier))\n                if left[frontier[j]] != -1\n            ]\n            if not internal_positions:\n                break\n\n            if rng.random() < 0.43:\n                break\n\n            rounds = 3\n            if len(internal_positions) < rounds:\n                rounds = len(internal_positions)\n\n            best_pos = -1\n            best_node = -1\n\n            for _ in range(rounds):\n                pos = internal_positions[\n                    rng.randrange(len(internal_positions))\n                ]\n                candidate_node = frontier[pos]\n                if best_node == -1 or node_size[candidate_node] > node_size[best_node]:\n                    best_node = candidate_node\n                    best_pos = pos\n\n            frontier[best_pos:best_pos + 1] = [\n                left[best_node],\n                right[best_node]\n            ]\n\n        frontier.sort(key=lambda node_id: (merge_rank[node_id], lo[node_id]))\n\n        new_arena = []\n        for node_id in frontier:\n            segment = seq[lo[node_id]:hi[node_id] + 1]\n\n            if rng.random() < 0.5:\n                segment.reverse()\n\n            if rng.random() < 0.5:\n                new_arena = segment + new_arena\n            else:\n                new_arena.extend(segment)\n\n        candidate = tuple(\n            seq[:lo[v]] + new_arena + seq[hi[v] + 1:]\n        )\n\n        if not same_cycle(candidate, original):\n            return candidate\n\n    return original\n",
+    "number": 2,
+    "error": "ValueError",
+    "detail": "forbidden attribute"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    # n=3 时只有一个无向环等价类。\n    if n == 3:\n        return tuple(tour)\n\n    # 提案图：每个顶点向环位置上相距 2 的顶点以及一个随机合法位置提案。\n    # 这里只用观察到的环次序，不使用标签之间的数值距离。\n    prop = [[] for _ in range(n)]\n    for i in range(n):\n        v = tour[i]\n        d_random = 2 + rng.randrange(n - 3)\n        for d in (2, d_random):\n            j = (i + d) % n\n            w = tour[j]\n            if w == v:\n                continue\n            if w == tour[(i - 1) % n] or w == tour[(i + 1) % n]:\n                continue\n            if w not in prop[v]:\n                prop[v].append(w)\n                prop[w].append(v)\n\n    # n>=5 时避免主路径只产生一次 2-opt 型的两个换边。\n    need_accepted = 2 if n >= 5 else 1\n    answer = None\n\n    # 有限次重新选择切口；每次内部过程本身有严格有限终止。\n    for attempt in range(10):\n        k = rng.randrange(n)\n        path = list(tour[k:]) + list(tour[:k])\n\n        # 被切断的边永久禁止重新添加。\n        a0 = path[-1]\n        b0 = path[0]\n        if a0 > b0:\n            a0, b0 = b0, a0\n        ban = {(a0, b0)}\n\n        # 已竞争成功过的内部目标不再接受新的挤出请求。\n        saturated = set()\n        accepted = 0\n\n        while True:\n            pos = {}\n            for idx in range(n):\n                pos[path[idx]] = idx\n\n            left_end = path[0]\n            right_end = path[-1]\n\n            cand_left = []\n            cand_right = []\n\n            # 左端点的目标不能是它的当前邻点，也不能是另一端点。\n            for x in prop[left_end]:\n                i = pos[x]\n                if 2 <= i <= n - 2:\n                    a = left_end\n                    b = x\n                    if a > b:\n                        a, b = b, a\n                    if (a, b) not in ban:\n                        cand_left.append((x, i))\n\n            # 右端点的目标同样不能是当前邻点或另一端点。\n            for x in prop[right_end]:\n                i = pos[x]\n                if 1 <= i <= n - 3:\n                    a = right_end\n                    b = x\n                    if a > b:\n                        a, b = b, a\n                    if (a, b) not in ban:\n                        cand_right.append((x, i))\n\n            if not cand_left and not cand_right:\n                break\n\n            if cand_left and cand_right:\n                L = cand_left[rng.randrange(len(cand_left))]\n                R = cand_right[rng.randrange(len(cand_right))]\n\n                # 竞争：同一目标，或要挤掉的边重叠。\n                conflict = (L[0] == R[0] or abs(L[1] - R[1]) <= 1)\n                if conflict:\n                    side = rng.randrange(2)\n                else:\n                    # 候选较少的端点有优先权，避免饥饿；否则随机。\n                    if len(cand_left) < len(cand_right):\n                        side = 0\n                    elif len(cand_left) > len(cand_right):\n                        side = 1\n                    else:\n                        side = rng.randrange(2)\n\n                item = L if side == 0 else R\n\n            elif cand_left:\n                side = 0\n                item = cand_left[rng.randrange(len(cand_left))]\n            else:\n                side = 1\n                item = cand_right[rng.randrange(len(cand_right))]\n\n            x, j = item\n\n            # 撞上已饱和目标：冲突闭链，结束级联并封环。\n            if x in saturated:\n                break\n\n            if side == 0:\n                # 左端点接 x，挤掉 x 朝左端点一侧的边。\n                a = path[j - 1]\n                b = path[j]\n                if a > b:\n                    a, b = b, a\n                ban.add((a, b))\n                saturated.add(x)\n                prefix = path[:j]\n                prefix.reverse()\n                path = prefix + path[j:]\n            else:\n                # 右端点接 x，挤掉 x 朝右端点一侧的边。\n                a = path[j]\n                b = path[j + 1]\n                if a > b:\n                    a, b = b, a\n                ban.add((a, b))\n                saturated.add(x)\n                path = path[:j + 1] + path[j + 1:][::-1]\n\n            accepted += 1\n\n        if accepted >= need_accepted:\n            # 最后连接两个自由端点；若它是被禁边，则这次尝试作废。\n            a = path[0]\n            b = path[-1]\n            if a > b:\n                a, b = b, a\n\n            if (a, b) not in ban:\n                old_edges = set()\n                new_edges = set()\n\n                for i in range(n):\n                    u = tour[i]\n                    v = tour[(i + 1) % n]\n                    if u > v:\n                        u, v = v, u\n                    old_edges.add((u, v))\n\n                for i in range(n):\n                    u = path[i]\n                    v = path[(i + 1) % n]\n                    if u > v:\n                        u, v = v, u\n                    new_edges.add((u, v))\n\n                # 用无向边集合判断是否只是旋转或反向等价。\n                if old_edges != new_edges:\n                    answer = tuple(path)\n                    break\n\n    # 极端退化 RNG/提案全部受阻时的确定性槽位闭链路线。\n    # 它仍按“端点旋转并挤出旧边”的同一中间表示执行。\n    if answer is None:\n        path = list(tour)\n        path = path[:2][::-1] + path[2:]\n        if n >= 5:\n            path = path[:3][::-1] + path[3:]\n        answer = tuple(path)\n\n    return answer\n",
+    "number": 3,
+    "digest": "bab94c52270838730bfd153d88abcd90c342ddcd282bb07e8063c577b264cbaf",
+    "same_edges": 0.0,
+    "inherited": 0.6705720211161388,
+    "changed": 7.8275,
+    "score": 55.08210298929731,
+    "feedback": {
+      "eil51": [
+        16.784037558685448,
+        11.26760563380281,
+        2.9634711215003335
+      ],
+      "kroA100": [
+        85.45484446950475,
+        49.34451649281084,
+        4.972223245499663
+      ],
+      "pr107": [
+        87.20064104011016,
+        52.76392117915266,
+        4.865493140000581
+      ],
+      "st70": [
+        30.888888888888886,
+        21.481481481481477,
+        3.360188208499494
+      ]
+    },
+    "signature": "320bca4944a4a150b3f1f3c913a29a62d3cb0c7658ccef920b57e110515d26e2",
+    "histogram": {
+      "16/5": 12,
+      "16/6": 11,
+      "16/7": 12,
+      "16/8": 9,
+      "16/4": 7,
+      "16/3": 5,
+      "16/9": 8,
+      "31/8": 8,
+      "31/3": 6,
+      "31/9": 25,
+      "31/7": 7,
+      "31/4": 8,
+      "31/6": 7,
+      "31/5": 3,
+      "64/8": 7,
+      "64/3": 3,
+      "64/9": 46,
+      "64/7": 4,
+      "64/6": 3,
+      "64/5": 1,
+      "101/5": 4,
+      "101/9": 43,
+      "101/4": 2,
+      "101/7": 8,
+      "101/8": 5,
+      "101/6": 1,
+      "101/3": 1
+    },
+    "nearest": "shuffle",
+    "distance": 0.5234375,
+    "exact": null,
+    "unchanged": false,
+    "validation": 33.99613400301375,
+    "sha256": "3a8d93396605c2bf9e5ad4e86a631ac9b14470bf25dbb82adef299346167a170"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    def canonical(seq):\n        s = list(seq)\n        k = s.index(0)\n        if k:\n            s = s[k:] + s[:k]\n        if n > 2 and s[1] > s[-1]:\n            s = [s[0]] + s[:0:-1]\n        return s\n\n    def edge_key(a, b):\n        if a < b:\n            return (a, b)\n        return (b, a)\n\n    C = canonical(tour)\n    if n <= 3:\n        return tuple(C)\n\n    c_next = [0] * n\n    c_edges = set()\n    for i in range(n):\n        u = C[i]\n        v = C[(i + 1) % n]\n        c_next[u] = v\n        c_edges.add(edge_key(u, v))\n\n    # Build a folded guide ring A.  The random number chooses only a\n    # global cyclic phase, not a local operation.\n    s0 = rng.randrange(n)\n    A = None\n    for shift in range(n):\n        s = (s0 + shift) % n\n        B = C[s:] + C[:s]\n        h = (n + 1) // 2\n        folded = []\n        i = 0\n        j = h\n        while i < h or j < n:\n            if i < h:\n                folded.append(B[i])\n                i += 1\n            if j < n:\n                folded.append(B[j])\n                j += 1\n        cand = canonical(folded)\n        if cand != C:\n            A = cand\n            break\n\n    if A is None:\n        folded = []\n        for i in range(0, n, 2):\n            folded.append(C[i])\n        for i in range(1, n, 2):\n            folded.append(C[i])\n        A = canonical(folded)\n\n    a_next = [0] * n\n    a_prev = [0] * n\n    for i in range(n):\n        u = A[i]\n        v = A[(i + 1) % n]\n        a_next[u] = v\n        a_prev[v] = u\n\n    # Global constraint permutation T(v) = a^{-1}(c(v)).\n    T = [0] * n\n    for v in range(n):\n        T[v] = a_prev[c_next[v]]\n\n    t_cycles = []\n    t_cid = [-1] * n\n    seen_t = [False] * n\n    for start in range(n):\n        if not seen_t[start]:\n            cid = len(t_cycles)\n            cyc = []\n            u = start\n            while not seen_t[u]:\n                seen_t[u] = True\n                t_cid[u] = cid\n                cyc.append(u)\n                u = T[u]\n            t_cycles.append(cyc)\n\n    # A selected T-cycle is useful if it contributes at least one edge\n    # absent from the original undirected ring.\n    active = []\n    for cid, cyc in enumerate(t_cycles):\n        useful = False\n        for v in cyc:\n            if edge_key(v, a_next[v]) not in c_edges:\n                useful = True\n                break\n        if useful:\n            active.append(cid)\n\n    def assemble(bits):\n        D = [0] * n\n        for v in range(n):\n            if bits[t_cid[v]]:\n                D[v] = a_next[v]\n            else:\n                D[v] = c_next[v]\n\n        seen_d = [False] * n\n        flat = []\n\n        # Each found cycle is written completely before the next one.\n        # Concatenating them cuts every component's closing edge and\n        # joins the components in series, leaving exactly one ring.\n        for start in range(n):\n            if not seen_d[start]:\n                u = start\n                while not seen_d[u]:\n                    seen_d[u] = True\n                    flat.append(u)\n                    u = D[u]\n\n        return canonical(flat)\n\n    m = len(t_cycles)\n\n    # Bounded global choices; no scoring and no local search.\n    for _ in range(6):\n        bits = [rng.randrange(2) for _ in range(m)]\n\n        selected_active = 0\n        for cid in active:\n            if bits[cid]:\n                selected_active += 1\n\n        if selected_active == 0 and active:\n            pick = active[rng.randrange(len(active))]\n            bits[pick] = 1\n        elif len(active) > 1 and selected_active == len(active):\n            pick = active[rng.randrange(len(active))]\n            bits[pick] = 0\n\n        candidate = assemble(bits)\n        if candidate != C:\n            return tuple(candidate)\n\n    # Deterministic structural fallback over single active alternating\n    # cycles, followed by the already checked distinct guide ring.\n    for cid in active:\n        bits = [0] * m\n        bits[cid] = 1\n        candidate = assemble(bits)\n        if candidate != C:\n            return tuple(candidate)\n\n    return tuple(A)\n",
+    "number": 4,
+    "digest": "e6e0d163e0b8a8bf39a584fe1b88cf096cfc8b7c8bd81c789636e744bbefe017",
+    "same_edges": 0.0,
+    "inherited": 0.32168778280542987,
+    "changed": 35.625,
+    "score": 69.83823181409275,
+    "feedback": {
+      "eil51": [
+        22.887323943661976,
+        17.370892018779337,
+        1.5611968200000774
+      ],
+      "kroA100": [
+        109.03345550230242,
+        72.9231275256085,
+        2.3416346605008584
+      ],
+      "pr107": [
+        94.54325892151773,
+        60.10653906056024,
+        2.6730618695000885
+      ],
+      "st70": [
+        52.888888888888886,
+        43.48148148148148,
+        1.902459965000162
+      ]
+    },
+    "signature": "a92cafe58b9d7d57add9f4578ca05f6c9f595f9a658a8a5a603d237a925ff8c9",
+    "histogram": {
+      "16/9": 52,
+      "16/5": 12,
+      "31/9": 64,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.046875,
+    "exact": null,
+    "unchanged": false,
+    "validation": 44.14217740658209
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    base = list(tour)\n\n    if n <= 3:\n        return tuple(tour)\n\n    def rand_below(k):\n        return int(rng.random() * k)\n\n    def same_ring(a, b):\n        # a, b are permutations; compare up to rotation and reversal.\n        idx = -1\n        for i in range(n):\n            if a[i] == b[0]:\n                idx = i\n                break\n        if idx < 0:\n            return False\n\n        forward = True\n        for k in range(n):\n            if b[k] != a[(idx + k) % n]:\n                forward = False\n                break\n        if forward:\n            return True\n\n        backward = True\n        for k in range(n):\n            if b[k] != a[(idx - k) % n]:\n                backward = False\n                break\n        return backward\n\n    def is_coprime(a, b):\n        while b:\n            a, b = b, a % b\n        return a == 1\n\n    arr = list(tour)\n\n    # Number of seeds.  Every interval between consecutive seeds is at\n    # least two positional steps, so every seed has a nonempty wave gap.\n    cap = n // 2\n    if cap < 2:\n        return tuple(tour)\n\n    if cap == 2:\n        seed_count = 2\n    else:\n        choices = cap - 2\n        if choices > 4:\n            choices = 4\n        seed_count = 3 + rand_below(choices)\n\n    gaps = [2] * seed_count\n    remaining_gap = n - 2 * seed_count\n\n    for i in range(seed_count - 1):\n        if remaining_gap > 0:\n            add = rand_below(remaining_gap + 1)\n            gaps[i] += add\n            remaining_gap -= add\n    gaps[seed_count - 1] += remaining_gap\n\n    start = rand_below(n)\n    seeds = []\n    pos = start\n    for g in gaps:\n        seeds.append(pos)\n        pos = (pos + g) % n\n\n    owner = [-1] * n\n    birth = [-1] * n\n    parent = [-1] * n\n\n    for sid, p in enumerate(seeds):\n        owner[p] = sid\n        birth[p] = 0\n        parent[p] = -1\n\n    front = seeds[:]\n    remaining = n - seed_count\n    events = []\n    round_no = 1\n\n    # Synchronous control-plane propagation.  Payload rotations occur only\n    # after all claims of the round have been decided.\n    while remaining > 0 and front:\n        proposals = {}\n\n        for p in front:\n            op = owner[p]\n\n            left = (p - 1) % n\n            if owner[left] == -1:\n                if left in proposals:\n                    proposals[left].append((op, p))\n                else:\n                    proposals[left] = [(op, p)]\n\n            right = (p + 1) % n\n            if right != left and owner[right] == -1:\n                if right in proposals:\n                    proposals[right].append((op, p))\n                else:\n                    proposals[right] = [(op, p)]\n\n        if not proposals:\n            break\n\n        new_front = []\n        collided = False\n        tie_count = 0\n\n        # Deterministic local tie resolution: lexicographically smallest\n        # (owner, parent-position).  No payload label is consulted.\n        for q, cand in proposals.items():\n            first_owner = cand[0][0]\n            best = cand[0]\n            different_owner = False\n\n            for c in cand[1:]:\n                if c[0] != first_owner:\n                    different_owner = True\n                if (c[0], c[1]) < (best[0], best[1]):\n                    best = c\n\n            if different_owner:\n                collided = True\n                tie_count += 1\n\n            owner[q] = best[0]\n            birth[q] = round_no\n            parent[q] = best[1]\n            new_front.append(q)\n            remaining -= 1\n\n        # Also detect edge-centered collisions: two fronts become adjacent\n        # in the same round, or a new cell touches a different-owner cell\n        # born one round earlier.\n        for q in new_front:\n            left = (q - 1) % n\n            right = (q + 1) % n\n\n            if (owner[left] != -1 and owner[left] != owner[q] and\n                    (birth[left] == round_no or birth[left] == round_no - 1)):\n                collided = True\n\n            if (owner[right] != -1 and owner[right] != owner[q] and\n                    (birth[right] == round_no or birth[right] == round_no - 1)):\n                collided = True\n\n        if collided:\n            participants = front + new_front\n\n            if len(participants) >= 3:\n                # Control-state ordering, not cyclic interval ordering.\n                participants.sort(key=lambda p: (birth[p], owner[p], p))\n                k = len(participants)\n\n                total_owner = 0\n                total_birth = 0\n                for p in participants:\n                    total_owner += owner[p]\n                    total_birth += birth[p]\n\n                raw = (round_no * 7 + tie_count * 5 +\n                       total_owner * 3 + total_birth + start)\n                step = 1 + raw % (k - 1)\n\n                while not is_coprime(step, k):\n                    step += 1\n                    if step >= k:\n                        step = 1\n\n                if (round_no + len(new_front)) & 1:\n                    step = k - step\n\n                old_values = [arr[p] for p in participants]\n                for idx, p in enumerate(participants):\n                    arr[p] = old_values[(idx + step) % k]\n\n                events.append(participants[:])\n\n        front = new_front\n        round_no += 1\n\n    # Degenerate symmetry guard: if the result is only a rotation or reversal\n    # of the input, try another coprime rotor on an already triggered event,\n    # using the same wave-selected participant set.\n    if same_ring(base, arr):\n        fixed = False\n\n        for ev in reversed(events):\n            k = len(ev)\n            if k < 3:\n                continue\n\n            for st in range(1, k):\n                if not is_coprime(st, k):\n                    continue\n\n                trial = arr[:]\n                old_values = [arr[p] for p in ev]\n                for idx, p in enumerate(ev):\n                    trial[p] = old_values[(idx + st) % k]\n\n                if not same_ring(base, trial):\n                    arr = trial\n                    fixed = True\n                    break\n\n            if fixed:\n                break\n\n        if not fixed:\n            # Last-resort degenerate handling still uses only wave-collision\n            # participants: rotate one three-point sub-front.\n            for ev in events:\n                if len(ev) < 3:\n                    continue\n\n                sub_sets = (ev[:3], ev[-3:])\n                for sub in sub_sets:\n                    trial = arr[:]\n                    old_values = [arr[p] for p in sub]\n                    for idx, p in enumerate(sub):\n                        trial[p] = old_values[(idx + 1) % 3]\n\n                    if not same_ring(base, trial):\n                        arr = trial\n                        fixed = True\n                        break\n\n                if fixed:\n                    break\n\n    return tuple(arr)\n",
+    "number": 5,
+    "digest": "c7a697f84c109c5b94557b2c48fffc23637f29f2b36a72dd2eb43032b80addab",
+    "same_edges": 0.0,
+    "inherited": 0.5268095776772248,
+    "changed": 17.0825,
+    "score": 81.32270490212339,
+    "feedback": {
+      "eil51": [
+        28.521126760563376,
+        23.004694835680738,
+        2.1367776394999964
+      ],
+      "kroA100": [
+        95.55023024151865,
+        59.43990226482474,
+        3.199367306999193
+      ],
+      "pr107": [
+        156.18242556937452,
+        121.74570570841702,
+        3.088970136500393
+      ],
+      "st70": [
+        45.03703703703704,
+        35.62962962962963,
+        2.229541653000524
+      ]
+    },
+    "signature": "23264a1c8f76becbc1a8a316e3892a8df1027e4148fc7cdb6156e17f1e325737",
+    "histogram": {
+      "16/9": 60,
+      "16/6": 1,
+      "16/8": 3,
+      "31/9": 63,
+      "31/6": 1,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.01953125,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    def equivalent(a, b):\n        p = 0\n        first = b[0]\n        while a[p] != first:\n            p += 1\n\n        ok = True\n        for i in range(n):\n            if a[(p + i) % n] != b[i]:\n                ok = False\n                break\n        if ok:\n            return True\n\n        for i in range(n):\n            if a[(p - i) % n] != b[i]:\n                return False\n        return True\n\n    def split_balanced(seq, k):\n        length = len(seq)\n        base = length // k\n        extra = length % k\n        lens = [base] * k\n\n        off = rng.randrange(k)\n        for t in range(extra):\n            lens[(off + t) % k] += 1\n\n        parts = []\n        pos = 0\n        for q in lens:\n            parts.append(seq[pos:pos + q])\n            pos += q\n        return parts\n\n    def merge_paths(a, b, weave):\n        la = len(a)\n        lb = len(b)\n\n        if not weave:\n            return a + b\n\n        # 端口朝向；反转整条路径不改变其内部无向邻接。\n        if rng.randrange(2):\n            a = a[::-1]\n        if rng.randrange(2):\n            b = b[::-1]\n\n        # 交替段数随组规模只作对数增长。\n        cap = min(\n            2 * min(la, lb) + 1,\n            2 + (la + lb).bit_length()\n        )\n\n        u = rng.random()\n        r = 2 + int((u * u) * (cap - 1))\n        if r < 3:\n            r = 3\n        if r > cap:\n            r = cap\n\n        pref = rng.randrange(2)\n        chosen_r = 0\n        chosen_start = 0\n\n        rr = r\n        while rr >= 3 and chosen_r == 0:\n            for st in (pref, 1 - pref):\n                if st == 0:\n                    count_a = (rr + 1) // 2\n                    count_b = rr // 2\n                else:\n                    count_b = (rr + 1) // 2\n                    count_a = rr // 2\n\n                if (count_a >= 1 and count_b >= 1 and\n                        count_a <= la and count_b <= lb):\n                    chosen_r = rr\n                    chosen_start = st\n                    break\n            rr -= 1\n\n        if chosen_r == 0:\n            # 活动合并只选两个长度至少为 2 的组，正常不会走到这里。\n            return a + b\n\n        if chosen_start == 0:\n            count_a = (chosen_r + 1) // 2\n            count_b = chosen_r // 2\n        else:\n            count_b = (chosen_r + 1) // 2\n            count_a = chosen_r // 2\n\n        parts_a = split_balanced(a, count_a)\n        parts_b = split_balanced(b, count_b)\n\n        out = []\n        ia = 0\n        ib = 0\n        for j in range(chosen_r):\n            if chosen_start == 0:\n                take_a = (j % 2 == 0)\n            else:\n                take_a = (j % 2 == 1)\n\n            if take_a:\n                out.extend(parts_a[ia])\n                ia += 1\n            else:\n                out.extend(parts_b[ib])\n                ib += 1\n\n        return out\n\n    # 预先计算在哪些合并层中，存在两个长度都至少为 2 的相邻组。\n    sizes = [1] * n\n    feasible_rounds = []\n    round_index = 0\n\n    while len(sizes) > 1:\n        next_sizes = []\n        has_feasible_pair = False\n        i = 0\n        m = len(sizes)\n\n        while i + 1 < m:\n            if sizes[i] >= 2 and sizes[i + 1] >= 2:\n                has_feasible_pair = True\n            next_sizes.append(sizes[i] + sizes[i + 1])\n            i += 2\n\n        if i < m:\n            next_sizes.append(sizes[i])\n\n        if has_feasible_pair:\n            feasible_rounds.append(round_index)\n\n        sizes = next_sizes\n        round_index += 1\n\n    last_valid = tuple(tour)\n\n    # 仅排除旋转/反向等价，不做任何质量评价或局部搜索。\n    for attempt in range(8):\n        start = rng.randrange(n)\n        if rng.randrange(2) == 0:\n            step = 1\n        else:\n            step = -1\n\n        groups = [\n            [tour[(start + step * i) % n]]\n            for i in range(n)\n        ]\n\n        active_rounds = set()\n        if feasible_rounds:\n            pick1 = rng.randrange(len(feasible_rounds))\n            active_rounds.add(feasible_rounds[pick1])\n\n            if len(feasible_rounds) >= 2:\n                pick2 = rng.randrange(len(feasible_rounds) - 1)\n                if pick2 >= pick1:\n                    pick2 += 1\n                active_rounds.add(feasible_rounds[pick2])\n\n        current_round = 0\n\n        while len(groups) > 1:\n            m = len(groups)\n            pair_count = m // 2\n\n            candidates = []\n            for j in range(pair_count):\n                if (len(groups[2 * j]) >= 2 and\n                        len(groups[2 * j + 1]) >= 2):\n                    candidates.append(j)\n\n            target_pair = -1\n            if current_round in active_rounds and candidates:\n                target_pair = candidates[rng.randrange(len(candidates))]\n\n            new_groups = []\n            for j in range(pair_count):\n                merged = merge_paths(\n                    groups[2 * j],\n                    groups[2 * j + 1],\n                    j == target_pair\n                )\n                new_groups.append(merged)\n\n            if m % 2 == 1:\n                new_groups.append(groups[-1])\n\n            groups = new_groups\n            current_round += 1\n\n        result = tuple(groups[0])\n        last_valid = result\n\n        if not equivalent(tour, result):\n            return result\n\n    return last_valid\n",
+    "number": 6,
+    "error": "ValueError",
+    "detail": "forbidden attribute"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    t = tuple(tour)\n\n    # 三环只有一个无向等价类，无法产生不等价结果。\n    if n == 3:\n        return t\n\n    # 在位边之间做局部竞争：严格局部极大者成为断点。\n    # 第二项仅用于在随机数相等时给出唯一总序。\n    edge_key = [(rng.random(), i) for i in range(n)]\n    cut = [False] * n\n    cut_count = 0\n\n    for i in range(n):\n        if (edge_key[i] > edge_key[(i - 1) % n] and\n                edge_key[i] > edge_key[(i + 1) % n]):\n            cut[i] = True\n            cut_count += 1\n\n    # 至少需要两个断点；若只有一个局部极大，补选一个不相邻者。\n    while cut_count < 2:\n        only = -1\n        for i in range(n):\n            if cut[i]:\n                only = i\n                break\n\n        pick = -1\n        for i in range(n):\n            if cut[i]:\n                continue\n            if only >= 0:\n                d = (i - only) % n\n                if d == 1 or d == n - 1:\n                    continue\n            if pick < 0 or edge_key[i] > edge_key[pick]:\n                pick = i\n\n        # 理论上 n >= 4 时总能找到；这里保留放宽回退。\n        if pick < 0:\n            for i in range(n):\n                if (not cut[i]) and (pick < 0 or edge_key[i] > edge_key[pick]):\n                    pick = i\n\n        if pick < 0:\n            break\n\n        cut[pick] = True\n        cut_count += 1\n\n    # 原环邻接、保留边邻接和并查集。\n    old_nei = [[] for _ in range(n)]\n    adj = [[] for _ in range(n)]\n    parent = list(range(n))\n    size = [1] * n\n\n    for i in range(n):\n        u = t[i]\n        v = t[(i + 1) % n]\n\n        old_nei[u].append(v)\n        old_nei[v].append(u)\n\n        if not cut[i]:\n            adj[u].append(v)\n            adj[v].append(u)\n\n            ru = u\n            while parent[ru] != ru:\n                parent[ru] = parent[parent[ru]]\n                ru = parent[ru]\n\n            rv = v\n            while parent[rv] != rv:\n                parent[rv] = parent[parent[rv]]\n                rv = parent[rv]\n\n            if ru != rv:\n                if size[ru] < size[rv]:\n                    parent[ru] = rv\n                    size[rv] += size[ru]\n                else:\n                    parent[rv] = ru\n                    size[ru] += size[rv]\n\n    # 每个顶点缺多少个半边槽位，就生成多少个自由半边。\n    stub_vertex = []\n    for v in range(n):\n        need = 2 - len(adj[v])\n        for _ in range(need):\n            stub_vertex.append(v)\n\n    stub_count = len(stub_vertex)\n\n    # 自由半边的全局优先序。\n    stub_key = [(rng.random(), q) for q in range(stub_count)]\n    ranked = [(stub_key[q], q) for q in range(stub_count)]\n    ranked.sort(reverse=True)\n    order = [q for _, q in ranked]\n\n    # 用双链表维持仍活动的半边，表头始终为最高优先者。\n    prev_stub = [-1] * stub_count\n    next_stub = [-1] * stub_count\n\n    for pos in range(stub_count):\n        q = order[pos]\n        if pos > 0:\n            prev_stub[q] = order[pos - 1]\n        if pos + 1 < stub_count:\n            next_stub[q] = order[pos + 1]\n\n    head = order[0] if order else -1\n    remaining_components = cut_count\n    merge_step = 0\n\n    while remaining_components > 1:\n        a = head\n        va = stub_vertex[a]\n\n        ra = va\n        while parent[ra] != ra:\n            parent[ra] = parent[parent[ra]]\n            ra = parent[ra]\n\n        b = -1\n        rb = -1\n        cand = next_stub[a]\n\n        # 找最高优先、且不属同一路径的自由半边。\n        # 第一次合并否决原环已有邻接，保证至少引入一条新弦。\n        while cand != -1:\n            vc = stub_vertex[cand]\n\n            rc = vc\n            while parent[rc] != rc:\n                parent[rc] = parent[parent[rc]]\n                rc = parent[rc]\n\n            ok = (rc != ra)\n\n            if ok and merge_step == 0:\n                if vc == old_nei[va][0] or vc == old_nei[va][1]:\n                    ok = False\n\n            if ok:\n                b = cand\n                rb = rc\n                break\n\n            cand = next_stub[cand]\n\n        # 理论上不会触发；若触发则只取消第一次的原邻接否决。\n        if b == -1:\n            cand = next_stub[a]\n            while cand != -1:\n                vc = stub_vertex[cand]\n\n                rc = vc\n                while parent[rc] != rc:\n                    parent[rc] = parent[parent[rc]]\n                    rc = parent[rc]\n\n                if rc != ra:\n                    b = cand\n                    rb = rc\n                    break\n\n                cand = next_stub[cand]\n\n        if b == -1:\n            return t\n\n        vb = stub_vertex[b]\n\n        # 从活动链表中删除 a。\n        pa = prev_stub[a]\n        na = next_stub[a]\n        if pa != -1:\n            next_stub[pa] = na\n        else:\n            head = na\n        if na != -1:\n            prev_stub[na] = pa\n\n        # 再删除 b；即使 a、b 相邻也成立。\n        pb = prev_stub[b]\n        nb = next_stub[b]\n        if pb != -1:\n            next_stub[pb] = nb\n        else:\n            head = nb\n        if nb != -1:\n            prev_stub[nb] = pb\n\n        prev_stub[a] = -1\n        next_stub[a] = -1\n        prev_stub[b] = -1\n        next_stub[b] = -1\n\n        # 加入连接两条不同路径的新边。\n        adj[va].append(vb)\n        adj[vb].append(va)\n\n        # 合并两个分量。\n        if size[ra] < size[rb]:\n            parent[ra] = rb\n            size[rb] += size[ra]\n        else:\n            parent[rb] = ra\n            size[ra] += size[rb]\n\n        remaining_components -= 1\n        merge_step += 1\n\n    # 只剩一条路径，闭合其两个自由端，得到唯一的大环。\n    a = head\n    b = next_stub[a]\n    if a != -1 and b != -1:\n        va = stub_vertex[a]\n        vb = stub_vertex[b]\n        adj[va].append(vb)\n        adj[vb].append(va)\n\n    # 从一个顶点沿二正则连通图走完整个环。\n    seq = [0]\n    previous = -1\n    current = 0\n\n    for _ in range(n - 1):\n        neighbours = adj[current]\n        if neighbours[0] != previous:\n            nxt = neighbours[0]\n        else:\n            nxt = neighbours[1]\n\n        seq.append(nxt)\n        previous, current = current, nxt\n\n    return tuple(seq)\n",
+    "number": 7,
+    "digest": "59f889d2eea9822a140e5ebe16ea6fdbad0c40541506288a115f00f967e1e9a9",
+    "same_edges": 0.0,
+    "inherited": 0.6328838612368024,
+    "changed": 16.295,
+    "score": 80.68237643512757,
+    "feedback": {
+      "eil51": [
+        20.892018779342713,
+        15.375586854460076,
+        2.040985318500134
+      ],
+      "kroA100": [
+        110.02255427121513,
+        73.91222629452122,
+        3.1414150025002527
+      ],
+      "pr107": [
+        144.55567343069316,
+        110.11895356973567,
+        2.9886583479992623
+      ],
+      "st70": [
+        47.25925925925927,
+        37.85185185185186,
+        2.6323127244995703
+      ]
+    },
+    "signature": "f38232babebe42f5e7ec076bf4b876b58ee951b435e2f242f42fb83aee3141b8",
+    "histogram": {
+      "16/3": 5,
+      "16/4": 17,
+      "16/6": 13,
+      "16/7": 5,
+      "16/5": 21,
+      "16/2": 3,
+      "31/9": 55,
+      "31/7": 4,
+      "31/8": 4,
+      "31/5": 1,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.28515625,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    if n == 3:\n        return tuple(tour)\n\n    t = list(tour)\n    pos = [0] * n\n    for i in range(n):\n        pos[tour[i]] = i\n\n    for _ in range(12):\n        prior = []\n        for i in range(n):\n            prior.append((rng.randrange(1 << 30), i))\n\n        cuts = []\n        for i in range(n):\n            if (prior[i] > prior[(i - 1) % n] and\n                    prior[i] > prior[(i + 1) % n]):\n                cuts.append(i)\n\n        cutset = set(cuts)\n        if len(cuts) < 3:\n            order = sorted(range(n), key=lambda z: prior[z], reverse=True)\n\n            for i in order:\n                if len(cuts) >= 3:\n                    break\n                if i in cutset:\n                    continue\n                if (((i - 1) % n) not in cutset and\n                        ((i + 1) % n) not in cutset):\n                    cuts.append(i)\n                    cutset.add(i)\n\n            for i in order:\n                if len(cuts) >= 3:\n                    break\n                if i not in cutset:\n                    cuts.append(i)\n                    cutset.add(i)\n\n        cuts.sort()\n        k = len(cuts)\n\n        strides = []\n        for cand_d in range(2, k):\n            a = cand_d\n            b = k\n            while b != 0:\n                a, b = b, a % b\n            if a == 1:\n                strides.append(cand_d)\n\n        if not strides:\n            continue\n\n        d = strides[rng.randrange(len(strides))]\n\n        blocks = []\n        for j in range(k):\n            start = (cuts[j] + 1) % n\n            end = cuts[(j + 1) % k]\n            block = []\n            p = start\n            while True:\n                block.append(t[p])\n                if p == end:\n                    break\n                p = (p + 1) % n\n            blocks.append(block)\n\n        out = []\n        idx = 0\n        for _j in range(k):\n            out.extend(blocks[idx])\n            idx = (idx + d) % k\n\n        same = True\n        for i in range(n):\n            u = out[i]\n            v = out[(i + 1) % n]\n            delta = (pos[v] - pos[u]) % n\n            if delta != 1 and delta != n - 1:\n                same = False\n                break\n\n        if not same:\n            return tuple(out)\n\n    cuts = [0, 1, 2]\n    k = 3\n    d = 2\n\n    blocks = []\n    for j in range(k):\n        start = (cuts[j] + 1) % n\n        end = cuts[(j + 1) % k]\n        block = []\n        p = start\n        while True:\n            block.append(t[p])\n            if p == end:\n                break\n            p = (p + 1) % n\n        blocks.append(block)\n\n    out = []\n    idx = 0\n    for _j in range(k):\n        out.extend(blocks[idx])\n        idx = (idx + d) % k\n\n    return tuple(out)\n",
+    "number": 8,
+    "digest": "394e35dc63381ffa4368cf88b9bac9e072719c7ebbb3cd904b787d1ab88ed21c",
+    "same_edges": 0.0,
+    "inherited": 0.6241108597285068,
+    "changed": 16.43,
+    "score": 82.38130257577764,
+    "feedback": {
+      "eil51": [
+        26.1737089201878,
+        20.65727699530516,
+        1.7331622660003632
+      ],
+      "kroA100": [
+        107.51339159853397,
+        71.40306362184006,
+        2.5671000814991203
+      ],
+      "pr107": [
+        144.28255422883325,
+        109.84583436787575,
+        3.010177740500694
+      ],
+      "st70": [
+        51.55555555555556,
+        42.14814814814815,
+        2.137373288499475
+      ]
+    },
+    "signature": "77d987b87ae0f19a2a9b83e1b574e16c95bf24bbecf335d5c49696326ee67f15",
+    "histogram": {
+      "16/5": 29,
+      "16/6": 22,
+      "16/7": 3,
+      "16/4": 9,
+      "16/3": 1,
+      "31/9": 59,
+      "31/8": 4,
+      "31/7": 1,
+      "64/9": 64,
+      "101/9": 64
+    },
+    "nearest": "shuffle",
+    "distance": 0.26953125,
+    "exact": null,
+    "unchanged": false
+  }
+]

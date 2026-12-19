@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "采用“对称规范化多弧重接变异”（SCMAR）。其规则如下：\n\n1. 先把输入环规范化：从顶点 `0` 开始，并在两个方向中选择第二个顶点编号较小的方向，以消除旋转、反向造成的表示冗余。这里只用编号做规范化，不赋予编号任何几何意义。\n2. 对 `n>=4`，沿当前环随机选 3 个或 4 个不同切点，把环分成同样数量的非空连续弧段。弧段内部的邻接完全保留；反向一个弧段不会破坏无向意义下的内部邻接。\n3. 随机置换这些弧段的顺序，并独立随机决定是否反向各弧段，然后首尾拼接成新环。该操作只重接弧段端点附近的边，因而保留大部分原有邻接，同时引入新连接。\n4. 对新环重新做对称规范化；若与原环等价，则重抽。若若干次仍退化，则使用确定性的“交换规范环第 1、2 个位置”作为后备；对 `n>=4` 它必然改变无向边集。\n5. 不访问边权、不评分、不做局部改进；重抽只用于排除旋转/反向等价，不做寻优。\n\n与已知机制的关系：3 切点模式包含并泛化了常见的 3-opt/反向重接思想；4 切点模式是 double-bridge/弧段交换与逐段定向随机的结合；对连续弧段的保留也类似 Or-opt 或 segment transposition。创新点主要在于把多弧段置换、逐弧段随机定向、无向环规范化以及等价输出拒绝统一为一个无权重、无状态的变异算子。\n\n反例与退化条件：`n=3` 时所有排列都属于同一条无向三角形环，不可能产生非等价输出；`n=4` 时等价环只有 3 类，本函数保证不返回当前环的等价类，但无外部状态，不能保证与历史上其他调用产生的环不同。若传入的 `rng` 极端退化，随机尝试可能总是退化回原环，后备交换仍保证 `n>=4` 时返回不同环。由于不知道边权，若“有价值”的邻接恰好位于切点处，仍可能被破坏；算子只能概率性地保留多数内部弧段。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # 规范化输入环：从 0 开始，并选择第二个顶点较小的方向。\n    a = list(tour)\n    p = a.index(0)\n    f = a[p:] + a[:p]\n    r = f[:1] + f[:0:-1]\n    if f[1] < r[1]:\n        base_list = f\n    else:\n        base_list = r\n    base = tuple(base_list)\n\n    # n == 3 时无向环只有一个等价类。\n    if n == 3:\n        return base\n\n    b = base_list\n\n    # 仅用于排除与原环等价的随机重接，不进行任何评分或局部搜索。\n    for _ in range(16):\n        # n 较小时只用 3 段，避免保留的邻接过少。\n        if n >= 7 and rng.randrange(2) == 0:\n            m = 4\n        else:\n            m = 3\n\n        # 无放回选 m 个切点位置；不依赖拒绝循环，退化 rng 下也不会死循环。\n        pool = list(range(n))\n        cuts = []\n        for __ in range(m):\n            j = rng.randrange(len(pool))\n            cuts.append(pool.pop(j))\n        cuts.sort()\n\n        # 按切点切出 m 个首尾相接的连续弧段。\n        segs = []\n        for i in range(m):\n            start = cuts[i]\n            if i + 1 < m:\n                end = cuts[i + 1]\n                seg = b[start:end]\n            else:\n                end = cuts[0] + n\n                if end <= n:\n                    seg = b[start:end]\n                else:\n                    seg = b[start:] + b[:end - n]\n            segs.append(seg)\n\n        # Fisher-Yates 随机置换弧段顺序。\n        order = list(range(m))\n        for i in range(m - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        # 独立随机决定每个弧段是否反向，然后拼成新环。\n        cand_list = []\n        for idx in order:\n            seg = segs[idx]\n            if len(seg) > 1 and rng.randrange(2) == 1:\n                seg = seg[::-1]\n            cand_list.extend(seg)\n\n        # 规范化候选环。\n        c = list(cand_list)\n        p = c.index(0)\n        f = c[p:] + c[:p]\n        r = f[:1] + f[:0:-1]\n        if f[1] < r[1]:\n            cand = tuple(f)\n        else:\n            cand = tuple(r)\n\n        if cand != base:\n            return cand\n\n    # 后备：交换规范环中第 1、2 个位置。\n    # 对 n >= 4，这会改变包含顶点 0 的边，故不可能与原环等价。\n    fb = list(base)\n    fb[1], fb[2] = fb[2], fb[1]\n\n    p = fb.index(0)\n    f = fb[p:] + fb[:p]\n    r = f[:1] + f[:0:-1]\n    if f[1] < r[1]:\n        return tuple(f)\n    return tuple(r)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 12473,
+    "prompt_tokens": 203,
+    "total_tokens": 12676,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 11227,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 58.52472968499933,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

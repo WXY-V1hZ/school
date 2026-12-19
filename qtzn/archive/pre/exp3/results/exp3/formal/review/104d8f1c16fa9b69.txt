@@ -1,0 +1,52 @@
+def mutate(tour, rng):
+    n = len(tour)
+    a = list(tour)
+
+    i = a.index(0)
+    a = a[i:] + a[:i]
+    r = [a[0]] + a[:0:-1]
+    if r < a:
+        a = r
+
+    if n == 3:
+        return tuple(a)
+
+    start = rng.randrange(n)
+    rot = a[start:] + a[:start]
+
+    l0 = 1 + rng.randrange(n - 3)
+    rem = n - l0
+    l1 = 1 + rng.randrange(rem - 2)
+    rem -= l1
+    l2 = 1 + rng.randrange(rem - 1)
+
+    p0 = l0
+    p1 = p0 + l1
+    p2 = p1 + l2
+
+    A = rot[:p0]
+    B = rot[p0:p1]
+    C = rot[p1:p2]
+    D = rot[p2:]
+
+    if rng.randrange(2) == 0:
+        b = A + C + B + D
+    else:
+        b = A + C + D + B
+
+    i = b.index(0)
+    b = b[i:] + b[:i]
+    r = [b[0]] + b[:0:-1]
+    if r < b:
+        b = r
+
+    if b == a:
+        b = a[:]
+        b[1], b[2] = b[2], b[1]
+        i = b.index(0)
+        b = b[i:] + b[:i]
+        r = [b[0]] + b[:0:-1]
+        if r < b:
+            b = r
+
+    return tuple(b)

@@ -1,0 +1,240 @@
+def mutate(tour, rng):
+    n = len(tour)
+    t = tuple(tour)
+
+    # 三环只有一个无向等价类，无法产生不等价结果。
+    if n == 3:
+        return t
+
+    # 在位边之间做局部竞争：严格局部极大者成为断点。
+    # 第二项仅用于在随机数相等时给出唯一总序。
+    edge_key = [(rng.random(), i) for i in range(n)]
+    cut = [False] * n
+    cut_count = 0
+
+    for i in range(n):
+        if (edge_key[i] > edge_key[(i - 1) % n] and
+                edge_key[i] > edge_key[(i + 1) % n]):
+            cut[i] = True
+            cut_count += 1
+
+    # 至少需要两个断点；若只有一个局部极大，补选一个不相邻者。
+    while cut_count < 2:
+        only = -1
+        for i in range(n):
+            if cut[i]:
+                only = i
+                break
+
+        pick = -1
+        for i in range(n):
+            if cut[i]:
+                continue
+            if only >= 0:
+                d = (i - only) % n
+                if d == 1 or d == n - 1:
+                    continue
+            if pick < 0 or edge_key[i] > edge_key[pick]:
+                pick = i
+
+        # 理论上 n >= 4 时总能找到；这里保留放宽回退。
+        if pick < 0:
+            for i in range(n):
+                if (not cut[i]) and (pick < 0 or edge_key[i] > edge_key[pick]):
+                    pick = i
+
+        if pick < 0:
+            break
+
+        cut[pick] = True
+        cut_count += 1
+
+    # 原环邻接、保留边邻接和并查集。
+    old_nei = [[] for _ in range(n)]
+    adj = [[] for _ in range(n)]
+    parent = list(range(n))
+    size = [1] * n
+
+    for i in range(n):
+        u = t[i]
+        v = t[(i + 1) % n]
+
+        old_nei[u].append(v)
+        old_nei[v].append(u)
+
+        if not cut[i]:
+            adj[u].append(v)
+            adj[v].append(u)
+
+            ru = u
+            while parent[ru] != ru:
+                parent[ru] = parent[parent[ru]]
+                ru = parent[ru]
+
+            rv = v
+            while parent[rv] != rv:
+                parent[rv] = parent[parent[rv]]
+                rv = parent[rv]
+
+            if ru != rv:
+                if size[ru] < size[rv]:
+                    parent[ru] = rv
+                    size[rv] += size[ru]
+                else:
+                    parent[rv] = ru
+                    size[ru] += size[rv]
+
+    # 每个顶点缺多少个半边槽位，就生成多少个自由半边。
+    stub_vertex = []
+    for v in range(n):
+        need = 2 - len(adj[v])
+        for _ in range(need):
+            stub_vertex.append(v)
+
+    stub_count = len(stub_vertex)
+
+    # 自由半边的全局优先序。
+    stub_key = [(rng.random(), q) for q in range(stub_count)]
+    ranked = [(stub_key[q], q) for q in range(stub_count)]
+    ranked.sort(reverse=True)
+    order = [q for _, q in ranked]
+
+    # 用双链表维持仍活动的半边，表头始终为最高优先者。
+    prev_stub = [-1] * stub_count
+    next_stub = [-1] * stub_count
+
+    for pos in range(stub_count):
+        q = order[pos]
+        if pos > 0:
+            prev_stub[q] = order[pos - 1]
+        if pos + 1 < stub_count:
+            next_stub[q] = order[pos + 1]
+
+    head = order[0] if order else -1
+    remaining_components = cut_count
+    merge_step = 0
+
+    while remaining_components > 1:
+        a = head
+        va = stub_vertex[a]
+
+        ra = va
+        while parent[ra] != ra:
+            parent[ra] = parent[parent[ra]]
+            ra = parent[ra]
+
+        b = -1
+        rb = -1
+        cand = next_stub[a]
+
+        # 找最高优先、且不属同一路径的自由半边。
+        # 第一次合并否决原环已有邻接，保证至少引入一条新弦。
+        while cand != -1:
+            vc = stub_vertex[cand]
+
+            rc = vc
+            while parent[rc] != rc:
+                parent[rc] = parent[parent[rc]]
+                rc = parent[rc]
+
+            ok = (rc != ra)
+
+            if ok and merge_step == 0:
+                if vc == old_nei[va][0] or vc == old_nei[va][1]:
+                    ok = False
+
+            if ok:
+                b = cand
+                rb = rc
+                break
+
+            cand = next_stub[cand]
+
+        # 理论上不会触发；若触发则只取消第一次的原邻接否决。
+        if b == -1:
+            cand = next_stub[a]
+            while cand != -1:
+                vc = stub_vertex[cand]
+
+                rc = vc
+                while parent[rc] != rc:
+                    parent[rc] = parent[parent[rc]]
+                    rc = parent[rc]
+
+                if rc != ra:
+                    b = cand
+                    rb = rc
+                    break
+
+                cand = next_stub[cand]
+
+        if b == -1:
+            return t
+
+        vb = stub_vertex[b]
+
+        # 从活动链表中删除 a。
+        pa = prev_stub[a]
+        na = next_stub[a]
+        if pa != -1:
+            next_stub[pa] = na
+        else:
+            head = na
+        if na != -1:
+            prev_stub[na] = pa
+
+        # 再删除 b；即使 a、b 相邻也成立。
+        pb = prev_stub[b]
+        nb = next_stub[b]
+        if pb != -1:
+            next_stub[pb] = nb
+        else:
+            head = nb
+        if nb != -1:
+            prev_stub[nb] = pb
+
+        prev_stub[a] = -1
+        next_stub[a] = -1
+        prev_stub[b] = -1
+        next_stub[b] = -1
+
+        # 加入连接两条不同路径的新边。
+        adj[va].append(vb)
+        adj[vb].append(va)
+
+        # 合并两个分量。
+        if size[ra] < size[rb]:
+            parent[ra] = rb
+            size[rb] += size[ra]
+        else:
+            parent[rb] = ra
+            size[ra] += size[rb]
+
+        remaining_components -= 1
+        merge_step += 1
+
+    # 只剩一条路径，闭合其两个自由端，得到唯一的大环。
+    a = head
+    b = next_stub[a]
+    if a != -1 and b != -1:
+        va = stub_vertex[a]
+        vb = stub_vertex[b]
+        adj[va].append(vb)
+        adj[vb].append(va)
+
+    # 从一个顶点沿二正则连通图走完整个环。
+    seq = [0]
+    previous = -1
+    current = 0
+
+    for _ in range(n - 1):
+        neighbours = adj[current]
+        if neighbours[0] != previous:
+            nxt = neighbours[0]
+        else:
+            nxt = neighbours[1]
+
+        seq.append(nxt)
+        previous, current = current, nxt
+
+    return tuple(seq)

@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则：锚定保护带编织（Anchored Protected-Ribbon Weaving）\n\n将当前无向环按随机位置切成长度均至少为 2 的连续块（ribbon），相邻切口不重合，因此每块至少保留一条内部边。随后：\n\n1. **自适应选择切口数**：`k ∈ {2,3,4}`，受 `n//2` 限制。切口越少越偏向局部改良；切口多时增加结构探索。\n2. **锚定长保护带**：切分时以较大概率把多余长度集中到一个随机块，使其余块很短。这样大部分邻接被完整保留，改动集中在局部区域；剩余概率把长度分散，使一次更新能重排更多短带。\n3. **块内邻接不变**：每块可正向或反向使用。因为环是无向的，翻转一个块不会改变其内部邻接，只改变切口处的端点和连接关系。\n4. **固定锚块消除整体对称**：把最长块作为锚块并固定正向排在结果首位；其余块随机排列并随机翻转。这样只改变块间的 `k` 个边界连接，同时避免生成整体旋转或整体反向的表示。\n5. **拒绝等价结构**：用原环的无向边集合检查候选；若所有候选边仍在原边集合中，则它只是原环的旋转或反向，重试。有限次失败后使用确定性的两步重连作为兜底，保证 `n>=4` 时输出不同环。\n\n### 与已知机制的关系\n\n它可视为 2-opt、3-opt、受限 double-bridge 和块重排/Or-opt 的统一随机化形式：一次只切断少数边，保留其余邻接，但不像标准固定阶 k-opt 那样只采用固定重连模板，而是对若干保护带做排列与翻转。也类似于边组装或块级重组的单父代版本，但不需要父代种群、边权、坐标或评分。\n\n### 反例与退化条件\n\n- **`n=3`**：所有排列都属于同一个无向三元环，数学上不存在非等价输出，只能返回原环。\n- **无评分信息**：无法知道哪条邻接真正“有价值”；所谓保护只是尽量少切口并集中改动区域，可能同时保留劣质邻接。\n- **`n=4,5`**：受 `k<=n//2` 限制，只能做 2-opt 类局部重连，探索范围有限。\n- **大 `n` 且极端集中于长块**：更新非常局部，可能长期困在同一区域；分散长度和 `k=3,4` 提供补偿。\n- **退化 RNG**：若随机源总给出同一结果，候选会反复等价；代码以有限重试加确定性兜底处理。\n- **相邻切口被排除**：块长至少为 2，避免退化成单点翻转、自环或非单环重连。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    # 原环的无向边集合，仅用于排除旋转/反向等价输出。\n    orig_edges = set()\n    for i in range(n):\n        a = tour[i]\n        b = tour[(i + 1) % n]\n        if a < b:\n            orig_edges.add((a, b))\n        else:\n            orig_edges.add((b, a))\n\n    def equivalent(seq):\n        for i in range(n):\n            a = seq[i]\n            b = seq[(i + 1) % n]\n            if a > b:\n                a, b = b, a\n            if (a, b) not in orig_edges:\n                return False\n        return True\n\n    max_k = n // 2\n    if max_k > 4:\n        max_k = 4\n\n    for _ in range(24):\n        # 少量切口优先；偶尔增加切口数以扩大探索。\n        if max_k <= 2:\n            k = 2\n        elif max_k == 3:\n            k = 2 if rng.randrange(10) < 6 else 3\n        else:\n            r = rng.randrange(10)\n            if r < 5:\n                k = 2\n            elif r < 8:\n                k = 3\n            else:\n                k = 4\n\n        # 每块至少长 2，保证切口不相邻。\n        lengths = [2] * k\n        left = n - 2 * k\n        if left > 0:\n            if rng.randrange(10) < 7:\n                # 集中到一个锚定长块：保留大片邻接，局部重连。\n                hint = rng.randrange(k)\n                lengths[hint] += left\n            else:\n                # 分散长度：增加块排列和翻转带来的多样性。\n                for __ in range(left):\n                    lengths[rng.randrange(k)] += 1\n\n        anchor = 0\n        for i in range(1, k):\n            if lengths[i] > lengths[anchor]:\n                anchor = i\n\n        # 从随机位置把当前环切成 k 条保护带。\n        start = rng.randrange(n)\n        blocks = []\n        pos = start\n        for length in lengths:\n            block = []\n            for __ in range(length):\n                block.append(tour[pos])\n                pos += 1\n                if pos == n:\n                    pos = 0\n            blocks.append(block)\n\n        # 固定最长块为锚块，其余块随机排列。\n        others = []\n        for i in range(k):\n            if i != anchor:\n                others.append(i)\n\n        for i in range(len(others) - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            others[i], others[j] = others[j], others[i]\n\n        # 锚块保持正向；其他块随机选择正向或反向。\n        # 翻转无向路径不改变其内部邻接，只改变块间端点连接。\n        seq = list(blocks[anchor])\n        for idx in others:\n            block = blocks[idx]\n            if rng.randrange(2) == 0:\n                seq.extend(block)\n            else:\n                for t in range(len(block) - 1, -1, -1):\n                    seq.append(block[t])\n\n        if not equivalent(seq):\n            return tuple(seq)\n\n    # 确定性兜底：对 n>=4 始终保持 n-2 条边并引入两条新边。\n    return (tour[2], tour[1]) + tuple(tour[3:]) + (tour[0],)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 12941,
+    "prompt_tokens": 197,
+    "total_tokens": 13138,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 11488,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 58.681312004000574,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

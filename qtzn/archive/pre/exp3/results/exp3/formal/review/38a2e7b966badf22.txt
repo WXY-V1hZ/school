@@ -1,0 +1,56 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    orig_edges = set()
+    for j in range(n):
+        u = tour[j]
+        v = tour[(j + 1) % n]
+        if u < v:
+            orig_edges.add((u, v))
+        else:
+            orig_edges.add((v, u))
+
+    half = n // 2
+
+    for attempt in range(12):
+        roll = rng.randrange(100)
+
+        if roll < 60:
+            pos = rng.randrange(n)
+            k = 2 + rng.randrange(half - 1)
+            seq = list(tour[pos:]) + list(tour[:pos])
+            cand = seq[:k][::-1] + seq[k:]
+
+        elif roll < 85:
+            pos = rng.randrange(n)
+            a = 1 + rng.randrange(n - 2)
+            b = 1 + rng.randrange(n - a - 1)
+            seq = list(tour[pos:]) + list(tour[:pos])
+            cand = seq[:a] + seq[a + b:] + seq[a:a + b]
+
+        else:
+            cand = list(tour)
+            for step in range(2):
+                pos = rng.randrange(n)
+                k = 2 + rng.randrange(half - 1)
+                seq = cand[pos:] + cand[:pos]
+                cand = seq[:k][::-1] + seq[k:]
+
+        cand_edges = set()
+        for j in range(n):
+            u = cand[j]
+            v = cand[(j + 1) % n]
+            if u < v:
+                cand_edges.add((u, v))
+            else:
+                cand_edges.add((v, u))
+
+        if cand_edges != orig_edges:
+            return tuple(cand)
+
+    pos = rng.randrange(n)
+    seq = list(tour[pos:]) + list(tour[:pos])
+    cand = seq[:2][::-1] + seq[2:]
+    return tuple(cand)

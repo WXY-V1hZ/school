@@ -1,0 +1,82 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        return tuple(tour)
+
+    # 将原环规范化到顶点 0 开头，并记录正向、反向两种表示
+    p = 0
+    while tour[p] != 0:
+        p += 1
+    orig_f = tour[p:] + tour[:p]
+    orig_r = orig_f[:1] + orig_f[:0:-1]
+
+    for _ in range(16):
+        # 随机旋转，使切点只依赖位置而不依赖编号几何意义
+        start = rng.randrange(n)
+        work = tour[start:] + tour[:start]
+
+        # 选择丝带数量，段数少则保留更多邻接
+        if n >= 8:
+            r = rng.randrange(100)
+            if r < 55:
+                k = 3
+            elif r < 85:
+                k = 4
+            else:
+                k = 2
+        elif n >= 5:
+            r = rng.randrange(100)
+            if r < 55:
+                k = 2
+            else:
+                k = 3
+        else:
+            k = 2 + rng.randrange(2)
+
+        if k > n:
+            k = n
+
+        # 选 k-1 个互异切点，切成 k 个非空连续段
+        cuts_set = set()
+        while len(cuts_set) < k - 1:
+            cuts_set.add(1 + rng.randrange(n - 1))
+        cuts = sorted(cuts_set)
+
+        segments = []
+        prev = 0
+        for c in cuts:
+            segments.append(work[prev:c])
+            prev = c
+        segments.append(work[prev:n])
+
+        # 随机排列丝带顺序
+        order = list(range(k))
+        for i in range(k - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        # 为每个丝带独立选择是否反向
+        flip = [rng.randrange(2) for _ in range(k)]
+
+        out = []
+        for idx in order:
+            seg = segments[idx]
+            if flip[idx]:
+                out.extend(seg[::-1])
+            else:
+                out.extend(seg)
+
+        cand = tuple(out)
+
+        # 判断候选是否与原环旋转或反向等价
+        q = 0
+        while cand[q] != 0:
+            q += 1
+        cand_f = cand[q:] + cand[:q]
+        if cand_f != orig_f and cand_f != orig_r:
+            return cand
+
+    # 确定性回退：交换规范环中顶点 0 后的两个相邻顶点
+    # 对 n >= 4 保证不是原环的旋转或反向
+    fallback = orig_f[:1] + orig_f[1:3][::-1] + orig_f[3:]
+    return tuple(fallback)

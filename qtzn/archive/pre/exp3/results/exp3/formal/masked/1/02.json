@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：多尺度极性弧块重接（MPBR）**\n\n把环看作由若干连续弧段组成的无向邻接集合。每次调用时：\n\n1. 随机抽取断边数 \\(k\\in\\{2,3,4\\}\\)，并根据规模调整概率；同时限制 \\(k\\le n-2\\)，使小规模环仍至少保留若干内部邻接。\n2. 在环上随机选 \\(k\\) 条不同的边作为切口，把环切成 \\(k\\) 个非空连续弧段。弧段内部顺序不变，因此内部邻接全部保留。\n3. 把每个弧段视为一个可正反放置的“极性块”：\n   - \\(k=2\\) 时强制两条切口不相邻，并只反转其中一个弧段，相当于保留性很强的 2-opt 邻接更新。\n   - \\(k=3,4\\) 时随机重排弧段并独立决定是否反转各弧段，实现较大的块级重接。\n4. 用无向边集合判断候选是否与输入等价；若等价则重试。多次失败后，随机交换一对相邻位置作为兜底。相邻交换对 \\(n\\ge4\\) 必然改变无向边集，同时仍保留 \\(n-2\\) 条邻接。\n\n**与已知机制的关系**\n\n\\(k=2\\) 分支对应 2-opt；\\(k=3\\) 的弧块换位涵盖 3-opt、块搬移/or-opt 一类操作；\\(k=4\\) 的随机块重排与 double-bridge、Lin–Kernighan 的 4-opt kick 相似。这里的统一之处是：不区分具体块搬移或反转，而把“切边—弧块排列—极性反转—等价过滤”合成同一个无评分、尺度随机的更新规则，且反转弧段在无向环中不会破坏其内部邻接。\n\n**反例与退化条件**\n\n- \\(n=3\\) 时所有排列都等价，不存在非等价输出；函数只能返回合法旋转。\n- 盲更新不知道哪条边“有价值”，可能恰好切掉关键边；单次最多破坏 \\(k\\) 条邻接，但 \\(k\\le4\\)。它只能提供候选，是否有用仍取决于外层是否选择。\n- 若需要一次跨越很多条边，单次更新做不到，只能通过重复迭代累积。\n- 若传入的 `rng` 退化到常量输出，重试可能总是得到等价候选，此时由相邻交换兜底；对 \\(n\\ge4\\) 仍保证输出非等价，但多次调用的多样性会下降。\n- 小规模时自动限制切边数；\\(n=4\\) 仅使用非相邻双切口，避免切出单点弧段造成的无效反转。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        if n == 3:\n            return (tour[1], tour[2], tour[0])\n        return tuple(tour)\n\n    in_edges = set()\n    i = 0\n    while i < n:\n        a = tour[i]\n        b = tour[(i + 1) % n]\n        if a < b:\n            in_edges.add((a, b))\n        else:\n            in_edges.add((b, a))\n        i += 1\n\n    max_k = min(4, n - 2)\n    attempt = 0\n    while attempt < 16:\n        attempt += 1\n\n        r = rng.randrange(100)\n        if max_k <= 2:\n            k = 2\n        elif max_k == 3:\n            if r < 72:\n                k = 2\n            else:\n                k = 3\n        else:\n            if r < 55:\n                k = 2\n            elif r < 85:\n                k = 3\n            else:\n                k = 4\n\n        pool = list(range(n))\n        i = 0\n        while i < k:\n            j = i + rng.randrange(n - i)\n            pool[i], pool[j] = pool[j], pool[i]\n            i += 1\n        cuts = sorted(pool[:k])\n\n        arcs = []\n        j = 0\n        while j < k:\n            c = cuts[j]\n            nxt = cuts[(j + 1) % k]\n            if j == k - 1:\n                nxt += n\n            seg = []\n            pos = c + 1\n            while pos <= nxt:\n                seg.append(tour[pos % n])\n                pos += 1\n            arcs.append(seg)\n            j += 1\n\n        if k == 2:\n            if len(arcs[0]) < 2 or len(arcs[1]) < 2:\n                continue\n            if rng.randrange(2) == 0:\n                arcs[0].reverse()\n            else:\n                arcs[1].reverse()\n        else:\n            i = k - 1\n            while i > 0:\n                j = rng.randrange(i + 1)\n                arcs[i], arcs[j] = arcs[j], arcs[i]\n                i -= 1\n\n            i = 0\n            while i < k:\n                if rng.randrange(2):\n                    arcs[i].reverse()\n                i += 1\n\n        cand = []\n        j = 0\n        while j < k:\n            cand.extend(arcs[j])\n            j += 1\n\n        out_edges = set()\n        i = 0\n        while i < n:\n            a = cand[i]\n            b = cand[(i + 1) % n]\n            if a < b:\n                out_edges.add((a, b))\n            else:\n                out_edges.add((b, a))\n            i += 1\n\n        if out_edges != in_edges:\n            return tuple(cand)\n\n    idx = rng.randrange(n)\n    res = list(tour)\n    j = idx + 1\n    if j == n:\n        j = 0\n    res[idx], res[j] = res[j], res[idx]\n    return tuple(res)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 17113,
+    "prompt_tokens": 197,
+    "total_tokens": 17310,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 15780,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 75.57415168599982,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

@@ -1,0 +1,221 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # 三点无向环只有一个等价类，无法产生非等价输出。
+    if n == 3:
+        return (tour[1], tour[0], tour[2])
+
+    # 波源数约为 2..floor(sqrt(n))，保持块数亚线性，
+    # 从而保留大部分原有邻接。
+    root = 1
+    while (root + 1) * (root + 1) <= n:
+        root += 1
+    span = root - 1
+    if span < 1:
+        span = 1
+    seed_count = 2 + rng.randrange(span)
+    if seed_count > n - 1:
+        seed_count = n - 1
+
+    # 无放回抽取波源位置。
+    pool = list(range(n))
+    seeds = []
+    for j in range(seed_count):
+        q = rng.randrange(j, n)
+        pool[j], pool[q] = pool[q], pool[j]
+        seeds.append(pool[j])
+
+    # 多源同步传播的 FIFO 等价实现。
+    own = [0] * n
+    dist = [-1] * n
+    from_left = [False] * n
+    queue = []
+
+    for p in seeds:
+        own[p] = p + 1       # 只作互异波源标记，不使用标签编号大小。
+        dist[p] = 0
+        queue.append(p)
+
+    head = 0
+    while head < len(queue):
+        u = queue[head]
+        head += 1
+
+        du = dist[u]
+        ou = own[u]
+
+        left_u = u - 1
+        if left_u < 0:
+            left_u = n - 1
+
+        right_u = u + 1
+        if right_u >= n:
+            right_u = 0
+
+        # 先看 u 的左、右邻点。
+        for v in (left_u, right_u):
+            nd = du + 1
+
+            if dist[v] == -1:
+                dist[v] = nd
+                own[v] = ou
+                queue.append(v)
+
+                # u 是 v 的左邻点，当且仅当 u == (v - 1) mod n。
+                left_of_v = v - 1
+                if left_of_v < 0:
+                    left_of_v = n - 1
+                from_left[v] = (u == left_of_v)
+
+            elif dist[v] == nd:
+                left_of_v = v - 1
+                if left_of_v < 0:
+                    left_of_v = n - 1
+
+                # 同层冲突：左侧提议优先，并且 v 尚未展开。
+                if u == left_of_v and not from_left[v]:
+                    own[v] = ou
+                    from_left[v] = True
+
+    # 找一个领地边界作为线性展开起点。
+    start = 0
+    for i in range(n):
+        prev = i - 1
+        if prev < 0:
+            prev = n - 1
+        if own[i] != own[prev]:
+            start = i
+            break
+
+    # 按连续相同 own 提取块，并记录局部传播相位。
+    blocks = []
+    metas = []
+    current = []
+    current_dist = []
+    current_owner = -1
+
+    for t in range(n):
+        idx = start + t
+        if idx >= n:
+            idx -= n
+
+        if own[idx] != current_owner:
+            if current:
+                blocks.append(current)
+                metas.append((sum(current_dist),
+                              max(current_dist),
+                              len(current)))
+            current = [tour[idx]]
+            current_dist = [dist[idx]]
+            current_owner = own[idx]
+        else:
+            current.append(tour[idx])
+            current_dist.append(dist[idx])
+
+    if current:
+        blocks.append(current)
+        metas.append((sum(current_dist),
+                      max(current_dist),
+                      len(current)))
+
+    m = len(blocks)
+
+    # 每块的朝向位由传播相位决定。
+    bits = [0] * m
+    for j in range(m):
+        sm, mx, ln = metas[j]
+        bits[j] = (sm + mx + ln) & 1
+
+    # 相位驱动的约瑟夫转子：在剩余块环上跳跃并取出当前块。
+    remaining = list(range(m))
+    pos = 0
+    order = []
+    round_no = 0
+
+    while remaining:
+        rlen = len(remaining)
+        cur_idx = remaining[pos % rlen]
+        sm, mx, ln = metas[cur_idx]
+
+        step = 1 + (sm + 3 * mx + 2 * ln + round_no) % rlen
+        pos = (pos + step) % rlen
+
+        order.append(remaining.pop(pos))
+        if remaining:
+            pos = pos % len(remaining)
+        round_no += 1
+
+    # 按转子次序和相位朝向拼接所有块。
+    out = []
+    for j in order:
+        block = blocks[j]
+        if bits[j]:
+            p = len(block) - 1
+            while p >= 0:
+                out.append(block[p])
+                p -= 1
+        else:
+            out.extend(block)
+
+    # 用无向邻接集合判断是否仍与输入等价。
+    in_edges = set()
+    out_edges = set()
+
+    for i in range(n):
+        a = tour[i]
+        b = tour[(i + 1) % n]
+        if a > b:
+            a, b = b, a
+        in_edges.add((a, b))
+
+        a = out[i]
+        b = out[(i + 1) % n]
+        if a > b:
+            a, b = b, a
+        out_edges.add((a, b))
+
+    if out_edges != in_edges:
+        return tuple(out)
+
+    # 等价性保险：不是评分搜索，只做一次结构修正。
+    if m >= 4:
+        fixed_order = [0, 2, 3, 1]
+        j = 4
+        while j < m:
+            fixed_order.append(j)
+            j += 1
+
+        out = []
+        for j in fixed_order:
+            block = blocks[j]
+            if bits[j]:
+                p = len(block) - 1
+                while p >= 0:
+                    out.append(block[p])
+                    p -= 1
+            else:
+                out.extend(block)
+
+        return tuple(out)
+
+    # m 为 2 或 3 时，改变一个非平凡块的朝向即可改变端点连接。
+    target = 0
+    while target < m and len(blocks[target]) < 2:
+        target += 1
+
+    if target < m:
+        bits[target] ^= 1
+        out = []
+        for j in order:
+            block = blocks[j]
+            if bits[j]:
+                p = len(block) - 1
+                while p >= 0:
+                    out.append(block[p])
+                    p -= 1
+            else:
+                out.extend(block)
+        return tuple(out)
+
+    # 仅剩无法避免的极小退化情形。
+    return tuple(out)

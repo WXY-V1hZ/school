@@ -1,0 +1,109 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n <= 3:
+        if n == 3:
+            return (tour[1], tour[2], tour[0])
+        return tuple(tour)
+
+    in_edges = set()
+    i = 0
+    while i < n:
+        a = tour[i]
+        b = tour[(i + 1) % n]
+        if a < b:
+            in_edges.add((a, b))
+        else:
+            in_edges.add((b, a))
+        i += 1
+
+    max_k = min(4, n - 2)
+    attempt = 0
+    while attempt < 16:
+        attempt += 1
+
+        r = rng.randrange(100)
+        if max_k <= 2:
+            k = 2
+        elif max_k == 3:
+            if r < 72:
+                k = 2
+            else:
+                k = 3
+        else:
+            if r < 55:
+                k = 2
+            elif r < 85:
+                k = 3
+            else:
+                k = 4
+
+        pool = list(range(n))
+        i = 0
+        while i < k:
+            j = i + rng.randrange(n - i)
+            pool[i], pool[j] = pool[j], pool[i]
+            i += 1
+        cuts = sorted(pool[:k])
+
+        arcs = []
+        j = 0
+        while j < k:
+            c = cuts[j]
+            nxt = cuts[(j + 1) % k]
+            if j == k - 1:
+                nxt += n
+            seg = []
+            pos = c + 1
+            while pos <= nxt:
+                seg.append(tour[pos % n])
+                pos += 1
+            arcs.append(seg)
+            j += 1
+
+        if k == 2:
+            if len(arcs[0]) < 2 or len(arcs[1]) < 2:
+                continue
+            if rng.randrange(2) == 0:
+                arcs[0].reverse()
+            else:
+                arcs[1].reverse()
+        else:
+            i = k - 1
+            while i > 0:
+                j = rng.randrange(i + 1)
+                arcs[i], arcs[j] = arcs[j], arcs[i]
+                i -= 1
+
+            i = 0
+            while i < k:
+                if rng.randrange(2):
+                    arcs[i].reverse()
+                i += 1
+
+        cand = []
+        j = 0
+        while j < k:
+            cand.extend(arcs[j])
+            j += 1
+
+        out_edges = set()
+        i = 0
+        while i < n:
+            a = cand[i]
+            b = cand[(i + 1) % n]
+            if a < b:
+                out_edges.add((a, b))
+            else:
+                out_edges.add((b, a))
+            i += 1
+
+        if out_edges != in_edges:
+            return tuple(cand)
+
+    idx = rng.randrange(n)
+    res = list(tour)
+    j = idx + 1
+    if j == n:
+        j = 0
+    res[idx], res[j] = res[j], res[idx]
+    return tuple(res)

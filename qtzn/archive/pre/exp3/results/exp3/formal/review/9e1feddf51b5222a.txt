@@ -1,0 +1,61 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    if n <= 3:
+        if n == 3:
+            return (tour[1], tour[2], tour[0])
+        return tuple(tour)
+
+    anchor = rng.randrange(n)
+    out = [tour[anchor]]
+
+    # 先取锚点两侧的邻点，顺序随机；强制形成一条新的二阶邻接。
+    if rng.randrange(2) == 0:
+        out.append(tour[(anchor + 1) % n])
+        out.append(tour[(anchor - 1) % n])
+        last_side = 1          # 0 表示顺时针前沿，1 表示逆时针前沿
+    else:
+        out.append(tour[(anchor - 1) % n])
+        out.append(tour[(anchor + 1) % n])
+        last_side = 0
+
+    cw_used = 1
+    ccw_used = 1
+    streak = 1
+
+    # 粘性使旧邻接有较高概率成段保留。
+    continue_percent = 68 + rng.randrange(22)
+
+    # 随机连续上限防止一侧长期独占，促使改动分布到整个环。
+    cap = 2 + rng.randrange(max(2, n // 6 + 1))
+
+    while len(out) < n:
+        remaining = n - len(out)
+
+        # 只剩一个顶点时，两侧前沿指向同一个顶点。
+        if remaining == 1:
+            out.append(tour[(anchor + cw_used + 1) % n])
+            break
+
+        if streak >= cap:
+            side = 1 - last_side
+        else:
+            if rng.randrange(100) < continue_percent:
+                side = last_side
+            else:
+                side = 1 - last_side
+
+        if side == 0:
+            cw_used += 1
+            out.append(tour[(anchor + cw_used) % n])
+        else:
+            ccw_used += 1
+            out.append(tour[(anchor - ccw_used) % n])
+
+        if side == last_side:
+            streak += 1
+        else:
+            streak = 1
+            last_side = side
+
+    return tuple(out)

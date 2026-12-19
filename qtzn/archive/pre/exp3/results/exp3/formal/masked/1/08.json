@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "规则名称：**锚点保邻双切翻转（Anchor-Preserving Double-Cut Flip）**。\n\n- 把输入环看成无向循环序列。对于 \\(n\\ge 4\\)，随机选一条边作为第一切点，再沿环向前随机取长度 \\(d\\in[2,n-2]\\) 的连续段 \\(A\\)，其余顶点组成段 \\(B\\)，使 \\(A,B\\) 都至少含两个顶点。\n- 只反转段 \\(A\\) 的内部顺序，然后按“反转后的 \\(A\\) + 原顺序的 \\(B\\)”重新闭合。由于环无向，反转 \\(A\\) 不改变 \\(A\\) 内任何无向邻接；\\(B\\) 内邻接也全部保留。\n- 该操作只删除两个边界邻接并加入两个新的交叉邻接，因此保留 \\(n-2\\) 条邻接，是能够保证产生不同环的最小改动规模。限制 \\(A,B\\) 长度至少为 2，可排除相邻切点和单顶点退化，保证新旧边集不同；对 \\(n\\ge4\\)，输出不与输入旋转或反向等价。\n- 与已知机制的关系：本质上是受退化保护的随机 2-opt/块反转；与 3-opt、double-bridge 同属边剪接类变异，但这里只切两条边，更偏向保留未知价值的邻接。没有评分或局部搜索，只用排列位置和随机源。\n- 反例与退化条件：\\(n=3\\) 时所有排列作为无向环都等价，不可能产生非等价新环，只能返回一个旋转表示；\\(n=4\\) 时只有两个非等价邻环，但仍能保证每次输出不同于输入；若传入的 `rng` 严重退化，重复调用可能反复得到同一邻环；若输入不是合法排列，则不保证上述边集性质。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n < 3:\n        return tuple(tour)\n\n    t = tuple(tour)\n\n    # n == 3 时所有无向三环等价，只能改变表示。\n    if n == 3:\n        return (t[1], t[2], t[0])\n\n    # 选择第一切点边 i，以及沿环向前的段长 d。\n    # 2 <= d <= n-2 保证两段都至少含两个顶点，避免等价退化。\n    i = rng.randrange(n)\n    d = rng.randrange(2, n - 1)\n\n    # 旋转序列，使第一切点位于序列首尾之间。\n    start = (i + 1) % n\n    seq = t[start:] + t[:start]\n\n    # 分成 A、B 两段；反转 A 后与 B 拼接。\n    a = seq[:d]\n    b = seq[d:]\n    return a[::-1] + b\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 8951,
+    "prompt_tokens": 197,
+    "total_tokens": 9148,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 8318,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 40.57344925899997,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

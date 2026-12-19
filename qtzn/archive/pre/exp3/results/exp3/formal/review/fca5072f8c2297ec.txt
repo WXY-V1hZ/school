@@ -1,0 +1,81 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    def canon(seq):
+        x = list(seq)
+        p0 = x.index(0)
+        x = x[p0:] + x[:p0]
+        if x[1] > x[-1]:
+            x = [x[0]] + x[:0:-1]
+        return tuple(x)
+
+    base = canon(tour)
+    if n == 3:
+        return base
+
+    def gcd_int(x, y):
+        while y:
+            x, y = y, x % y
+        return x
+
+    # 稀疏随机标记；只有孤立标记成为切口。
+    p_mark = 1.0 / ((float(n) ** 0.5) + 1.0)
+    marked = [rng.random() < p_mark for _ in range(n)]
+    chosen = [False] * n
+    cuts = []
+
+    for i in range(n):
+        if (marked[i]
+                and not marked[(i - 1) % n]
+                and not marked[(i + 1) % n]):
+            chosen[i] = True
+            cuts.append(i)
+
+    # 至少保证两个互不相邻的切口。
+    while len(cuts) < 2:
+        candidates = []
+        for i in range(n):
+            if (not chosen[i]
+                    and not chosen[(i - 1) % n]
+                    and not chosen[(i + 1) % n]):
+                candidates.append(i)
+        j = candidates[rng.randrange(len(candidates))]
+        chosen[j] = True
+        cuts.append(j)
+
+    # 偶数切口使交替方向在首尾闭合处也一致。
+    if len(cuts) & 1:
+        cuts.pop(rng.randrange(len(cuts)))
+
+    cuts.sort()
+    k = len(cuts)
+
+    # 中间表示：每条块记录原环方向下的起点到终点路径。
+    blocks = []
+    for j in range(k):
+        pos = (cuts[j] + 1) % n
+        stop = cuts[(j + 1) % k]
+        block = []
+        while True:
+            block.append(base[pos])
+            if pos == stop:
+                break
+            pos = (pos + 1) % n
+        blocks.append(block)
+
+    # 模 k 的互素步长给出单一商环。
+    units = [t for t in range(1, k) if gcd_int(t, k) == 1]
+    step = units[rng.randrange(len(units))]
+    order = [(m * step) % k for m in range(k)]
+
+    # 沿商环交替翻转块；偶数 k 使环绕边界也交替。
+    phase = rng.randrange(2)
+    out = []
+    for m in range(k):
+        block = blocks[order[m]]
+        if (m + phase) & 1:
+            out.extend(reversed(block))
+        else:
+            out.extend(block)
+
+    return canon(out)

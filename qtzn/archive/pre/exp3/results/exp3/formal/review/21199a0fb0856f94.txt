@@ -1,0 +1,61 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n < 4:
+        return tuple(tour)
+
+    a = list(tour)
+
+    base = set()
+    for i in range(n):
+        x = a[i]
+        y = a[(i + 1) % n]
+        if x < y:
+            base.add((x, y))
+        else:
+            base.add((y, x))
+
+    for _ in range(12):
+        cand_list = None
+
+        if rng.randrange(100) < 35:
+            s = rng.randrange(n)
+            max_k = n - 3
+            k = 1 + rng.randrange(max_k)
+
+            block = []
+            for t in range(k):
+                block.append(a[(s + t) % n])
+
+            m = n - k
+            comp = []
+            for t in range(m):
+                comp.append(a[(s + k + t) % n])
+
+            if k > 1 and rng.randrange(2) == 0:
+                block.reverse()
+
+            g = rng.randrange(m)
+            cand_list = comp[:g] + block + comp[g:]
+        else:
+            l = rng.randrange(n)
+            k = 2 + rng.randrange(n - 3)
+            b = a[l:] + a[:l]
+            cand_list = b[:k][::-1] + b[k:]
+
+        cand = tuple(cand_list)
+
+        new_edges = set()
+        for i in range(n):
+            x = cand[i]
+            y = cand[(i + 1) % n]
+            if x < y:
+                new_edges.add((x, y))
+            else:
+                new_edges.add((y, x))
+
+        if new_edges != base:
+            return cand
+
+    fallback = list(tour)
+    fallback[1], fallback[2] = fallback[2], fallback[1]
+    return tuple(fallback)

@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则：阶梯式保邻接端点重连\n\n把环看成由边位置组成的无向循环，而不把位置 0 或标签顺序当作特殊参照。随机选择本次改动的“阶梯”：\n\n- **2 阶（约 60%）**：选两条不相邻的边，循环距离限制为 \\(2\\ldots n-2\\)，翻转其中一段。它只改变两条边界边，保留其余 \\(n-2\\) 条邻接。\n- **3 阶（约 30%）**：均匀选三条不同的边，把环分成三个非空弧段，随机选择其中一条切点作锚点并随机方向读取，然后按 \\(S_1S_0S_2\\) 重接。它保留所有弧段内部邻接，最多改变三条边界边。随机锚点和方向是为了降低旋转、反向表示带来的偏置。\n- **4 阶（约 10%，仅 \\(n\\ge 8\\)）**：选四条边分成 \\(S_0,S_1,S_2,S_3\\)，按 \\(S_0S_3S_2S_1\\) 重接，类似双桥式跳转，最多改变四条边界边，用于偶尔跳出小范围邻域。\n- 小规模时自动降低阶梯：\\(4\\le n<8\\) 只用 2、3 阶；\\(n=4\\) 只用 2 阶。所有非 2 阶结果都会做一次旋转/反向等价检查；若与输入等价，就退回必定改变边集的 2-opt 构造。这里只做合法性/等价性检查，不评价环的质量，也不做局部搜索。\n\n与已知机制的关系：2 阶就是无向环上的 2-opt；3 阶等价于 3-opt 中的块搬移/Or-opt 型重接；4 阶是双桥型 4-opt 的变体。区别在于把它们统一为按概率选择的“邻接保留阶梯”，并以随机切点锚定和随机方向消除表示偏置。\n\n可能的反例与退化条件：\n\n- \\(n=3\\) 时所有排列都只是同一个三角形的旋转或反向，不存在非等价输出，只能原样返回。\n- \\(n=4\\) 时总共只有三种无向 Hamilton 环；四切点会把四个弧段都退化成单点，因此不启用 4 阶。\n- 当切点相邻或某弧段只有一个顶点时，3 阶或 4 阶可能退化，实际只改变两条边，甚至与输入等价；等价检查会触发 2-opt 回退。\n- 标签没有几何意义，算法只能统计“保留多少条边”，无法知道哪条边真正有价值；有价值的边若恰好被切中仍会丢失。\n- 函数不保存迭代历史；相同输入和随机流可能得到相同输出，也可能在若干等价类之间往返，不保证必然改进或遍历所有环。\n- 若传入的 `rng` 退化为恒定值，随机选择会失效；代码对重复切点设置了有限次重试和顺序补齐，以避免死循环。\n\n```python\ndef mutate(tour, rng):\n    a = list(tour)\n    n = len(a)\n\n    # n=3 时所有无向环都等价，无法产生非等价输出。\n    if n <= 3:\n        return tuple(a)\n\n    roll = rng.randrange(100)\n\n    # 选择本次重连阶梯。\n    if n == 4:\n        k = 2\n    elif n >= 8:\n        if roll < 60:\n            k = 2\n        elif roll < 90:\n            k = 3\n        else:\n            k = 4\n    else:\n        if roll < 70:\n            k = 2\n        else:\n            k = 3\n\n    if k == 2:\n        # 选两条不相邻的边：从边 i 起沿环走过 d 条边。\n        i = rng.randrange(n)\n        d = rng.randrange(2, n - 1)          # 2 .. n-2\n\n        # 把边 i 换到列表末尾，使切口位于末尾/开头。\n        b = a[i + 1:] + a[:i + 1]\n\n        # 翻转两条切口之间的 d 个顶点。\n        cand = b[:d][::-1] + b[d:]\n\n    else:\n        # 随机读取方向，减少输入反向表示造成的偏置。\n        if rng.randrange(2):\n            work = a[::-1]\n        else:\n            work = a[:]\n\n        # 选 k 条不同边；有限次重试，必要时顺序补齐，保证终止。\n        cuts = []\n        tries = 0\n        limit = 8 * k\n        while len(cuts) < k and tries < limit:\n            e = rng.randrange(n)\n            if e not in cuts:\n                cuts.append(e)\n            tries += 1\n\n        if len(cuts) < k:\n            start = rng.randrange(n)\n            step = 0\n            while len(cuts) < k and step < n:\n                e = (start + step) % n\n                if e not in cuts:\n                    cuts.append(e)\n                step += 1\n\n        # 随机选一个切点作为锚点，使分段标号不依赖原元组起点。\n        anchor = cuts[rng.randrange(k)]\n        b = work[anchor + 1:] + work[:anchor + 1]\n\n        # 其余切点在旋转后列表中的边位置，按沿环顺序排列。\n        pos = []\n        for c in cuts:\n            if c != anchor:\n                pos.append((c - anchor - 1) % n)\n        pos.sort()\n\n        if k == 3:\n            p0 = pos[0]\n            p1 = pos[1]\n\n            # S0 = b[:p0+1], S1 = b[p0+1:p1+1], S2 = b[p1+1:]\n            # 新顺序：S1, S0, S2。\n            l0 = p0 + 1\n            cand = b[l0:p1 + 1] + b[:l0] + b[p1 + 1:]\n        else:\n            p0 = pos[0]\n            p1 = pos[1]\n            p2 = pos[2]\n\n            # S0, S1, S2, S3 对应 b 的四段。\n            # 新顺序：S0, S3, S2, S1。\n            l0 = p0 + 1\n            cand = (\n                b[:l0]\n                + b[p2 + 1:]\n                + b[p1 + 1:p2 + 1]\n                + b[l0:p1 + 1]\n            )\n\n        # 检查 cand 是否为 a 的旋转或反向旋转。\n        # 标签互异，只需先定位 a[0] 在 cand 中的位置。\n        at = 0\n        while cand[at] != a[0]:\n            at += 1\n\n        same_forward = True\n        same_reverse = True\n        t = 0\n        while t < n:\n            if cand[(at + t) % n] != a[t]:\n                same_forward = False\n            if cand[(at - t) % n] != a[t]:\n                same_reverse = False\n            if not same_forward and not same_reverse:\n                break\n            t += 1\n\n        # 若退化成了等价环，改用必定改变两条边的 2-opt。\n        if same_forward or same_reverse:\n            i = rng.randrange(n)\n            d = rng.randrange(2, n - 1)\n            b = a[i + 1:] + a[:i + 1]\n            cand = b[:d][::-1] + b[d:]\n\n    return tuple(cand)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 22548,
+    "prompt_tokens": 197,
+    "total_tokens": 22745,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 20828,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 99.11998631999995,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

@@ -1,0 +1,95 @@
+def mutate(tour, rng):
+    t = tuple(tour)
+    n = len(t)
+
+    if n < 3:
+        return t
+
+    if n == 3:
+        return (t[1], t[2], t[0])
+
+    def same_ring(a, b):
+        p = b.index(a[0])
+
+        same = True
+        for i in range(n):
+            if a[i] != b[(p + i) % n]:
+                same = False
+                break
+        if same:
+            return True
+
+        for i in range(n):
+            if a[i] != b[(p - i) % n]:
+                return False
+        return True
+
+    kmax = n // 2
+    if kmax > 4:
+        kmax = 4
+
+    for _ in range(32):
+        if kmax <= 2:
+            k = 2
+        elif kmax == 3:
+            if rng.random() < 0.65:
+                k = 2
+            else:
+                k = 3
+        else:
+            u = rng.random()
+            if u < 0.55:
+                k = 2
+            elif u < 0.85:
+                k = 3
+            else:
+                k = 4
+
+        rem = n - 2 * k
+        gaps = []
+
+        for _i in range(k - 1):
+            if rem > 0:
+                e = rng.randrange(rem + 1)
+            else:
+                e = 0
+            gaps.append(2 + e)
+            rem -= e
+
+        gaps.append(2 + rem)
+
+        start = rng.randrange(n)
+        cuts = []
+        pos = start
+
+        for g in gaps:
+            cuts.append(pos % n)
+            pos += g
+
+        cuts.sort()
+
+        comps = []
+        for i in range(k):
+            c = cuts[i]
+            nxt = cuts[(i + 1) % k]
+            length = (nxt - c) % n
+            comp = [t[(c + 1 + j) % n] for j in range(length)]
+            comps.append(comp)
+
+        order = list(range(k))
+        for i in range(k - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        out = []
+        for idx in order:
+            comp = comps[idx]
+            if rng.randrange(2) == 1:
+                comp = comp[::-1]
+            out.extend(comp)
+
+        cand = tuple(out)
+        if not same_ring(cand, t):
+            return cand
+
+    return (t[0], t[2], t[1]) + t[3:]

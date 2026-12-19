@@ -1,0 +1,63 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # n == 3 时所有无向环都等价；更小输入虽不在约定范围内也安全返回。
+    if n <= 3:
+        return tuple(tour)
+
+    def edge_key(seq):
+        edges = set()
+        for i in range(n):
+            a = seq[i]
+            b = seq[(i + 1) % n]
+            if a > b:
+                a, b = b, a
+            edges.add(a * n + b)
+        return edges
+
+    old_edges = edge_key(tour)
+
+    # n >= 6 时每块至少两个点，确保每块至少保留一条内部旧邻接。
+    min_block = 2 if n >= 6 else 1
+    extra = n - 3 * min_block
+
+    for _ in range(8):
+        # 随机把剩余长度分给三个块。
+        x = rng.randrange(extra + 1)
+        y = rng.randrange(extra - x + 1)
+        len_a = min_block + x
+        len_b = min_block + y
+
+        # 随机旋转切点，避免固定位置偏向；编号本身不作几何解释。
+        rot = rng.randrange(n)
+        seq = [tour[(rot + i) % n] for i in range(n)]
+
+        a = seq[:len_a]
+        b = seq[len_a:len_a + len_b]
+        c = seq[len_a + len_b:]
+
+        # 只取两种非平凡循环次序；再独立随机反转各块。
+        if rng.randrange(2):
+            blocks = (a, c, b)
+        else:
+            blocks = (a, b, c)
+
+        out = []
+        for block in blocks:
+            if rng.randrange(2):
+                out.extend(block[::-1])
+            else:
+                out.extend(block)
+
+        candidate = tuple(out)
+
+        # 排除旋转、整体反向产生的等价环。
+        if edge_key(candidate) != old_edges:
+            return candidate
+
+    # 对 n >= 4，交换环上一对相邻点必然改变无向邻接集合。
+    arr = list(tour)
+    i = rng.randrange(n)
+    j = (i + 1) % n
+    arr[i], arr[j] = arr[j], arr[i]
+    return tuple(arr)

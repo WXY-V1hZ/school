@@ -1,0 +1,175 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # n=3 时只有一个无向环等价类。
+    if n == 3:
+        return tuple(tour)
+
+    # 提案图：每个顶点向环位置上相距 2 的顶点以及一个随机合法位置提案。
+    # 这里只用观察到的环次序，不使用标签之间的数值距离。
+    prop = [[] for _ in range(n)]
+    for i in range(n):
+        v = tour[i]
+        d_random = 2 + rng.randrange(n - 3)
+        for d in (2, d_random):
+            j = (i + d) % n
+            w = tour[j]
+            if w == v:
+                continue
+            if w == tour[(i - 1) % n] or w == tour[(i + 1) % n]:
+                continue
+            if w not in prop[v]:
+                prop[v].append(w)
+                prop[w].append(v)
+
+    # n>=5 时避免主路径只产生一次 2-opt 型的两个换边。
+    need_accepted = 2 if n >= 5 else 1
+    answer = None
+
+    # 有限次重新选择切口；每次内部过程本身有严格有限终止。
+    for attempt in range(10):
+        k = rng.randrange(n)
+        path = list(tour[k:]) + list(tour[:k])
+
+        # 被切断的边永久禁止重新添加。
+        a0 = path[-1]
+        b0 = path[0]
+        if a0 > b0:
+            a0, b0 = b0, a0
+        ban = {(a0, b0)}
+
+        # 已竞争成功过的内部目标不再接受新的挤出请求。
+        saturated = set()
+        accepted = 0
+
+        while True:
+            pos = {}
+            for idx in range(n):
+                pos[path[idx]] = idx
+
+            left_end = path[0]
+            right_end = path[-1]
+
+            cand_left = []
+            cand_right = []
+
+            # 左端点的目标不能是它的当前邻点，也不能是另一端点。
+            for x in prop[left_end]:
+                i = pos[x]
+                if 2 <= i <= n - 2:
+                    a = left_end
+                    b = x
+                    if a > b:
+                        a, b = b, a
+                    if (a, b) not in ban:
+                        cand_left.append((x, i))
+
+            # 右端点的目标同样不能是当前邻点或另一端点。
+            for x in prop[right_end]:
+                i = pos[x]
+                if 1 <= i <= n - 3:
+                    a = right_end
+                    b = x
+                    if a > b:
+                        a, b = b, a
+                    if (a, b) not in ban:
+                        cand_right.append((x, i))
+
+            if not cand_left and not cand_right:
+                break
+
+            if cand_left and cand_right:
+                L = cand_left[rng.randrange(len(cand_left))]
+                R = cand_right[rng.randrange(len(cand_right))]
+
+                # 竞争：同一目标，或要挤掉的边重叠。
+                conflict = (L[0] == R[0] or abs(L[1] - R[1]) <= 1)
+                if conflict:
+                    side = rng.randrange(2)
+                else:
+                    # 候选较少的端点有优先权，避免饥饿；否则随机。
+                    if len(cand_left) < len(cand_right):
+                        side = 0
+                    elif len(cand_left) > len(cand_right):
+                        side = 1
+                    else:
+                        side = rng.randrange(2)
+
+                item = L if side == 0 else R
+
+            elif cand_left:
+                side = 0
+                item = cand_left[rng.randrange(len(cand_left))]
+            else:
+                side = 1
+                item = cand_right[rng.randrange(len(cand_right))]
+
+            x, j = item
+
+            # 撞上已饱和目标：冲突闭链，结束级联并封环。
+            if x in saturated:
+                break
+
+            if side == 0:
+                # 左端点接 x，挤掉 x 朝左端点一侧的边。
+                a = path[j - 1]
+                b = path[j]
+                if a > b:
+                    a, b = b, a
+                ban.add((a, b))
+                saturated.add(x)
+                prefix = path[:j]
+                prefix.reverse()
+                path = prefix + path[j:]
+            else:
+                # 右端点接 x，挤掉 x 朝右端点一侧的边。
+                a = path[j]
+                b = path[j + 1]
+                if a > b:
+                    a, b = b, a
+                ban.add((a, b))
+                saturated.add(x)
+                path = path[:j + 1] + path[j + 1:][::-1]
+
+            accepted += 1
+
+        if accepted >= need_accepted:
+            # 最后连接两个自由端点；若它是被禁边，则这次尝试作废。
+            a = path[0]
+            b = path[-1]
+            if a > b:
+                a, b = b, a
+
+            if (a, b) not in ban:
+                old_edges = set()
+                new_edges = set()
+
+                for i in range(n):
+                    u = tour[i]
+                    v = tour[(i + 1) % n]
+                    if u > v:
+                        u, v = v, u
+                    old_edges.add((u, v))
+
+                for i in range(n):
+                    u = path[i]
+                    v = path[(i + 1) % n]
+                    if u > v:
+                        u, v = v, u
+                    new_edges.add((u, v))
+
+                # 用无向边集合判断是否只是旋转或反向等价。
+                if old_edges != new_edges:
+                    answer = tuple(path)
+                    break
+
+    # 极端退化 RNG/提案全部受阻时的确定性槽位闭链路线。
+    # 它仍按“端点旋转并挤出旧边”的同一中间表示执行。
+    if answer is None:
+        path = list(tour)
+        path = path[:2][::-1] + path[2:]
+        if n >= 5:
+            path = path[:3][::-1] + path[3:]
+        answer = tuple(path)
+
+    return answer

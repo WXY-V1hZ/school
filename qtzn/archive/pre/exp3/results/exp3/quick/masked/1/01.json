@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则\n\n采用**间隔约束的自适应 \\(k\\) 片段重接**：\n\n1. 对 \\(n=3\\) 特殊处理；对 \\(n\\ge4\\)：\n   - 随机选择切割边数 \\(k\\in\\{2,3,4\\}\\)，且限制 \\(k\\le\\lfloor n/2\\rfloor\\)。\n   - 概率偏向较小的 \\(k\\)：\\(k=2\\) 较多，\\(k=3\\) 次之，\\(k=4\\) 较少；小规模环自动收缩可选集合。这样多数情况下只破坏 2 或 3 条旧邻接。\n2. 在环上选择 \\(k\\) 条切割边，要求任意两条切割边之间至少隔一条未切边，即各环形间隔均不小于 2。实现上随机生成 \\(k\\) 个满足 \\(\\sum g_i=n,\\ g_i\\ge2\\) 的间隔。\n   - 因而不会产生单点片段；每个路径片段至少含一条内部旧边。\n   - 共保留至少 \\(n-k\\) 条旧邻接。\n3. 切开后得到 \\(k\\) 条有向路径片段。随机置换片段的排列顺序，并独立决定每条片段是否反向，然后首尾拼成新环。\n   - 反向片段不改变无向内部邻接，只改变片段端点的连接。\n4. 将候选环按“旋转或反向等价”与输入比较；若仍等价，则重试最多 32 次。若全部失败，则对 \\(n\\ge4\\) 使用确定性的两元素逆序兜底。\n\n### 与已知机制的关系\n\n- \\(k=2\\) 时本质上是一次 **2-opt**：切开两条边并反转一个片段。\n- \\(k=3\\) 覆盖 **3-opt/Or-opt** 中的片段迁移与反向。\n- \\(k=4\\) 可包含 **double-bridge/4-opt**。\n- 随机排列并独立反转片段，是广义 \\(k\\)-opt 的块重接形式。\n- 新意在于：自适应选择切割数、强制切割边间隔、按二面体等价拒绝无效结果，并设置确定性兜底；全程不评价环的质量。\n\n### 可能的反例与退化条件\n\n- \\(n=3\\)：带标号的三点无向环模旋转和反向只有一个等价类，不可能产生非等价环；代码只能返回一个旋转表示。\n- \\(n=4,5\\)：间隔约束下只能取 \\(k=2\\)，探索形式有限；\\(n=6,7\\) 最多取 \\(k=3\\)。\n- 若某个环的所有邻接都极有价值，任何变异都必须至少破坏两条边；本规则只能通过偏向小 \\(k\\) 降低破坏概率，无法识别哪些边真正重要。\n- 间隔约束排除了单顶点迁移等涉及相邻切割边的操作。\n- 若传入的 RNG 极度退化，随机重试可能持续得到等价环；兜底保证 \\(n\\ge4\\) 仍返回非等价合法排列，但随机多样性会下降。\n- 无外部状态，因此只能避免与“本次输入”等价，不能保证不同调用之间互不重复。\n\n```python\ndef mutate(tour, rng):\n    t = tuple(tour)\n    n = len(t)\n\n    if n < 3:\n        return t\n\n    if n == 3:\n        return (t[1], t[2], t[0])\n\n    def same_ring(a, b):\n        p = b.index(a[0])\n\n        same = True\n        for i in range(n):\n            if a[i] != b[(p + i) % n]:\n                same = False\n                break\n        if same:\n            return True\n\n        for i in range(n):\n            if a[i] != b[(p - i) % n]:\n                return False\n        return True\n\n    kmax = n // 2\n    if kmax > 4:\n        kmax = 4\n\n    for _ in range(32):\n        if kmax <= 2:\n            k = 2\n        elif kmax == 3:\n            if rng.random() < 0.65:\n                k = 2\n            else:\n                k = 3\n        else:\n            u = rng.random()\n            if u < 0.55:\n                k = 2\n            elif u < 0.85:\n                k = 3\n            else:\n                k = 4\n\n        rem = n - 2 * k\n        gaps = []\n\n        for _i in range(k - 1):\n            if rem > 0:\n                e = rng.randrange(rem + 1)\n            else:\n                e = 0\n            gaps.append(2 + e)\n            rem -= e\n\n        gaps.append(2 + rem)\n\n        start = rng.randrange(n)\n        cuts = []\n        pos = start\n\n        for g in gaps:\n            cuts.append(pos % n)\n            pos += g\n\n        cuts.sort()\n\n        comps = []\n        for i in range(k):\n            c = cuts[i]\n            nxt = cuts[(i + 1) % k]\n            length = (nxt - c) % n\n            comp = [t[(c + 1 + j) % n] for j in range(length)]\n            comps.append(comp)\n\n        order = list(range(k))\n        for i in range(k - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        out = []\n        for idx in order:\n            comp = comps[idx]\n            if rng.randrange(2) == 1:\n                comp = comp[::-1]\n            out.extend(comp)\n\n        cand = tuple(out)\n        if not same_ring(cand, t):\n            return cand\n\n    return (t[0], t[2], t[1]) + t[3:]\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 12095,
+    "prompt_tokens": 197,
+    "total_tokens": 12292,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 10805,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 49.28845665100016,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

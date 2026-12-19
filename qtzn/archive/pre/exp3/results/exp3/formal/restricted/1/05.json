@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 生成规则：双向展开的匹配编织更新\n\n把当前环看成一个无向循环序列，只使用位置信息，不解释顶点编号的大小。\n\n1. **随机对齐**：用 `rng` 随机选择环上的起点和观察方向，得到线性序列 \\(w_0,\\dots,w_{n-1}\\)。这一步使不同旋转或反向表示的同一环具有相同的分布，也随机决定保留哪一组交替边。\n2. **提取匹配边**：将相邻顶点组成二元块  \n   \\[\n   T_j=(w_{2j},w_{2j+1}),\\qquad j=0,\\dots,\\lfloor n/2\\rfloor-1 .\n   \\]\n   若 \\(n\\) 为奇数，剩下一个单点块 \\(T_q=(w_{n-1})\\)。这些二元块内部的边构成原环的一个最大匹配，因而保留约一半旧邻接，且不会偏向任何编号或几何位置。\n3. **给二元块赋极性**：每个二元块随机取值 \\(0/1\\)，决定保持还是翻转其两个端点。翻转只改变该块两端将来接出的端口，不把块拆散。除极小规模外，禁止所有块极性完全相同，以免退化成简单重排。\n4. **双向展开重排块**：随机选取一个块作为锚点，交替地从锚点两侧按距离 \\(1,2,3,\\dots\\) 取出尚未使用的块，直到所有块都被取一次。例如从 0 开始向右时，块次序是\n   \\[\n   0,1,m-1,2,m-2,3,m-3,\\dots\n   \\]\n   相邻块在收缩环上的跳跃长度依次约为 \\(1,2,3,4,\\dots\\)，而不是固定切口后的若干连续段。\n5. **按新次序拼接**：按展开次序输出各块，并按块的极性决定二元块的两个端点顺序，首尾自然闭合成新环。对 \\(n=6\\) 这一小块序退化为环向次序的特殊情形，选择一个与原环边界全部错开的整体极性，避免变成单点交换或局部 2-opt；对 \\(n=4,5\\) 强制混合极性。\n\n核心不是一次局部交换或固定数量切口的块交换，而是“**匹配边原样保留 + 二元块端点极性 + 双向距离展开的非局部重连**”。割接数随 \\(n\\) 增长，约为 \\(n/2\\)，而常数切口操作只改变常数条边。\n\n### 与已知机制的关系\n\n它和交替匹配分解、2-factor 重组、Edge Assembly Crossover 中“保留交替边再连接”的思想有关，也类似星形多边形的模步遍历和洗牌中的折叠次序；但这里只有一个父环，不使用第二个父代、权重或评价，而且把“保留边匹配、端口极性、双向展开次序”组合成单一的环构造规则。它不是 2-opt、交换两点、反转片段、Or-opt/剪切插入、随机打乱区间或固定双桥/多桥。\n\n### 可观察性质及反例、退化条件\n\n- **邻接保留谱**：新环通常保留约 \\(\\lfloor n/2\\rfloor\\) 条旧边，它们主要形成孤立匹配，而不是长的连续旧段。单点交换、反转片段、剪切插入和固定切口重排一般都保留 \\(n-O(1)\\) 条旧边。\n- **收缩后的跳跃指纹**：把保留下来的二元块各自收缩成一个超点，新环上相邻超点的原位置差呈现双向递增展开模式，而不是若干长块按固定顺序排列，也不是无结构的随机打乱。\n- **端口极性**：旧匹配边可在新环中以两种独立方向出现，因此不能仅解释为整体翻转若干连续块。\n- **退化条件**：\\(n=3\\) 时无向三环只有一个等价类，任何输出都与输入等价；代码直接返回原元组。\\(n=4\\) 也只有很少的环等价类，且任何改变都可在事后被描述成某个基本操作；此处只能保证输出不同于输入。\\(n=6\\) 的二元块数只有 3，双向展开退化成顺/逆环向，因此代码专门选择与原边界错开的整体极性。若传入的 `rng` 极端偏置或恒定，输出仍合法且对 \\(n\\ge4\\) 不等价，但分布丰富性下降。\n- 除上述极小规模外，双向展开会产生 \\(\\Theta(n)\\) 条新边界，因此不可能退化成只改动常数条边的操作。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    # 随机旋转并随机选择观察方向，使匹配选择不偏向输入表示的起点。\n    shift = int(rng.random() * n)\n    if shift >= n:\n        shift = n - 1\n    inward = 1 if rng.random() < 0.5 else -1\n    w = [tour[(shift + inward * i) % n] for i in range(n)]\n\n    q = n // 2\n    m = (n + 1) // 2\n\n    # 每个二元块的端口极性。\n    bits = [0] * q\n    ones = 0\n    for i in range(q):\n        b = 1 if rng.random() < 0.5 else 0\n        bits[i] = b\n        ones += b\n\n    # 除极小情形外避免所有块极性相同。\n    if q >= 2 and (ones == 0 or ones == q):\n        j = int(rng.random() * q)\n        if j >= q:\n            j = q - 1\n        if bits[j] == 0:\n            bits[j] = 1\n        else:\n            bits[j] = 0\n\n    # 选择锚点及先向哪一侧展开。\n    anchor = int(rng.random() * m)\n    if anchor >= m:\n        anchor = m - 1\n    side = 1 if rng.random() < 0.5 else -1\n\n    # 双向展开：距锚点 1、1、2、2、... 的块交替加入。\n    order = [anchor]\n    used = [False] * m\n    used[anchor] = True\n    radius = 1\n\n    while len(order) < m:\n        j = (anchor + side * radius) % m\n        if not used[j]:\n            order.append(j)\n            used[j] = True\n        if len(order) >= m:\n            break\n\n        j = (anchor - side * radius) % m\n        if not used[j]:\n            order.append(j)\n            used[j] = True\n\n        radius += 1\n\n    # n == 6：块次序只能退化成环向次序，使用与原边界全错开的极性。\n    if q == 3 and m == 3:\n        v = 1 if side == 1 else 0\n        bits = [v, v, v]\n\n    # 按展开次序拼接各块，并按极性决定二元块内部方向。\n    out = []\n    for j in order:\n        if j < q:\n            a = w[2 * j]\n            b = w[2 * j + 1]\n            if bits[j]:\n                out.append(b)\n                out.append(a)\n            else:\n                out.append(a)\n                out.append(b)\n        else:\n            out.append(w[2 * q])\n\n    return tuple(out)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 25135,
+    "prompt_tokens": 262,
+    "total_tokens": 25397,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 23516,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 129.3678037410009,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

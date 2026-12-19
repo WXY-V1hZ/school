@@ -1,0 +1,87 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # 规范化输入无向环：以顶点 0 为锚点，并让较小邻点在前。
+    s = list(tour)
+    z = s.index(0)
+    s = s[z:] + s[:z]
+    if s[1] > s[-1]:
+        s = [s[0]] + s[:0:-1]
+    base = tuple(s)
+
+    # 三个顶点只有一个无向环等价类。
+    if n == 3:
+        return base
+
+    # 约 n/4 个短链块，小规模至少 2 块。
+    M = (n + 3) // 4
+    if M < 2:
+        M = 2
+
+    last = base
+
+    for _ in range(10):
+        # 选择切分相位，使被保留的旧邻接集合发生变化。
+        p = rng.randrange(n)
+        seq = list(base[p:]) + list(base[:p])
+
+        # 将 n 平衡地分成 M 个长度至多相差 1 的块。
+        qlen = n // M
+        rem = n % M
+        blocks = []
+        pos = 0
+        for i in range(M):
+            if ((i + 1) * rem) // M > (i * rem) // M:
+                L = qlen + 1
+            else:
+                L = qlen
+            blocks.append(seq[pos:pos + L])
+            pos += L
+
+        # 取与 M 互素的模步长；优先排除 1 和 M-1。
+        valid = []
+        far = []
+        for kk in range(1, M):
+            a = kk
+            b = M
+            while b:
+                a, b = b, a % b
+            if a == 1:
+                valid.append(kk)
+                if kk != 1 and kk != M - 1:
+                    far.append(kk)
+
+        pool = far if far else valid
+        k = pool[rng.randrange(len(pool))]
+
+        # 随机选择星形轨道起点和整体极性。
+        s0 = rng.randrange(M)
+        q0 = rng.randrange(2)
+
+        # 同一星形轨道上测试两种总极性，避免偶然等价。
+        for qq in (q0, q0 ^ 1):
+            out = []
+            for j in range(M):
+                idx = (s0 + j * k) % M
+                blk = blocks[idx]
+
+                # 模乘法进位与位置共同决定该块是否反向。
+                carry = (j * k) // M
+                if (j + carry + qq) & 1:
+                    out.extend(blk[::-1])
+                else:
+                    out.extend(blk)
+
+            # 规范化输出，消除旋转和反向等价。
+            s = list(out)
+            z = s.index(0)
+            s = s[z:] + s[:z]
+            if s[1] > s[-1]:
+                s = [s[0]] + s[:0:-1]
+            cand = tuple(s)
+
+            last = cand
+            if cand != base:
+                return cand
+
+    return last

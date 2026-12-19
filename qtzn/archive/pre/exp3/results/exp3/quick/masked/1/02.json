@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "### 规则：双尺度三切块换位（Dual-Scale Triple-Cut Block Transposition）\n\n1. **随机锚定**：先把输入环随机旋转一个位置，消除对标签顺序的偏好；编号只用于保持排列合法，不携带几何意义。\n2. **切成三个非空连续块**：将环写成 `A | B | C`，其中 `A、B、C` 均非空。\n3. **双尺度切点选择**：\n   - **长核模式**：让 `A` 很长、`B/C` 很短，尽量保留长段内部邻接，只改动少数边界；\n   - **长块移动模式**：让 `B` 很长、`A/C` 很短，保留大块内部结构但把它移到不同位置；\n   - **平衡模式**：随机分成三个非空块，增加探索性。\n4. **重接方式**：输出 `A + C + B`，即交换 `B` 与 `C` 两段，不翻转块内顺序。每个块内部的相邻关系全部保留，通常只改变三处边界连接；若 `B`、`C` 都是单点，有时只改变两处边界。\n5. **退化处理**：`n=3` 时无向三环只有一个等价类，任何排列都与原环等价，因此只能返回一个合法旋转；`n>=4` 时三个块非空，`A+C+B` 必然至少引入一条原环中不存在的新边界，故不会与原环等价。\n\n### 与已知机制的关系\n\n它属于 **3-opt / 块换位（block transposition） / Or-opt** 一类的邻接保持型变异，也与 **double-bridge 4-opt** 的思想相近：切少数边、保留大量连续片段、重新连接。区别在于这里不访问任何边权或评分，而是用“长核/长块/平衡”的双尺度随机切分来决定保留与打乱的比例，并用三块交换保证 `n>=4` 时避免等价输出。\n\n### 可能的反例与退化条件\n\n- `n=3`：只有一个无向环等价类，无法产生非等价新环。\n- `n=4`：仍可工作；例如块长为 `(2,1,1)` 时交换两个单点块仍会改变两条边界，得到非等价环。\n- `B`、`C` 均为单点时，交换它们可能保留其中一条旧边界，但仍会改变其他边界，不会整体等价。\n- 若隐藏目标函数只奖励极少数特定边，任何无评价随机变异都不能保证提高质量；本规则只保证合法、保留多数旧邻接并尽量引入新连接。\n- 若传入的 `rng` 退化（例如总返回同一值），输出仍合法且 `n>=4` 时仍非等价，只是多样性降低。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    a = list(tour)\n\n    if n == 3:\n        s = rng.randrange(3)\n        return tuple(a[s:] + a[:s])\n\n    anchor = rng.randrange(n)\n    a = a[anchor:] + a[:anchor]\n\n    if n <= 5:\n        la = 1 + rng.randrange(n - 2)\n        lb = 1 + rng.randrange(n - la - 1)\n        lc = n - la - lb\n    else:\n        mode = rng.randrange(3)\n\n        if mode == 0:\n            m = 1 + rng.randrange(n // 4)\n            lb = 1 + rng.randrange(m)\n            lc = 1 + rng.randrange(m)\n            la = n - lb - lc\n        elif mode == 1:\n            m = 1 + rng.randrange(n // 4)\n            la = 1 + rng.randrange(m)\n            lc = 1 + rng.randrange(m)\n            lb = n - la - lc\n        else:\n            la = 1 + rng.randrange(n - 2)\n            lb = 1 + rng.randrange(n - la - 1)\n            lc = n - la - lb\n\n    A = a[:la]\n    B = a[la:la + lb]\n    C = a[la + lb:la + lb + lc]\n\n    return tuple(A + C + B)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 11852,
+    "prompt_tokens": 197,
+    "total_tokens": 12049,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 10886,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 51.4739245159999,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

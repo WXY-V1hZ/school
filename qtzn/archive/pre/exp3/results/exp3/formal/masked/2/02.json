@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**规则：分层保邻接多断点弧重接**\n\n把当前排列仅看作一个无向循环，不把编号当作坐标。对 \\(n\\ge 4\\)，每次按概率选择一条“断边预算”很小的重接路径：\n\n1. **40%：两断点反转**  \n   随机选一个环上起点和长度 \\(2\\sim n-2\\) 的连续弧，反转该弧。只改两条边界邻接，弧内无向邻接全部保留。\n2. **35%：三断点弧重组**  \n   随机把环切成三个非空连续弧 \\(A,B,C\\)，随机选择交换 \\(B,C\\)、单独翻转 \\(B\\)、交换并翻转 \\(C\\)、或翻转 \\(C\\)。只动至多三条边界邻接，弧内邻接保留。\n3. **25%：四断点双桥式弧重组**  \n   随机切成四个非空弧 \\(A,B,C,D\\)，重排为 \\(A,C,B,D\\)、\\(A,C,D,B\\)，或翻转 \\(C\\) 后接成 \\(A,\\bar C,B,D\\)。最多改四条边界邻接，保留其余弧内邻接。\n\n每个候选都按“首元素锚定”检查是否与原环正向或反向旋转等价；等价则丢弃重试。最多尝试 16 次。若都失败，则交换位置 1 和 2；在编号互异且 \\(n\\ge4\\) 时该交换必定不与原环等价。\\(n=3\\) 只有一个无向环等价类，只能返回原排列。\n\n**与已知机制的关系**\n\n两断点规则就是对称环上的 2-opt 段反转；三断点规则属于 3-opt/Or-opt/段搬移与翻转族；四断点规则属于 double-bridge/4-opt 扰动。本规则的区别在于：完全不读取边权或评分，以“断边预算分层 + 弧内邻接强制保留 + 随机弧方向 + 严格等价类剔除”作为统一更新策略；小断点高概率兼顾局部改进，较大断点低概率跨越局部结构。\n\n**可能的反例与退化条件**\n\n- \\(n=3\\) 时所有合法排列都互相等价，不可能输出非等价环。\n- \\(n=4\\) 只有 3 个无向环等价类，随机候选常退化为等价；重试与兜底交换保证仍能给出另一个等价类，但多样性有限。\n- 某些弧长为 1 时，“翻转该弧”等于不变，候选会被等价检查过滤。\n- 若所有高价值邻接恰好位于随机切点，仍可能丢失价值；由于无法观察权重，这是不可完全避免的。限制切点数量只能降低这种概率。\n- 若传入的 `rng` 极端退化，16 次尝试可能都产生等价候选，但兜底交换在 \\(n\\ge4\\) 时仍保证非等价且合法。\n- 对旋转或反向后的同一输入，具体随机切点可能不同，但规则始终只依赖循环位置；输出都合法，并维持相同的邻接保留上界。\n- 单次开销为 \\(O(n)\\)，最多常数次尝试；空间为 \\(O(n)\\)。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    base = tuple(tour)\n\n    if n <= 3:\n        return base\n\n    for _ in range(16):\n        mode = rng.randrange(100)\n\n        if mode < 40:\n            start = rng.randrange(n)\n            length = rng.randrange(2, n - 1)\n            seq = base[start:] + base[:start]\n            cand = list(seq[:length][::-1] + seq[length:])\n\n        elif mode < 75:\n            start = rng.randrange(n)\n            seq = base[start:] + base[:start]\n\n            l1 = rng.randrange(1, n - 1)\n            l2 = rng.randrange(1, n - l1)\n\n            A = seq[:l1]\n            B = seq[l1:l1 + l2]\n            C = seq[l1 + l2:]\n\n            variant = rng.randrange(4)\n            if variant == 0:\n                cand = list(A + C + B)\n            elif variant == 1:\n                cand = list(A + B[::-1] + C)\n            elif variant == 2:\n                cand = list(A + C[::-1] + B)\n            else:\n                cand = list(A + B + C[::-1])\n\n        else:\n            start = rng.randrange(n)\n            seq = base[start:] + base[:start]\n\n            l1 = rng.randrange(1, n - 2)\n            l2 = rng.randrange(1, n - l1 - 1)\n            l3 = rng.randrange(1, n - l1 - l2)\n\n            p1 = l1\n            p2 = p1 + l2\n            p3 = p2 + l3\n\n            A = seq[:p1]\n            B = seq[p1:p2]\n            C = seq[p2:p3]\n            D = seq[p3:]\n\n            variant = rng.randrange(3)\n            if variant == 0:\n                cand = list(A + C + B + D)\n            elif variant == 1:\n                cand = list(A + C + D + B)\n            else:\n                cand = list(A + C[::-1] + B + D)\n\n        anchor = cand.index(base[0])\n\n        same_forward = True\n        for i in range(n):\n            if cand[(anchor + i) % n] != base[i]:\n                same_forward = False\n                break\n\n        if same_forward:\n            continue\n\n        same_reverse = True\n        for i in range(n):\n            if cand[(anchor - i) % n] != base[i]:\n                same_reverse = False\n                break\n\n        if not same_reverse:\n            return tuple(cand)\n\n    fallback = list(base)\n    fallback[1], fallback[2] = fallback[2], fallback[1]\n    return tuple(fallback)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 11888,
+    "prompt_tokens": 197,
+    "total_tokens": 12085,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 10551,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 53.88240378199953,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

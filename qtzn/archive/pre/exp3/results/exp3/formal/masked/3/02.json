@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：多尺度护边块重连**\n\n先把输入环随机选择一个起点和方向重新展开，这只是环的等价表示，用来消除输入元组的起点、朝向偏置。随后按环长和随机数选择一种“只切断 2～4 条边”的重连：\n\n1. **二断点翻转（细调）**：随机选两处互不相邻的断边，翻转中间弧段。无向环内部邻接不变，只替换两条边界边，保留 \\(n-2\\) 条邻接。\\(n=4,5\\) 时强制使用；\\(n\\ge6\\) 时约占一半。\n2. **三段无翻面换序（中调）**：把展开后的环分成三个长度均至少为 2 的块 \\(A,B,C\\)，改成 \\(A,C,B\\)。只改变三条块间边，保留内部共 \\(n-3\\) 条邻接。\n3. **四段双桥变体（粗调，\\(n\\ge8\\)）**：分成四个长度均至少为 2 的块 \\(A,B,C,D\\)，重排为 \\(A,C,\\operatorname{rev}(B),\\operatorname{rev}(D)\\)。由于环无向，块内反向不改变内部邻接集合，只替换四条边界边，保留 \\(n-4\\) 条邻接。\n\n所有块长至少为 2，是为了保证每块的起点和终点不同，从而使新边界边不可能与旧边界边重合；因此对 \\(n\\ge4\\) 输出不会与原环旋转或反向等价。规则完全基于环上相对位置，不把编号当成几何坐标，不使用边权、评分或状态。\n\n**与已知机制的关系**\n\n二断点规则就是无向环上的 2-opt；三段规则是限制为不翻转块的三段块交换，可看作一种受限 3-opt/块移动；四段规则是带两个块反向的 4-opt 双桥变体。创新点在于把它们统一成“护边式多尺度块重连”：将扰动严格限制为替换 2、3 或 4 条边界边，并用最小块长和随机重定根避免退化及表示偏置。它仍属于通用的 k-opt 类思想，而不是完全脱离邻域交换的新数学结构。\n\n**反例和退化条件**\n\n- \\(n=3\\) 时无向三节点环只有一个等价类，任何输出都与输入等价；代码只做循环移位，使元组本身不必然相同，但无法产生不同环。\n- \\(n=4,5\\) 容不下三个长度至少为 2 的块，只能使用二断点；\\(n=6,7\\) 不能使用四段规则。\n- 函数不知道哪些邻接真正“有价值”，只能均匀保护绝大多数邻接；若高价值边恰好位于随机断点，仍会被破坏。\n- 若某个局部最优必须同时改动 5 条以上边才能跨越，单次调用无法直接跳出；重复迭代中的随机选择和稀有 4-opt 只能缓解。\n- 若外部筛选只接受改进解，所有候选仍可能被拒绝；这不是函数能观察或控制的。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    if n == 3:\n        return (tour[1], tour[2], tour[0])\n\n    start = rng.randrange(n)\n    if rng.randrange(2) == 0:\n        step = 1\n    else:\n        step = -1\n\n    arr = [tour[(start + step * i) % n] for i in range(n)]\n    mode = rng.randrange(8)\n\n    # 二断点翻转：替换两条边\n    if n < 6 or mode < 4:\n        length = 2 + rng.randrange(n - 3)\n        i = rng.randrange(n - length)\n        res = (\n            arr[:i + 1]\n            + arr[i + 1:i + 1 + length][::-1]\n            + arr[i + 1 + length:]\n        )\n        return tuple(res)\n\n    # 三段无翻面换序：A,B,C -> A,C,B，替换三条边\n    if n < 8 or mode < 7:\n        p = 2 + rng.randrange(n - 5)\n        q = p + 2 + rng.randrange(n - p - 3)\n        A = arr[:p]\n        B = arr[p:q]\n        C = arr[q:]\n        return tuple(A + C + B)\n\n    # 四段双桥变体：A,B,C,D -> A,C,rev(B),rev(D)，替换四条边\n    p = 2 + rng.randrange(n - 7)\n    q = p + 2 + rng.randrange(n - p - 5)\n    r = q + 2 + rng.randrange(n - q - 3)\n    A = arr[:p]\n    B = arr[p:q]\n    C = arr[q:r]\n    D = arr[r:]\n    return tuple(A + C + B[::-1] + D[::-1])\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 18527,
+    "prompt_tokens": 197,
+    "total_tokens": 18724,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 17411,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 86.44466130699948,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

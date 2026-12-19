@@ -1,0 +1,102 @@
+def mutate(tour, rng):
+    n = len(tour)
+    t = list(tour)
+
+    if n <= 3:
+        return tuple(tour)
+
+    anchor = t[0]
+
+    def edge_set(seq):
+        s = set()
+        m = len(seq)
+        for i in range(m):
+            a = seq[i]
+            b = seq[(i + 1) % m]
+            if a > b:
+                a, b = b, a
+            s.add((a, b))
+        return s
+
+    base_edges = edge_set(t)
+
+    def rotate_to_anchor(seq):
+        k = 0
+        while seq[k] != anchor:
+            k += 1
+        if k == 0:
+            return tuple(seq)
+        return tuple(seq[k:] + seq[:k])
+
+    for _ in range(36):
+        cand = None
+        r = rng.randrange(100)
+
+        if n >= 8:
+            if r < 58:
+                mode = 0          # 2-opt
+            elif r < 82:
+                mode = 1          # block relocation
+            else:
+                mode = 2          # double-bridge-like 4-opt
+        else:
+            mode = 0 if r < 72 else 1
+
+        if mode == 0:
+            max_len = n // 2
+            if max_len >= 2:
+                length = 2 + rng.randrange(max_len - 1)
+                start = rng.randrange(n)
+                seq = t[start:] + t[:start]
+                cand = seq[:length][::-1] + seq[length:]
+
+        elif mode == 1:
+            cap = n // 2
+            if cap > n - 2:
+                cap = n - 2
+
+            if cap >= 1:
+                length = 1 + rng.randrange(cap)
+                start = rng.randrange(n)
+                seq = t[start:] + t[:start]
+
+                block = seq[:length]
+                rest = seq[length:]
+                m = len(rest)
+
+                if m >= 2:
+                    p = 1 + rng.randrange(m - 1)
+                    cand = rest[:p] + block + rest[p:]
+
+        else:
+            extra = n - 8
+            e1 = rng.randrange(extra + 1)
+            e2 = rng.randrange(extra - e1 + 1)
+            e3 = rng.randrange(extra - e1 - e2 + 1)
+            e4 = extra - e1 - e2 - e3
+
+            l1 = 2 + e1
+            l2 = 2 + e2
+            l3 = 2 + e3
+            l4 = 2 + e4
+
+            start = rng.randrange(n)
+            seq = t[start:] + t[:start]
+
+            a = seq[:l1]
+            b = seq[l1:l1 + l2]
+            c = seq[l1 + l2:l1 + l2 + l3]
+            d = seq[l1 + l2 + l3:l1 + l2 + l3 + l4]
+
+            cand = a + c[::-1] + b + d[::-1]
+
+        if cand is not None and edge_set(cand) != base_edges:
+            return rotate_to_anchor(cand)
+
+    # Deterministic 2-opt fallback for n >= 4.
+    cand = [t[1], t[0]] + t[2:]
+    if edge_set(cand) != base_edges:
+        return rotate_to_anchor(cand)
+
+    # Theoretically unreachable for a valid permutation with n >= 4.
+    return tuple(tour)

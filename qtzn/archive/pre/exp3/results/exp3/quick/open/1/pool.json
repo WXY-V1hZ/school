@@ -1,0 +1,86 @@
+[
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    pos = tour.index(0)\n    rot = list(tour[pos:]) + list(tour[:pos])\n    rev = [rot[0]] + rot[:0:-1]\n    if tuple(rev) < tuple(rot):\n        rot = rev\n    base = tuple(rot)\n\n    if n == 3:\n        return base\n\n    for _ in range(8):\n        r = rng.randrange(100)\n\n        if n == 4:\n            k = 2\n        elif n <= 5:\n            k = 2 if r < 75 else 3\n        elif n <= 7:\n            k = 2 if r < 70 else 3\n        else:\n            if r < 62:\n                k = 2\n            elif r < 88:\n                k = 3\n            else:\n                k = 4\n\n        if k == 2:\n            a = rng.randrange(n)\n            d = rng.randrange(2, n - 1)\n            b = (a + d) % n\n            cuts = sorted([a, b])\n        else:\n            pool = list(range(n))\n            for i in range(k):\n                j = i + rng.randrange(n - i)\n                pool[i], pool[j] = pool[j], pool[i]\n            cuts = sorted(pool[:k])\n\n        segments = []\n        for j in range(k):\n            idx = (cuts[j] + 1) % n\n            stop = cuts[(j + 1) % k]\n            seg = []\n            while True:\n                seg.append(rot[idx])\n                if idx == stop:\n                    break\n                idx = (idx + 1) % n\n            segments.append(seg)\n\n        if k == 2:\n            candidate_list = segments[0] + segments[1][::-1]\n        else:\n            order = list(range(k))\n            for i in range(k - 1, 0, -1):\n                j = rng.randrange(i + 1)\n                order[i], order[j] = order[j], order[i]\n\n            candidate_list = []\n            for idx in order:\n                seg = segments[idx]\n                if rng.randrange(2):\n                    candidate_list.extend(seg[::-1])\n                else:\n                    candidate_list.extend(seg)\n\n        cpos = candidate_list.index(0)\n        crot = candidate_list[cpos:] + candidate_list[:cpos]\n        crev = [crot[0]] + crot[:0:-1]\n        if tuple(crev) < tuple(crot):\n            ckey = tuple(crev)\n        else:\n            ckey = tuple(crot)\n\n        if ckey != base:\n            return ckey\n\n    fallback = rot[:]\n    fallback[1], fallback[2] = fallback[2], fallback[1]\n\n    fpos = fallback.index(0)\n    frot = fallback[fpos:] + fallback[:fpos]\n    frev = [frot[0]] + frot[:0:-1]\n    if tuple(frev) < tuple(frot):\n        return tuple(frev)\n    return tuple(frot)\n",
+    "number": 1,
+    "digest": "32d6b07665b13378f71d85f059ae7cb9e2f64ae9b74e7b6cb2b9d258db37b3af",
+    "same_edges": 0.0,
+    "inherited": 0.8052801659125188,
+    "changed": 2.16,
+    "score": 91.20918101199791,
+    "feedback": {
+      "eil51": [
+        64.7887323943662,
+        5.633802816901408,
+        0.07049336000090989
+      ],
+      "st70": [
+        117.62962962962962,
+        -2.5185185185185333,
+        0.08300180500009446
+      ]
+    },
+    "signature": "cfaf13d6aa3ad18e5cb48082293c9d94d47ab28e99ef1d6c8e4a5bb120fc679c",
+    "histogram": {
+      "16/2": 48,
+      "16/3": 13,
+      "16/4": 3,
+      "31/2": 52,
+      "31/3": 9,
+      "31/4": 3,
+      "64/2": 51,
+      "64/3": 13,
+      "101/4": 8,
+      "101/3": 8,
+      "101/2": 48
+    },
+    "nearest": "invert",
+    "distance": 0.22265625,
+    "exact": null,
+    "unchanged": false,
+    "validation": 46.46840148698885
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    t = tuple(tour)\n    n = len(t)\n    if n <= 3:\n        return t\n\n    # 输入的规范化表示：以 0 为锚点，取正反两个方向的字典序较小者。\n    z = 0\n    for i in range(n):\n        if t[i] == 0:\n            z = i\n            break\n    r = t[z:] + t[:z]\n    opp = (0,) + tuple(reversed(r[1:]))\n    target = r if r <= opp else opp\n\n    # 最多重试 18 次；正常情形下通常一两次即可得到不同等价类。\n    for _attempt in range(18):\n        if n <= 5:\n            k = 2\n        elif n <= 7:\n            k = 2 + rng.randrange(2)      # 2 或 3\n        else:\n            k = 2 + rng.randrange(3)      # 2、3 或 4\n\n        # 生成 k 个 >=2 的随机块长，总和为 n。\n        # 等价于把 m=n-2k 个额外单位随机分到 k 个块中。\n        m = n - 2 * k\n        total = m + k - 1\n        pool = list(range(total))\n        bars = []\n        for _ in range(k - 1):\n            p = rng.randrange(len(pool))\n            bars.append(pool.pop(p))\n        bars.sort()\n\n        extras = []\n        prev = -1\n        for b in bars:\n            extras.append(b - prev - 1)\n            prev = b\n        extras.append(total - 1 - prev)\n        lengths = [2 + e for e in extras]\n\n        # 从随机的切边之后开始切出连续块。\n        s = rng.randrange(n)\n        start = s + 1\n        if start == n:\n            start = 0\n\n        segments = []\n        idx = start\n        for length in lengths:\n            seg = []\n            for _ in range(length):\n                seg.append(t[idx])\n                idx += 1\n                if idx == n:\n                    idx = 0\n            segments.append(tuple(seg))\n\n        # 随机排列各块。\n        order = list(range(k))\n        for i in range(k - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        # 独立决定每块是否反向，再拼接成环。\n        flat = []\n        for seg_id in order:\n            seg = segments[seg_id]\n            if rng.randrange(2) == 1:\n                seg = seg[::-1]\n            flat.extend(seg)\n        cand = tuple(flat)\n\n        # 规范化候选环。\n        z = 0\n        for i in range(n):\n            if cand[i] == 0:\n                z = i\n                break\n        r = cand[z:] + cand[:z]\n        opp = (0,) + tuple(reversed(r[1:]))\n        canon = r if r <= opp else opp\n\n        if canon != target:\n            return canon\n\n    # 结构退路：只检查环是否等价，不做评分或局部搜索。\n    for i in range(n):\n        for j in range(i + 1, n):\n            arr = list(t)\n            arr[i], arr[j] = arr[j], arr[i]\n            cand = tuple(arr)\n\n            z = 0\n            for h in range(n):\n                if cand[h] == 0:\n                    z = h\n                    break\n            r = cand[z:] + cand[:z]\n            opp = (0,) + tuple(reversed(r[1:]))\n            canon = r if r <= opp else opp\n\n            if canon != target:\n                return canon\n\n    return t\n",
+    "number": 2,
+    "digest": "66048b405403797b44e09355a82a49411061d523b38e1aa47730edee49fb0bd1",
+    "same_edges": 0.0,
+    "inherited": 0.7850437405731523,
+    "changed": 2.59,
+    "score": 93.16275430359937,
+    "feedback": {
+      "eil51": [
+        56.10328638497653,
+        -3.051643192488271,
+        0.07992872999966494
+      ],
+      "st70": [
+        130.22222222222223,
+        10.074074074074076,
+        0.08511966999867582
+      ]
+    },
+    "signature": "fcfea214d807c6b7319a0607fcc27ce5b3df7019aea135bc5b122438e2f49d00",
+    "histogram": {
+      "16/2": 35,
+      "16/3": 15,
+      "16/4": 14,
+      "31/3": 26,
+      "31/2": 30,
+      "31/4": 8,
+      "64/2": 29,
+      "64/3": 21,
+      "64/4": 14,
+      "101/4": 20,
+      "101/2": 23,
+      "101/3": 21
+    },
+    "nearest": "invert",
+    "distance": 0.54296875,
+    "exact": null,
+    "unchanged": false,
+    "validation": 39.591078066914505,
+    "sha256": "a772f663164b7a1ec00b30b3f68213687931047d37535b29f4ef82392fe4b0e9"
+  }
+]

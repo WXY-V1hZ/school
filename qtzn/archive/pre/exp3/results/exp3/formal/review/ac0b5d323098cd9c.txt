@@ -1,0 +1,112 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # 规范化：0 放在首位；在 0 的两个邻点中把较小者放在第二位。
+    z = tour.index(0)
+    c = [tour[(z + i) % n] for i in range(n)]
+    if c[1] > c[-1]:
+        c = [c[0]] + c[:0:-1]
+
+    # n = 3 只有一个无向环等价类。
+    if n == 3:
+        return tuple(c)
+
+    # 原环的无向邻接表。
+    old_prev = [0] * n
+    old_next = [0] * n
+    for i in range(n):
+        v = c[i]
+        old_prev[v] = c[i - 1] if i > 0 else c[-1]
+        old_next[v] = c[i + 1] if i + 1 < n else c[0]
+
+    for _ in range(12):
+        roll = rng.randrange(100)
+        cand = None
+        ok = True
+
+        # 四块重接：A B C D -> A D C B。
+        if n >= 7 and roll < 28:
+            s = rng.randrange(n)
+            arr = [c[(s + i) % n] for i in range(n)]
+
+            l1 = 1 + rng.randrange(n - 3)
+            r1 = n - l1
+            l2 = 1 + rng.randrange(r1 - 2)
+            r2 = r1 - l2
+            l3 = 1 + rng.randrange(r2 - 1)
+
+            a = l1
+            b = l1 + l2
+            cp = l1 + l2 + l3
+
+            p1, q1 = arr[a - 1], arr[cp]
+            p2, q2 = arr[-1], arr[b]
+            p3, q3 = arr[cp - 1], arr[a]
+            p4, q4 = arr[b - 1], arr[0]
+
+            if ((old_prev[p1] == q1 or old_next[p1] == q1) or
+                (old_prev[p2] == q2 or old_next[p2] == q2) or
+                (old_prev[p3] == q3 or old_next[p3] == q3) or
+                (old_prev[p4] == q4 or old_next[p4] == q4)):
+                ok = False
+            else:
+                cand = arr[:a] + arr[cp:] + arr[b:cp] + arr[a:b]
+
+        # 两切口反转：保留 n-2 条旧邻接。
+        elif (n < 7 and roll < 25) or (n >= 7 and roll < 50):
+            s = rng.randrange(n)
+            length = 2 + rng.randrange(n - 3)
+            arr = [c[(s + i) % n] for i in range(n)]
+
+            p1, q1 = arr[-1], arr[length - 1]
+            p2, q2 = arr[0], arr[length]
+
+            if ((old_prev[p1] == q1 or old_next[p1] == q1) or
+                (old_prev[p2] == q2 or old_next[p2] == q2)):
+                ok = False
+            else:
+                cand = arr[:length][::-1] + arr[length:]
+
+        # 三切口片段搬运：保留 n-3 条旧邻接，随机决定是否反向。
+        else:
+            s = rng.randrange(n)
+            length = 1 + rng.randrange(n - 2)
+
+            block = [c[(s + i) % n] for i in range(length)]
+            rem = [c[(s + length + i) % n] for i in range(n - length)]
+            m = n - length
+
+            t = rng.randrange(m - 1)
+
+            if length > 1 and rng.randrange(2) == 1:
+                block = block[::-1]
+
+            bf = block[0]
+            bl = block[-1]
+            pv = rem[-1]
+            nv = rem[0]
+            u = rem[t]
+            v = rem[t + 1]
+
+            if ((old_prev[pv] == nv or old_next[pv] == nv) or
+                (old_prev[u] == bf or old_next[u] == bf) or
+                (old_prev[bl] == v or old_next[bl] == v)):
+                ok = False
+            else:
+                cand = rem[:t + 1] + block + rem[t + 1:]
+
+        if ok and cand is not None:
+            z2 = cand.index(0)
+            d = [cand[(z2 + i) % n] for i in range(n)]
+            if d[1] > d[-1]:
+                d = [d[0]] + d[:0:-1]
+
+            # 规范化后不同，才不是旋转或反向等价物。
+            if d != c:
+                return tuple(d)
+
+    # 保底：交换 0 后面的两个顶点；对 n >= 4 必改变无向边集。
+    c[1], c[2] = c[2], c[1]
+    if c[1] > c[-1]:
+        c = [c[0]] + c[:0:-1]
+    return tuple(c)

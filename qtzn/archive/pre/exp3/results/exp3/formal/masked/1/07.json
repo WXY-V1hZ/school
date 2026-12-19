@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "## 环更新规则：双尺度不对称弧段接力\n\n核心思想是：在看不到边权的情况下，不对某段弧作全局重排，而是把环剪成“一段可搬运的连续弧”和“其余部分”，把该弧搬到另一个缺口；只改变 2 或 3 条无向邻接，从而最大限度保留未知的有价值邻接，同时通过随机改变搬运长度和弧段朝向引进新连接。\n\n具体规则：\n\n1. `n == 3` 时只有一个无向三环，直接返回原环。  \n2. 随机旋转输入环的线性表示；旋转不改变环本身，只是方便截取不跨边界的连续块。\n3. 按“短段优先、偶发长段”的双尺度分布选择被搬运块长度 `l`：\n   - 大多数为 `1`，其次为 `2`、`3`；\n   - 小概率选择 `4..min(n//2, n-2)`，用于较大范围的重新组织；\n   - 限制 `l <= n//2`，避免与搬运其补弧产生大量等价情况。\n4. 从环中移除该连续块，并在剩余环的某个缺口重新插入。以小概率专门选择原缺口并将块反向插入，此时退化为一次 2-opt 式反转；其余情况随机选择缺口和插入方向。\n5. 插入方向很重要：由于环是无向的，块内部的无向邻接在反转后全部保留，但块两端与缺口两端的配对关系会改变。\n6. 排除明显的退化操作，例如单点块反向、原缺口按原方向插回。生成结果后，以顶点 `0` 为首并按两个方向取字典序较小者作为规范形；若与输入的规范形相同，就拒绝并重试。最多尝试 16 次。\n7. 若随机重试全部退化，则对 `n >= 4` 交换前两个相邻顶点作为确定性后备。该操作在至少四个顶点时必然改变环的邻接集合，因而不与输入等价。\n\n与已知机制的关系：\n\n- 原缺口反向插入相当于 2-opt；只改变两条边。\n- 一般的块移除和重插相当于 Or-opt/连续段插入，也属于 3-opt 的一种：改变三条边，保留其余 `n-3` 条无向邻接。\n- 随机反转插入是 Or-opt 的端点配对变体；对无向环而言，反转不破坏块内部邻接，只改变边界的连接方式。\n- 与常见的四边双桥相比，本规则不一次破坏四条边；它用短段高频保持局部结构，用偶发长段获得较大的结构变化，并额外做旋转/反向等价过滤。\n\n可能的反例与退化条件：\n\n- `n == 3`：所有排列都属同一个无向环，不存在非等价输出，只能返回输入。\n- `n == 4` 或 `5`：可用块长很小，某些缺口和方向的组合仍可能只是旋转或反向；规范形过滤会拒绝，后备交换保证 `n >= 4` 时可给出非等价环。\n- 长度为 `1` 的块没有方向意义；在原缺口插入只会还原输入，因此直接跳过。\n- 块插在原缺口附近时，结果可能与一次 2-opt 或整体反向相同；规范形比较会处理这种碰撞。\n- 若传入的 `rng` 极度退化、总返回同一值，重试可能全部失败；确定性的相邻交换后备仍然保证合法输出。\n- 由于不能观察评分，规则不能保证每次都不切断“真正有价值”的边，只能从结构上降低切断数量；不同历史输出之间的重复也无法在无状态条件下避免。\n- 等价拒绝只是合法性过滤，不是评分或局部搜索。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # 三个顶点只有一个无向环，任何排列都与输入等价。\n    if n <= 3:\n        return tuple(tour)\n\n    # 计算输入的旋转/反向规范形：以顶点 0 开头，两个方向取较小者。\n    p0 = tour.index(0)\n    f0 = tour[p0:] + tour[:p0]\n    r0 = tuple(tour[(p0 - i) % n] for i in range(n))\n    key0 = f0 if f0 <= r0 else r0\n\n    max_l = n // 2\n    if max_l > n - 2:\n        max_l = n - 2\n    if max_l < 1:\n        max_l = 1\n\n    for _ in range(16):\n        # 随机旋转，使连续块截取不跨越线性列表边界。\n        start = rng.randrange(n)\n        t = list(tour[start:]) + list(tour[:start])\n\n        # 短段优先、偶发长段的双尺度块长分布。\n        r = rng.randrange(16)\n        if max_l <= 1:\n            length = 1\n        elif r < 9:\n            length = 1\n        elif r < 13:\n            length = 2 if max_l >= 2 else 1\n        elif r < 15:\n            length = 3 if max_l >= 3 else max_l\n        else:\n            if max_l >= 4:\n                length = rng.randrange(4, max_l + 1)\n            else:\n                length = rng.randrange(1, max_l + 1)\n\n        a = rng.randrange(n - length + 1)\n        block = t[a:a + length]\n        rem = t[:a] + t[a + length:]\n        m = len(rem)\n\n        # 删除块之后，原缺口在 rem 中的位置。\n        k_orig = (a - 1) % m\n\n        # 小概率在原缺口反向插回，得到一条只改两条边的 2-opt 式更新。\n        special = (rng.randrange(8) == 0)\n        if special and length >= 2:\n            k = k_orig\n            rev = 1\n        else:\n            k = rng.randrange(m)\n            rev = rng.randrange(2)\n\n        # 排除必然还原输入的退化情况。\n        if length == 1 and k == k_orig:\n            continue\n        if k == k_orig and rev == 0:\n            continue\n\n        inserted = block[::-1] if rev else block\n\n        if k == m - 1:\n            out = rem + inserted\n        else:\n            out = rem[:k + 1] + inserted + rem[k + 1:]\n\n        # 判断结果是否只是输入的旋转或反向。\n        p = out.index(0)\n        f = tuple(out[p:] + out[:p])\n        rr = tuple(out[(p - i) % n] for i in range(n))\n        key = f if f <= rr else rr\n\n        if key != key0:\n            return tuple(out)\n\n    # 确定性后备：交换一对相邻顶点。n >= 4 时必然产生非等价环。\n    fallback = [tour[1], tour[0]]\n    fallback.extend(tour[2:])\n    return tuple(fallback)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 14506,
+    "prompt_tokens": 197,
+    "total_tokens": 14703,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 12940,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 68.05744339800003,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

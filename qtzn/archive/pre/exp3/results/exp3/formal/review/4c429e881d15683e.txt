@@ -1,0 +1,204 @@
+def mutate(tour, rng):
+    def canonical(seq):
+        m = len(seq)
+        p = 0
+        while seq[p] != 0:
+            p += 1
+        fwd = [seq[(p + i) % m] for i in range(m)]
+        bwd = [seq[(p - i) % m] for i in range(m)]
+        if bwd < fwd:
+            return tuple(bwd)
+        return tuple(fwd)
+
+    n = len(tour)
+    base_cycle = canonical(tour)
+
+    if n <= 3:
+        return base_cycle
+
+    nxt = [0] * n
+    prv = [0] * n
+    for i in range(n):
+        v = base_cycle[i]
+        nxt[v] = base_cycle[(i + 1) % n]
+        prv[v] = base_cycle[(i - 1) % n]
+
+    def build_if_valid(removed, added):
+        adj = [[] for _ in range(n)]
+        for i in range(n):
+            u = base_cycle[i]
+            v = base_cycle[(i + 1) % n]
+            adj[u].append(v)
+            adj[v].append(u)
+
+        for u, v in removed:
+            found = False
+            for i in range(len(adj[u])):
+                if adj[u][i] == v:
+                    adj[u].pop(i)
+                    found = True
+                    break
+            if not found:
+                return None
+
+            found = False
+            for i in range(len(adj[v])):
+                if adj[v][i] == u:
+                    adj[v].pop(i)
+                    found = True
+                    break
+            if not found:
+                return None
+
+        for u, v in added:
+            if u == v:
+                return None
+            duplicate = False
+            for x in adj[u]:
+                if x == v:
+                    duplicate = True
+                    break
+            if duplicate:
+                return None
+            adj[u].append(v)
+            adj[v].append(u)
+
+        for v in range(n):
+            if len(adj[v]) != 2:
+                return None
+
+        seen = [False] * n
+        order = []
+        start = 0
+        prev_vertex = -1
+        cur = start
+
+        for _ in range(n):
+            if seen[cur]:
+                return None
+            seen[cur] = True
+            order.append(cur)
+
+            a = adj[cur][0]
+            b = adj[cur][1]
+            if a != prev_vertex:
+                following = a
+            else:
+                following = b
+
+            prev_vertex, cur = cur, following
+
+        if cur != start:
+            return None
+        return tuple(order)
+
+    max_k = n // 2
+    if max_k > 6:
+        max_k = 6
+    min_k = 3 if n >= 6 else 2
+    if min_k > max_k:
+        min_k = max_k
+
+    for attempt in range(48):
+        span = max_k - min_k + 1
+        k = min_k + ((rng.randrange(span) + attempt) % span)
+
+        start_pos = (rng.randrange(n) + attempt) % n
+        t1 = base_cycle[start_pos]
+
+        side = (rng.randrange(2) + attempt) % 2
+        if side == 0:
+            t2 = nxt[t1]
+        else:
+            t2 = prv[t1]
+
+        used = set()
+        used.add(t1)
+        used.add(t2)
+
+        removed = [(t1, t2)]
+        added = []
+        cur = t2
+        failed = False
+
+        for step in range(1, k):
+            candidates = []
+            for v in base_cycle:
+                if v in used:
+                    continue
+                if v == nxt[cur] or v == prv[cur]:
+                    continue
+
+                a = nxt[v]
+                b = prv[v]
+                if (a not in used) or (b not in used):
+                    candidates.append(v)
+
+            if not candidates:
+                failed = True
+                break
+
+            pick = (rng.randrange(len(candidates)) + attempt + step) % len(candidates)
+            t3 = candidates[pick]
+
+            exits = []
+            a = nxt[t3]
+            b = prv[t3]
+            if a not in used:
+                exits.append(a)
+            if b not in used and b != a:
+                exits.append(b)
+
+            if not exits:
+                failed = True
+                break
+
+            pick_exit = (rng.randrange(len(exits)) + attempt + 2 * step) % len(exits)
+            t4 = exits[pick_exit]
+
+            added.append((cur, t3))
+            removed.append((t3, t4))
+            used.add(t3)
+            used.add(t4)
+            cur = t4
+
+        if failed:
+            continue
+
+        if cur == nxt[t1] or cur == prv[t1]:
+            continue
+
+        added.append((cur, t1))
+        candidate = build_if_valid(removed, added)
+
+        if candidate is None:
+            continue
+
+        candidate = canonical(candidate)
+        if candidate != base_cycle:
+            return candidate
+
+    if n < 6:
+        positions = [0, 1, 3, 2]
+    else:
+        positions = [0, 1, 3, 2, 5, 4]
+
+    verts = [base_cycle[i] for i in positions]
+
+    removed = []
+    for i in range(0, len(verts) - 1, 2):
+        removed.append((verts[i], verts[i + 1]))
+
+    added = []
+    for i in range(1, len(verts) - 1, 2):
+        added.append((verts[i], verts[i + 1]))
+    added.append((verts[-1], verts[0]))
+
+    fallback = build_if_valid(removed, added)
+    if fallback is None:
+        return base_cycle
+
+    fallback = canonical(fallback)
+    if fallback == base_cycle:
+        return base_cycle
+    return fallback

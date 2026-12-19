@@ -1,0 +1,149 @@
+def mutate(tour, rng):
+    orig = list(tour)
+    n = len(orig)
+
+    # n == 3 时只有一个无向环等价类，不可能产生非等价环。
+    if n == 3:
+        return tuple(orig)
+
+    last = tuple(orig)
+
+    for _attempt in range(16):
+        priority = [rng.random() for _ in range(n)]
+        phase = [rng.randrange(2) for _ in range(n)]
+
+        left = [(i - 1) % n for i in range(n)]
+        right = [(i + 1) % n for i in range(n)]
+
+        dead = [False] * n
+        mass = [1] * n
+        children = [[] for _ in range(n)]
+
+        active = list(range(n))
+        round_no = 0
+
+        # 同步局部极大值消去。
+        while len(active) > 1:
+            active_count = len(active)
+            peaks = []
+
+            if active_count >= 3:
+                for v in active:
+                    lv = left[v]
+                    rv = right[v]
+                    if ((priority[v], v) > (priority[lv], lv) and
+                            (priority[v], v) > (priority[rv], rv)):
+                        peaks.append(v)
+            else:
+                v0 = active[0]
+                v1 = active[1]
+                if (priority[v0], v0) > (priority[v1], v1):
+                    peaks.append(v0)
+                else:
+                    peaks.append(v1)
+
+            # 先完整记录本轮的父子关系与旧邻居，再统一提交。
+            operations = []
+            for child in peaks:
+                lc = left[child]
+                rc = right[child]
+
+                if active_count >= 3:
+                    if (priority[lc], lc) < (priority[rc], rc):
+                        parent = lc
+                        # 父在子的左邻，所以子在父的右侧。
+                        side = 1
+                    else:
+                        parent = rc
+                        # 父在子的右邻，所以子在父的左侧。
+                        side = 0
+                else:
+                    # 只剩两个代表时，连接跨越剩下的全部圆弧。
+                    parent = rc
+                    side = 2
+
+                operations.append((child, parent, lc, rc, side))
+
+            # 同步提交质量、相位、树边和环表剪接。
+            for child, parent, lc, rc, side in operations:
+                children[parent].append((round_no, side, child))
+                mass[parent] += mass[child]
+                phase[parent] ^= phase[child]
+                dead[child] = True
+
+                if active_count >= 3:
+                    right[lc] = rc
+                    left[rc] = lc
+                else:
+                    left[parent] = parent
+                    right[parent] = parent
+
+            active = [v for v in active if not dead[v]]
+            round_no += 1
+
+        root = active[0]
+
+        # 对单棵收缩树做先序捷径遍历。
+        order = []
+        stack = [root]
+
+        while stack:
+            v = stack.pop()
+            order.append(v)
+
+            ks = children[v]
+
+            # 规范平面次序：
+            # 右侧子节点按轮次递增；二点收缩子节点居中；
+            # 左侧子节点按轮次递减。
+            ks.sort(
+                key=lambda z:
+                    (0 if z[1] == 1 else (1 if z[1] == 2 else 2),
+                     z[0] if z[1] != 0 else -z[0])
+            )
+
+            seq = [item[2] for item in ks]
+
+            # 只有聚合相位与累计质量共同满足条件时才折叠子块次序。
+            if len(seq) > 1 and phase[v] == 1 and (mass[v] & 1) == 0:
+                folded = []
+                lo = 0
+                hi = len(seq) - 1
+                take_high = True
+
+                while lo <= hi:
+                    if take_high:
+                        folded.append(seq[hi])
+                        hi -= 1
+                    else:
+                        folded.append(seq[lo])
+                        lo += 1
+                    take_high = not take_high
+
+                seq = folded
+
+            # 栈是后进先出，所以反向压入子节点。
+            for k in range(len(seq) - 1, -1, -1):
+                stack.append(seq[k])
+
+        out = tuple(orig[i] for i in order)
+        last = out
+
+        # 检查是否为输入的循环移位或反向循环移位。
+        start = orig.index(out[0])
+        forward = True
+        backward = True
+
+        for k in range(1, n):
+            x = out[k]
+            if x != orig[(start + k) % n]:
+                forward = False
+            if x != orig[(start - k) % n]:
+                backward = False
+            if not forward and not backward:
+                break
+
+        if not (forward or backward):
+            return out
+
+    return last

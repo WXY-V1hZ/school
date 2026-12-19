@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则：带“未访问记忆”的自避环游加跃迁**\n\n把输入环看成一张只含原环邻接的图，但只操作给定排列的位置：\n\n1. 用 `rng` 随机选一个起点。\n2. 先沿原环顺时针走到它的一个邻点，再强制跳到起点的另一个邻点。对 \\(n\\ge 4\\)，这一步会在输出中制造一条输入环中不存在的新边，因此保证结果不与输入等价。\n3. 此后维护“尚未访问的位置集合”和当前位置。当前位置在原环上若有未访问邻点，则以随连续保留长度递增的概率继续沿原环走；若有左右两个未访问邻点则随机选一个。若决定不继续，或者两个邻点都已访问，就从未访问集合中随机跃迁到一个位置。\n4. 按实际访问顺序输出排列；最后一个位置自然与第一个位置闭合。因为每个位置只从未访问集合中取一次，结果必定是合法排列。\n\n这不是先选固定切口再搬移块：切口（跃迁）的数量和位置由自避行走是否碰到旧访问区、以及随连续段长度变化的在线概率共同决定；跃迁目标又依赖当时剩余的未访问集合。保留邻接时，输出中会形成长度不一的原环单调行走段；引进新连接时，则是在当前段与尚未访问区域之间建立弦。\n\n**与已知机制的关系**\n\n- 它与 2-opt、片段反转、点交换、剪切插入等相邻交换机制不同：这些操作先显式选取固定数目的端点或区间，再改变其排列；本规则是带访问记忆的单点构造过程，切口数不是参数，且跃迁数可随过程从常数一直变化到 \\(O(n)\\)。\n- 它和随机重启的图构造/自避游走思想有关，也保留块内部邻接，但并不先分割块，也不对已生成块做事后重排。\n- 没有评分或边权可看，所以不能判断哪条具体旧边“更有价值”；这里保留的是连续链状结构：连续沿原环行走的概率随当前保留长度增加，倾向于保留若干整段局部路径，而不是独立地逐边抛硬币。\n\n**反例与退化条件**\n\n- \\(n=3\\) 时无向环只有一个等价类，任何输出都与输入等价；代码仍返回合法排列。\n- 若跟随概率接近 1，输出往往只在强制跃迁和闭合处改变，保留邻接过多、探索不足；若接近 0，则几乎变成随机排列，保留不足。当前概率从约 0.56 渐近到约 0.80，以连续段长度调节。\n- “发生跃迁”不总等于“产生新边”：随机目标可能恰好是当前位置的未访问原邻点。但 \\(n\\ge4\\) 时第二步强制产生的“起点两邻点之间的边”一定是新边，故非等价性仍有保证。\n- 真正有价值的边可能落在起点另一侧，被强制跃迁断开，或撞上随机跃迁；在不能访问评分的前提下无法完全避免。\n- 若 `rng` 退化，强制跃迁仍使 \\(n\\ge4\\) 的输出不同于输入；但多样性会下降。\n\n**可观察的区分性质**\n\n相对输入构造邻接集合，本规则通常产生多个长度不等的原环单调行走段，其断点数目不是预先固定的，且可在一次输出中同时出现多个分散断点。对 \\(n\\ge4\\)，返回元组的前三个元素还满足：第 2、3 个元素恰是第 1 个元素在输入环中的两个邻点，且第 2、3 个元素彼此相邻是输出中的一条新边。这是可直接检查的指纹。单次交换、反转、剪切插入只有 \\(O(1)\\) 个边界变化；固定 \\(k\\) 切口重排至多有 \\(k\\) 个新边界；打乱区间只影响一个连续区间。它们都不能自然产生这里由访问状态驱动、数量不受固定常数约束且分散出现的断点结构。若重复采样，断点数与各保留段长度呈连续变化分布，而不是固定操作模式。\n\n```python\ndef mutate(tour, rng):\n    t = tuple(tour)\n    n = len(t)\n    if n < 3:\n        return t\n\n    r = int(rng.random() * n) % n\n    if n == 3:\n        return (t[(r + 1) % n], t[(r + 2) % n], t[r])\n\n    where = [-1] * n\n    pool = []\n    for i in range(n):\n        if i != r:\n            where[i] = len(pool)\n            pool.append(i)\n\n    out = [t[r]]\n\n    p1 = (r + 1) % n\n    out.append(t[p1])\n    k = where[p1]\n    last = pool[-1]\n    pool[k] = last\n    pool.pop()\n    where[last] = k\n    where[p1] = -1\n\n    p2 = (r - 1) % n\n    out.append(t[p2])\n    k = where[p2]\n    last = pool[-1]\n    pool[k] = last\n    pool.pop()\n    where[last] = k\n    where[p2] = -1\n\n    cur = p2\n    run = 0\n\n    while pool:\n        left = (cur - 1) % n\n        right = (cur + 1) % n\n        has_left = where[left] != -1\n        has_right = where[right] != -1\n\n        cand = -1\n        if has_left or has_right:\n            follow_prob = 0.56 + 0.24 * (run / (run + 4.0))\n            if rng.random() < follow_prob:\n                if has_left and has_right:\n                    if rng.random() < 0.5:\n                        cand = left\n                    else:\n                        cand = right\n                elif has_left:\n                    cand = left\n                else:\n                    cand = right\n                run += 1\n            else:\n                run = 0\n        else:\n            run = 0\n\n        if cand == -1:\n            cand = pool[int(rng.random() * len(pool)) % len(pool)]\n            run = 0\n\n        out.append(t[cand])\n\n        k = where[cand]\n        last = pool[-1]\n        pool[k] = last\n        pool.pop()\n        where[last] = k\n        where[cand] = -1\n\n        cur = cand\n\n    return tuple(out)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 25227,
+    "prompt_tokens": 262,
+    "total_tokens": 25489,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 23798,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 140.11181011200097,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**规则：分层折返辫织（Hierarchical Fold-Braid）**\n\n1. 先把无向环归一化：旋转到最小编号处，并在两个方向中选邻居编号较小者作为正向。编号只用于消除旋转/反向的表示歧义，不把编号差当作距离。\n2. 用 `rng` 只选一个全局起点，把环切成线性序列，但不设置固定数量的切口。\n3. 对该序列建立平衡二分区间树：每段取 `ceil(m/2)` 为左半。区间长度不超过 2 时停止，因此保留下来的原邻接只能出现在这些长度为 2 的小叶中。\n4. 树的遍历次序逐层交替：偶数层先左后右，奇数层先右后左；每个二元素叶若位于较深层且路径最后一步是“右支”，则翻转其内部次序。`n=4` 是唯一的小规模例外，也允许深度 1 的右叶翻转，避免退化成原环。\n5. 拼接叶得到新环，再归一化。若结果与原环等价，则把全局起点顺序平移至下一个位置重试，最多三次；这只是排除等价表示，不做评分或搜索。\n\n它保留约一半的旧邻接，且这些邻接散布在全环；其余连接由二分树不同层的叶间关系产生。它不是单次交换、反转或剪切插入，也不是固定 k 个切口后重排：切口数随 n 增长，位置来自平衡二叉分解，连接次序还受逐层左右交替和“末端分支翻转”共同决定。\n\n与已知机制的关系：它可看成递归分块/格雷码式遍历的变体，也带有边保持型扰动的思想；但没有适应度、交替边集构造或局部改进，且块的选择、数目、遍历次序和端点翻转是同一个树规则的一部分。\n\n反例与退化：\n- `n=3` 只有一个无向三元环，必然与原环等价。\n- `n=4,5,6` 树很浅，可选环很少，可能只剩少量不同结果；代码对 `n=4` 做了最小例外。\n- `n` 为 2 的幂时二分树会全部落到二元素叶，没有单元素叶；奇数 n 则出现单/双叶混合，这是正常退化而非失败。\n- 若传入的 `rng` 总给同一起点，规则变成确定性版本；若某起点产生等价环，代码只尝试三个顺序平移，极端情况下仍可能返回等价环。\n- 重编号会改变归一化起点，可能改变具体保留位置；随机全局起点可减弱这种影响。\n\n可观察区分性质：本规则通常改变 Θ(n) 条边并保留约一半旧边；被删边呈现递归二分结构，保留边主要是孤立的旧邻接或二点小块，新边跨越多层区间，而不是只涉及 1、2 或固定 k 个切口。交换、插入、片段反转、区间打乱分别只改常数条边或集中于一个连续区间；固定切口分块重排则有与 n 无关的固定切口数，均与这里的全环分层模式不同。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    vals = list(tour)\n\n    # 归一化：最小编号处为起点；两个方向中选较小的邻接编号在前。\n    z = 0\n    for i in range(1, n):\n        if vals[i] < vals[z]:\n            z = i\n    base = vals[z:] + vals[:z]\n    if base[-1] < base[1]:\n        base = [base[0]] + base[:0:-1]\n    base_t = tuple(base)\n\n    # rng 只决定全环的唯一起始相位。\n    r = rng.randrange(n)\n    last = base_t\n\n    # 等价时只做起始相位平移，不做评分或局部搜索。\n    for _ in range(3):\n        ring = base[r:] + base[:r]\n        res = []\n\n        # (lo, hi, depth, last_branch_bit)\n        stack = [(0, n, 0, 0)]\n        while stack:\n            lo, hi, dep, bit = stack.pop()\n            m = hi - lo\n\n            if m <= 2:\n                if m == 2:\n                    # 深层右支叶翻转；n=4 为最小可行规模的唯一例外。\n                    flip = (bit == 1 and (dep >= 2 or n == 4))\n                    if flip:\n                        res.append(ring[lo + 1])\n                        res.append(ring[lo])\n                    else:\n                        res.append(ring[lo])\n                        res.append(ring[lo + 1])\n                else:\n                    res.append(ring[lo])\n                continue\n\n            half = (m + 1) // 2\n            mid = lo + half\n\n            left = (lo, mid, dep + 1, 0)\n            right = (mid, hi, dep + 1, 1)\n\n            # 偶数层先左后右；奇数层先右后左。栈为后进先出。\n            if dep & 1:\n                stack.append(left)\n                stack.append(right)\n            else:\n                stack.append(right)\n                stack.append(left)\n\n        # 输出也做无向环归一化。\n        z = 0\n        for i in range(1, n):\n            if res[i] < res[z]:\n                z = i\n        cand = res[z:] + res[:z]\n        if cand[-1] < cand[1]:\n            cand = [cand[0]] + cand[:0:-1]\n\n        cand_t = tuple(cand)\n        last = cand_t\n\n        if cand_t != base_t:\n            return cand_t\n\n        r = (r + 1) % n\n\n    return last\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 31588,
+    "prompt_tokens": 262,
+    "total_tokens": 31850,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 30303,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 128
+    },
+    "prompt_cache_hit_tokens": 128,
+    "prompt_cache_miss_tokens": 134
+  },
+  "seconds": 160.44149396900139,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。\n不能以单次或随机混合、固定串联以下操作作为核心生成规则：交换两点、反转片段、\n剪切再插入、打乱区间、固定数目切口后重排块。只改概率、段长、名称或选择位置也不算。\n说明什么可观察的性质能区分你的规则与上述操作。"
+}

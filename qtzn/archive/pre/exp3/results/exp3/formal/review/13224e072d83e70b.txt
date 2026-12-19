@@ -1,0 +1,123 @@
+def mutate(tour, rng):
+    a = list(tour)
+    n = len(a)
+
+    # n=3 时所有无向环都等价，无法产生非等价输出。
+    if n <= 3:
+        return tuple(a)
+
+    roll = rng.randrange(100)
+
+    # 选择本次重连阶梯。
+    if n == 4:
+        k = 2
+    elif n >= 8:
+        if roll < 60:
+            k = 2
+        elif roll < 90:
+            k = 3
+        else:
+            k = 4
+    else:
+        if roll < 70:
+            k = 2
+        else:
+            k = 3
+
+    if k == 2:
+        # 选两条不相邻的边：从边 i 起沿环走过 d 条边。
+        i = rng.randrange(n)
+        d = rng.randrange(2, n - 1)          # 2 .. n-2
+
+        # 把边 i 换到列表末尾，使切口位于末尾/开头。
+        b = a[i + 1:] + a[:i + 1]
+
+        # 翻转两条切口之间的 d 个顶点。
+        cand = b[:d][::-1] + b[d:]
+
+    else:
+        # 随机读取方向，减少输入反向表示造成的偏置。
+        if rng.randrange(2):
+            work = a[::-1]
+        else:
+            work = a[:]
+
+        # 选 k 条不同边；有限次重试，必要时顺序补齐，保证终止。
+        cuts = []
+        tries = 0
+        limit = 8 * k
+        while len(cuts) < k and tries < limit:
+            e = rng.randrange(n)
+            if e not in cuts:
+                cuts.append(e)
+            tries += 1
+
+        if len(cuts) < k:
+            start = rng.randrange(n)
+            step = 0
+            while len(cuts) < k and step < n:
+                e = (start + step) % n
+                if e not in cuts:
+                    cuts.append(e)
+                step += 1
+
+        # 随机选一个切点作为锚点，使分段标号不依赖原元组起点。
+        anchor = cuts[rng.randrange(k)]
+        b = work[anchor + 1:] + work[:anchor + 1]
+
+        # 其余切点在旋转后列表中的边位置，按沿环顺序排列。
+        pos = []
+        for c in cuts:
+            if c != anchor:
+                pos.append((c - anchor - 1) % n)
+        pos.sort()
+
+        if k == 3:
+            p0 = pos[0]
+            p1 = pos[1]
+
+            # S0 = b[:p0+1], S1 = b[p0+1:p1+1], S2 = b[p1+1:]
+            # 新顺序：S1, S0, S2。
+            l0 = p0 + 1
+            cand = b[l0:p1 + 1] + b[:l0] + b[p1 + 1:]
+        else:
+            p0 = pos[0]
+            p1 = pos[1]
+            p2 = pos[2]
+
+            # S0, S1, S2, S3 对应 b 的四段。
+            # 新顺序：S0, S3, S2, S1。
+            l0 = p0 + 1
+            cand = (
+                b[:l0]
+                + b[p2 + 1:]
+                + b[p1 + 1:p2 + 1]
+                + b[l0:p1 + 1]
+            )
+
+        # 检查 cand 是否为 a 的旋转或反向旋转。
+        # 标签互异，只需先定位 a[0] 在 cand 中的位置。
+        at = 0
+        while cand[at] != a[0]:
+            at += 1
+
+        same_forward = True
+        same_reverse = True
+        t = 0
+        while t < n:
+            if cand[(at + t) % n] != a[t]:
+                same_forward = False
+            if cand[(at - t) % n] != a[t]:
+                same_reverse = False
+            if not same_forward and not same_reverse:
+                break
+            t += 1
+
+        # 若退化成了等价环，改用必定改变两条边的 2-opt。
+        if same_forward or same_reverse:
+            i = rng.randrange(n)
+            d = rng.randrange(2, n - 1)
+            b = a[i + 1:] + a[:i + 1]
+            cand = b[:d][::-1] + b[d:]
+
+    return tuple(cand)

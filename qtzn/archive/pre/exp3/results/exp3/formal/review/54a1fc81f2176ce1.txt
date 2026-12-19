@@ -1,0 +1,43 @@
+def mutate(tour, rng):
+    n = len(tour)
+    if n == 3:
+        return tuple(tour)
+
+    seed = rng.randrange(n)
+    right = (seed + 1) % n
+    left = (seed - 1) % n
+
+    base = rng.randrange(2)
+    cap = 3 + rng.randrange(4)
+
+    out = [tour[seed]]
+    cur = base
+    run = 0
+
+    for step in range(n - 1):
+        if step == 0:
+            d = base
+            run = 1
+        elif step == 1:
+            cur ^= 1
+            d = cur
+            run = 1
+        elif step == 2:
+            cur ^= 1
+            d = cur
+            run = 1
+        else:
+            if run >= cap or rng.randrange(4) == 0:
+                cur ^= 1
+                run = 0
+            d = cur
+            run += 1
+
+        if d == 0:
+            out.append(tour[right])
+            right = (right + 1) % n
+        else:
+            out.append(tour[left])
+            left = (left - 1) % n
+
+    return tuple(out)

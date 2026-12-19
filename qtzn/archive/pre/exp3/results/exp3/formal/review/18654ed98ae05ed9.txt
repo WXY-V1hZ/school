@@ -1,0 +1,93 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    p0 = tour.index(0)
+    fwd = tuple(tour[(p0 + i) % n] for i in range(n))
+    rev = tuple(tour[(p0 - i) % n] for i in range(n))
+    base = fwd if fwd < rev else rev
+
+    if n == 3:
+        return base
+
+    if n == 4:
+        for p in (rng.randrange(4), 0, 1, 2, 3):
+            seq = [
+                base[p],
+                base[(p - 1) % 4],
+                base[(p + 1) % 4],
+                base[(p + 2) % 4],
+            ]
+            cand = tuple(seq)
+            q0 = cand.index(0)
+            cf = tuple(cand[(q0 + i) % 4] for i in range(4))
+            cr = tuple(cand[(q0 - i) % 4] for i in range(4))
+            out = cf if cf < cr else cr
+            if out != base:
+                return out
+        return base
+
+    if n == 5:
+        for p in (rng.randrange(5), 0, 1, 2, 3, 4):
+            seq = [
+                base[p],
+                base[(p - 1) % 5],
+                base[(p + 1) % 5],
+                base[(p - 2) % 5],
+                base[(p + 2) % 5],
+            ]
+            cand = tuple(seq)
+            q0 = cand.index(0)
+            cf = tuple(cand[(q0 + i) % 5] for i in range(5))
+            cr = tuple(cand[(q0 - i) % 5] for i in range(5))
+            out = cf if cf < cr else cr
+            if out != base:
+                return out
+        return base
+
+    cap = 2 if n == 6 else 3
+    tries = 0
+
+    while tries < 14:
+        if tries < 12:
+            p = rng.randrange(n)
+            l = 2 + rng.randrange(cap - 1)
+            r = 2 + rng.randrange(cap - 1)
+            if l + r > n - 2:
+                tries += 1
+                continue
+        else:
+            p = 0
+            l = 2
+            r = 2
+
+        seq = [base[p]]
+        reach = l if l > r else r
+
+        for j in range(1, reach + 1):
+            if j <= l:
+                seq.append(base[(p - j) % n])
+            if j <= r:
+                seq.append(base[(p + j) % n])
+
+        m = n - 1 - l - r
+
+        if l > r:
+            comp = [base[(p + r + 1 + s) % n] for s in range(m)]
+            for s in range(m - 1, -1, -1):
+                seq.append(comp[s])
+        else:
+            for s in range(m):
+                seq.append(base[(p + r + 1 + s) % n])
+
+        cand = tuple(seq)
+        q0 = cand.index(0)
+        cf = tuple(cand[(q0 + i) % n] for i in range(n))
+        cr = tuple(cand[(q0 - i) % n] for i in range(n))
+        out = cf if cf < cr else cr
+
+        if out != base:
+            return out
+
+        tries += 1
+
+    return base

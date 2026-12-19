@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "生成规则如下：\n\n1. 先把输入环按无向环意义规范化：旋转到从顶点 0 开始，并在两个方向中取字典序较小者。此步骤只用于消除旋转/反向表示差异，不利用编号的几何意义。\n2. 当 \\(n=3\\) 时，无向环只有一个等价类，直接返回规范表示。\n3. 对 \\(n\\ge 4\\)，随机选择割边数 \\(k\\in\\{2,3,4\\}\\)，并强烈偏向较小的 \\(k\\)，以保留尽可能多的原邻接：\n   - \\(k=2\\)：作为最小破坏的 2 段交换；\n   - \\(k=3\\)：用于段重排/翻转；\n   - 仅当 \\(n\\ge 8\\) 时以小概率使用 \\(k=4\\)，接近双桥/4-opt。\n4. 选择 \\(k\\) 条割边并切断环，得到 \\(k\\) 个路径段。每个路径段内部的所有原邻接均保持不变。对于 \\(k=2\\)，割边必须非相邻，避免只孤立一个顶点而无法产生有效的非平凡重连。\n5. 重连方式：\n   - \\(k=2\\)：保持一段方向，翻转另一段，得到唯一非平凡重连；\n   - \\(k\\ge 3\\)：随机排列各段，并独立随机决定每段是否反向，然后拼接成一个新环。\n6. 将候选环规范化；若与输入环等价则丢弃并有限次重试。若所有重试都退化，则对规范序列交换位置 1 和 2。对 \\(n\\ge4\\)，这会使 0 与原来的非邻接顶点相连，因此保证得到不等价环。\n\n与已知机制的关系：\\(k=2\\) 是 2-opt/段反转；\\(k=3\\) 包含块搬移和 3-opt 类重连；\\(k=4\\) 包含双桥/4-opt 类块重排。与普通固定 2-opt 或双桥相比，这里采用“最小割边预算”的混合块拼接，并加入无向规范化和等价候选拒绝。整个算子不使用距离、边权、评分或局部搜索。\n\n可能的反例与退化条件：\\(n=3\\) 时不可能产生不等价输出；\\(n=4\\) 只有 3 个无向哈密顿环，多样性有限；小 \\(n\\) 下允许出现单顶点段；若传入的随机数生成器极端退化，随机重试可能反复产生等价环，此时回退交换仍保证 \\(n\\ge4\\) 时输出不等价；割边相邻时会形成单顶点段，但仍然保持排列合法性。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    pos = tour.index(0)\n    rot = list(tour[pos:]) + list(tour[:pos])\n    rev = [rot[0]] + rot[:0:-1]\n    if tuple(rev) < tuple(rot):\n        rot = rev\n    base = tuple(rot)\n\n    if n == 3:\n        return base\n\n    for _ in range(8):\n        r = rng.randrange(100)\n\n        if n == 4:\n            k = 2\n        elif n <= 5:\n            k = 2 if r < 75 else 3\n        elif n <= 7:\n            k = 2 if r < 70 else 3\n        else:\n            if r < 62:\n                k = 2\n            elif r < 88:\n                k = 3\n            else:\n                k = 4\n\n        if k == 2:\n            a = rng.randrange(n)\n            d = rng.randrange(2, n - 1)\n            b = (a + d) % n\n            cuts = sorted([a, b])\n        else:\n            pool = list(range(n))\n            for i in range(k):\n                j = i + rng.randrange(n - i)\n                pool[i], pool[j] = pool[j], pool[i]\n            cuts = sorted(pool[:k])\n\n        segments = []\n        for j in range(k):\n            idx = (cuts[j] + 1) % n\n            stop = cuts[(j + 1) % k]\n            seg = []\n            while True:\n                seg.append(rot[idx])\n                if idx == stop:\n                    break\n                idx = (idx + 1) % n\n            segments.append(seg)\n\n        if k == 2:\n            candidate_list = segments[0] + segments[1][::-1]\n        else:\n            order = list(range(k))\n            for i in range(k - 1, 0, -1):\n                j = rng.randrange(i + 1)\n                order[i], order[j] = order[j], order[i]\n\n            candidate_list = []\n            for idx in order:\n                seg = segments[idx]\n                if rng.randrange(2):\n                    candidate_list.extend(seg[::-1])\n                else:\n                    candidate_list.extend(seg)\n\n        cpos = candidate_list.index(0)\n        crot = candidate_list[cpos:] + candidate_list[:cpos]\n        crev = [crot[0]] + crot[:0:-1]\n        if tuple(crev) < tuple(crot):\n            ckey = tuple(crev)\n        else:\n            ckey = tuple(crot)\n\n        if ckey != base:\n            return ckey\n\n    fallback = rot[:]\n    fallback[1], fallback[2] = fallback[2], fallback[1]\n\n    fpos = fallback.index(0)\n    frot = fallback[fpos:] + fallback[:fpos]\n    frev = [frot[0]] + frot[:0:-1]\n    if tuple(frev) < tuple(frot):\n        return tuple(frev)\n    return tuple(frot)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 16985,
+    "prompt_tokens": 203,
+    "total_tokens": 17188,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 15706,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 74.58863959100017,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

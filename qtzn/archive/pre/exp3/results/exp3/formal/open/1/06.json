@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则**\n\n1. 对 \\(n=3\\) 直接返回原环：三个顶点的无向哈密顿环只有一个等价类，不可能产生非等价环。\n2. 对 \\(n\\ge 4\\)，先把原环旋转到顶点 0 开头，并同时记录其正向和反向形式，作为“循环等价”判定基准。\n3. 最多尝试 16 次：\n   - 随机旋转原环，随机选择段数 \\(k\\in\\{2,3,4\\}\\)（大 \\(n\\) 时偏向 3，兼顾探索与保留邻接）；\n   - 在圆周上选 \\(k-1\\) 个互异切点，把环切成 \\(k\\) 个非空连续“丝带”；\n   - 随机排列这些丝带，并给每个丝带独立选择是否反向；\n   - 拼接成新环。每个丝带内部的边全部保留，只有段端点处的至多 \\(k\\) 条边被改变；\n   - 把候选环旋转到 0 开头，与原环的正向、反向规范形式比较；若都不是，则返回。\n4. 若随机尝试均落入等价类，则回退到局部操作：在原规范环上反转第 1、2 个顶点（交换相邻的两个顶点）。对 \\(n\\ge4\\) 该操作保证得到非等价环，并且只改变两个边界连接。\n\n**与已知机制的关系**\n\n- \\(k=2\\) 且只翻转一个丝带，就是对称 TSP 中的 2-opt/inversion；\n- 保持其他丝带相对次序、只移动一个丝带，是 Or-opt/块移动的特例；\n- \\(k=4\\) 的特定排列与翻转方式包含 double-bridge/4-opt；\n- 本算子的区别在于：用统一的“多丝带排列 + 独立方向位 + 等价过滤”随机融合这些机制，并自适应选择切段数。它不依赖编号几何或边权，始终保留大部分内部无向邻接。\n\n**可能的反例与退化条件**\n\n- \\(n=3\\)：所有输出都与输入循环等价，无法避免。\n- \\(n=4,5\\)：很多分段排列会因旋转或反向而等价；代码会过滤并重试，最后使用保底操作。\n- 若切点产生大量长度为 1 的丝带，反向位不起作用，部分随机结果会退化；重试与回退可处理。\n- 随机切点可能切断潜在的高价值边。由于不能观察边权，无法保证一定改善，只能通过限制切段数来减少破坏。\n- 若传入的 `rng` 退化或恒定，随机阶段可能反复得到等价结果，此时确定性回退仍能保证合法且非等价输出。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    # 将原环规范化到顶点 0 开头，并记录正向、反向两种表示\n    p = 0\n    while tour[p] != 0:\n        p += 1\n    orig_f = tour[p:] + tour[:p]\n    orig_r = orig_f[:1] + orig_f[:0:-1]\n\n    for _ in range(16):\n        # 随机旋转，使切点只依赖位置而不依赖编号几何意义\n        start = rng.randrange(n)\n        work = tour[start:] + tour[:start]\n\n        # 选择丝带数量，段数少则保留更多邻接\n        if n >= 8:\n            r = rng.randrange(100)\n            if r < 55:\n                k = 3\n            elif r < 85:\n                k = 4\n            else:\n                k = 2\n        elif n >= 5:\n            r = rng.randrange(100)\n            if r < 55:\n                k = 2\n            else:\n                k = 3\n        else:\n            k = 2 + rng.randrange(2)\n\n        if k > n:\n            k = n\n\n        # 选 k-1 个互异切点，切成 k 个非空连续段\n        cuts_set = set()\n        while len(cuts_set) < k - 1:\n            cuts_set.add(1 + rng.randrange(n - 1))\n        cuts = sorted(cuts_set)\n\n        segments = []\n        prev = 0\n        for c in cuts:\n            segments.append(work[prev:c])\n            prev = c\n        segments.append(work[prev:n])\n\n        # 随机排列丝带顺序\n        order = list(range(k))\n        for i in range(k - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        # 为每个丝带独立选择是否反向\n        flip = [rng.randrange(2) for _ in range(k)]\n\n        out = []\n        for idx in order:\n            seg = segments[idx]\n            if flip[idx]:\n                out.extend(seg[::-1])\n            else:\n                out.extend(seg)\n\n        cand = tuple(out)\n\n        # 判断候选是否与原环旋转或反向等价\n        q = 0\n        while cand[q] != 0:\n            q += 1\n        cand_f = cand[q:] + cand[:q]\n        if cand_f != orig_f and cand_f != orig_r:\n            return cand\n\n    # 确定性回退：交换规范环中顶点 0 后的两个相邻顶点\n    # 对 n >= 4 保证不是原环的旋转或反向\n    fallback = orig_f[:1] + orig_f[1:3][::-1] + orig_f[3:]\n    return tuple(fallback)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 9363,
+    "prompt_tokens": 203,
+    "total_tokens": 9566,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 8111,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 42.154468953000105,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

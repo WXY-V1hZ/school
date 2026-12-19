@@ -1,0 +1,322 @@
+[
+  {
+    "line": "mutate",
+    "number": 1,
+    "source": "",
+    "error": "empty response"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n    if n <= 3:\n        return tuple(tour)\n\n    start = rng.randrange(n)\n    if rng.randrange(2) == 0:\n        order = [tour[(start + i) % n] for i in range(n)]\n    else:\n        order = [tour[(start - i) % n] for i in range(n)]\n\n    # Leaves are 0..n-1; internal nodes are appended.\n    left = [-1] * n\n    right = [-1] * n\n    par = [-1] * n\n    lo = list(range(n))\n    hi = [i + 1 for i in range(n)]\n\n    layer = list(range(n))\n\n    # Multi-scale adjacent clustering with randomly staggered pairing.\n    while len(layer) > 1:\n        m = len(layer)\n        nxt = []\n        off = 1 if (m >= 3 and rng.randrange(2) == 1) else 0\n        i = 0\n        if off:\n            nxt.append(layer[0])\n            i = 1\n\n        while i + 1 < m:\n            a = layer[i]\n            b = layer[i + 1]\n            v = len(left)\n\n            left.append(a)\n            right.append(b)\n            par.append(-1)\n            lo.append(lo[a])\n            hi.append(hi[b])\n\n            par[a] = v\n            par[b] = v\n            nxt.append(v)\n            i += 2\n\n        if i < m:\n            nxt.append(layer[i])\n\n        layer = nxt\n\n    root = layer[0]\n    total = len(left)\n\n    # Depth from root, used to prefer genuinely multi-scale pivots.\n    depth = [-1] * total\n    depth[root] = 0\n    stack = [root]\n    while stack:\n        v = stack.pop()\n        a = left[v]\n        if a != -1:\n            b = right[v]\n            depth[a] = depth[v] + 1\n            depth[b] = depth[v] + 1\n            stack.append(a)\n            stack.append(b)\n\n    deep = []\n    shallow = []\n    for v in range(n, total):\n        if v == root:\n            continue\n        if depth[v] >= 2:\n            deep.append(v)\n        else:\n            shallow.append(v)\n\n    cand = deep if deep else shallow\n    if not cand:\n        res = list(tour)\n        res[1], res[2] = res[2], res[1]\n        return tuple(res)\n\n    # Only for detecting rotation/reversal equivalence, not quality scoring.\n    old_edges = set()\n    for i in range(n):\n        a = tour[i]\n        b = tour[(i + 1) % n]\n        if a < b:\n            old_edges.add((a, b))\n        else:\n            old_edges.add((b, a))\n\n    base = rng.randrange(len(cand))\n    limit = len(cand)\n    if limit > 8:\n        limit = 8\n\n    for t in range(limit):\n        pivot = cand[(base + t) % len(cand)]\n\n        # Invert the pivot's port polarity without changing its undirected edges.\n        seq = order[lo[pivot]:hi[pivot]][::-1]\n        v = pivot\n\n        # Propagate the exposed defect port to the root.\n        while par[v] != -1:\n            pv = par[v]\n            if left[pv] == v:\n                sib = right[pv]\n                seq.extend(order[lo[sib]:hi[sib]][::-1])\n            else:\n                sib = left[pv]\n                seq.extend(order[lo[sib]:hi[sib]])\n            v = pv\n\n        new_edges = set()\n        for i in range(n):\n            a = seq[i]\n            b = seq[(i + 1) % n]\n            if a < b:\n                new_edges.add((a, b))\n            else:\n                new_edges.add((b, a))\n\n        if new_edges != old_edges:\n            return tuple(seq)\n\n    # Structural safety fallback; the hierarchical rule above is the generator.\n    res = list(tour)\n    res[1], res[2] = res[2], res[1]\n    return tuple(res)\n",
+    "number": 2,
+    "digest": "8688e112096210290f836717f299b3274d69b2ebd8a6b8c597f09342effeea8f",
+    "same_edges": 0.0,
+    "inherited": 0.7557726244343891,
+    "changed": 4.32,
+    "score": 55.29845305989845,
+    "feedback": {
+      "eil51": [
+        14.436619718309862,
+        8.920187793427225,
+        1.9550208969994856
+      ],
+      "kroA100": [
+        89.40654073865238,
+        53.29621276195847,
+        2.748421629999939
+      ],
+      "pr107": [
+        78.83213326411303,
+        44.39541340315553,
+        3.2981549695005015
+      ],
+      "st70": [
+        38.51851851851852,
+        29.11111111111111,
+        2.251462685999286
+      ]
+    },
+    "signature": "6689cb47df932f43f4fcafe1e066a1e4942ccd20f287a2d2645dac3fbb6cfd9c",
+    "histogram": {
+      "16/4": 20,
+      "16/5": 25,
+      "16/3": 15,
+      "16/2": 4,
+      "31/5": 20,
+      "31/6": 21,
+      "31/4": 15,
+      "31/3": 7,
+      "31/2": 1,
+      "64/6": 21,
+      "64/7": 20,
+      "64/4": 7,
+      "64/3": 5,
+      "64/5": 10,
+      "64/2": 1,
+      "101/7": 22,
+      "101/5": 11,
+      "101/6": 12,
+      "101/8": 12,
+      "101/4": 2,
+      "101/3": 4,
+      "101/2": 1
+    },
+    "nearest": "swap",
+    "distance": 0.80078125,
+    "exact": null,
+    "unchanged": false,
+    "validation": 35.34938162740986
+  },
+  {
+    "line": "mutate",
+    "source": "## 生成规则\n\n把当前环看成无向图 \\(C\\) 上的边集，每条边是一个“声索”。每个顶点只有两个邻接槽位，因此可以同时接受至多两条声索。整个更新不是先选切口再拼块，而是让旧邻接声索与新声索在顶点容量和“不得提前成子环”两条约束下竞争。\n\n### 中间表示与不变量\n\n中间状态维护：\n\n- 一个顶点数组 `deg`：每个顶点已接受声索数，始终不超过 2；\n- 一个并查集 `parent/size`：记录已接受边形成的连通分量；\n- 一个已接受边表 `accepted`。\n\n始终维持以下不变量：\n\n1. 已接受边没有重边、自环；\n2. 每个顶点度数至多为 2；\n3. 在接受第 \\(n\\) 条边以前，已接受边不含任何环，所以是若干条互不相交的路径和孤立点；\n4. 当已接受边数达到 \\(n-1\\) 时，因顶点数为 \\(n\\) 且无环，它必是一棵连通的路径树，只有两个度数为 1 的端点；\n5. 最后一条边只允许连接同一分量中尚有空槽的两个端点，从而恰好形成一个覆盖全部顶点的环。\n\n### 声索种类与冲突来源\n\n只使用当前排列的环序，不使用编号数值大小作为几何信息：\n\n1. **记忆声索**：当前环的每条旧边。它们比普通创新声索优先，用来保留已有价值邻接。\n2. **强制旁路声索**：随机选一个位置 \\(s\\)，发出边 \\(\\{C_s,C_{s+2}\\}\\)（或反方向的 \\(s-2\\)，由 `rng` 决定）。它必然占据两个端点的槽位，因而迫使这两个端点原有的旧声索发生容量冲突。对 \\(n\\ge4\\)，这是一条不在原环中的弦。\n3. **被跳点的逃生声索**：强制旁路跳过位置 \\(s+1\\)。该点的两侧容量受到旁路端点挤压，因此由它再向 \\(s+3\\) 或 \\(s-1\\) 发出高优先声索。这是由第一次冲突直接诱发的，不是预先指定的“第二刀”。\n4. **局部骚动声索**：对每个环上距离为 2 的弦，若一个独立随机令牌被触发，就给它一个高于旧边的优先级。它使被接受的创新数随冲突结果变化，而不是固定数目。\n5. **普通创新声索**：其余距离为 2 的弦，优先级低于旧边，只在容量冲突留下空隙时使用。\n6. **保底配对**：若所有声索处理完仍有多个路径分量，就在不同分量的可用端点之间配对；每次配对必合并两个分量，因此不会形成子环。\n\n### 更新与终止规则\n\n所有声索按“优先级 + 独立随机破同分令牌”排序。逐条处理：\n\n- 若任一端点已有两个邻接，拒绝；\n- 若两端已属同一分量且当前不是第 \\(n-1\\) 条边，拒绝，以免提前形成小环；\n- 否则接受，并增加端点的度数、合并分量；\n- 若当前正是第 \\(n-1\\) 条边且两端同分量、度数仍小于 2，则接受它作为唯一闭环边。\n\n声索有限；保底阶段每次合并两个分量，已接受边数严格增加；最多接受 \\(n\\) 条边，必然终止。最终所有顶点度数为 2 且图连通，所以只有一个环，不会出现多个环或遗漏顶点。\n\n最后从标号 0 开始沿环遍历，并在两个方向中取字典序较小者作为规范表示。因而旋转或反向得到的同一无向环会返回相同元组。对 \\(n\\ge4\\)，强制旁路弦必被接受且本来不是旧邻接，所以输出环不可能与原环等价；\\(n=3\\) 只有一个无向三环，任何合法输出都必然等价，这是不可避免的退化。\n\n## 与已知机制的关系\n\n这个规则可看成“度数上界为 2 的随机贪心边装配”，同时带有：\n\n- 类似 Kruskal 的“拒绝提前成环”约束；\n- 类似容量为 2 的匹配/声索冲突消解；\n- 类似边装配交叉 EAX 的旧边保护与新边组合；\n- 类似禁忌子环约束的路径森林维护。\n\n但它没有另一个父代、没有边权、没有评分，也没有局部搜索。它与 2-opt、交换两点、反转片段、剪切插入、区间打乱或固定切口重排块的区别在于：切口位置和数量事先不存在，而是由容量冲突、提前成子环冲突和声索优先级共同决定；旧边的保留集合是冲突后的剩余物，不是先切若干段再排列。\n\n## 可能的反例与退化条件\n\n- \\(n=3\\)：只有一个无向环，无法产生非等价输出。\n- \\(n=4\\)：任何不同的四环都只能保留两条旧边，因此输出在结构上必然像一个 2-opt 邻居；这是小规模组合事实，不代表更新核心是固定 2-opt。\n- 某些 \\(n=5\\) 或退化 `rng` 轨迹中，只有强制旁路和逃生声索被接受，输出可能恰好等于一次 2-opt。但规则没有固定的“断两边”步骤，更多声索获胜时会得到多个互不相邻的旧边断点。\n- 若传入的 `rng` 行为恒定，局部骚动可能全不触发，但强制旁路仍保证 \\(n\\ge4\\) 时输出有效且不同于原环。\n- 若局部骚动声索很多，旧邻接保留率会下降，但仍满足容量和无子环约束，不会输出非法环。\n- 距离为 2 的声索在 \\(n=4\\) 等处会重复，代码用无序端点对合并，只保留较强声索，不影响合法性。\n\n## 可观察的区分性质\n\n从输出本身可以观察到：\n\n1. 与原环共有的无向边数不是固定的；在不同输入或 `rng` 轨迹下，丢失的旧边数可从 2 变到更多，并可能分散在多个互不相邻的区间。\n2. 保留的旧边形成若干条路径块，但块的数量、连接次序和是否出现额外创新弦由冲突结果决定，不存在固定的切口数 \\(k\\)，也不是交换两点、单次反转、单次剪切插入或固定 \\(k\\) 段重排所能统一描述。\n3. 对 \\(n\\ge4\\)，输出必含原环上距离为 2 的新弦；若把声索全部还原，它是“先占槽位、拒绝提前子环、最后闭环”的容量冲突结果，而不是对某个连续区间的翻转或平移。\n4. 返回元组还满足规范形：首项为 0，且两个方向取字典序较小者，因此不会因旋转或反向重复返回不同的等价表示。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # 三个点时只有一个无向环，返回规范表示。\n    if n == 3:\n        return (0, 1, 2)\n\n    claims = {}\n\n    # 旧环边：记忆声索，优先后于强制创新，高于普通创新。\n    for i in range(n):\n        u = tour[i]\n        v = tour[(i + 1) % n]\n        if u > v:\n            u, v = v, u\n        pri = 5.0 + 0.30 * rng.random()\n        claims[(u, v)] = (pri, rng.random())\n\n    # 强制旁路：选择一个环上距离为 2 的位置。\n    s = rng.randrange(n)\n    if rng.random() < 0.5:\n        d = 2\n    else:\n        d = n - 2\n    u = tour[s]\n    v = tour[(s + d) % n]\n   ",
+    "number": 3,
+    "error": "ModuleNotFoundError",
+    "detail": "No module named 'unicodedata'"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    def canonical(seq):\n        z = 0\n        while seq[z] != 0:\n            z += 1\n        f = [seq[(z + i) % n] for i in range(n)]\n        if f[1] > f[-1]:\n            f = [f[0]] + f[:0:-1]\n        return f\n\n    a = canonical(tour)\n\n    if n == 3:\n        return tuple(a)\n\n    if n == 4:\n        if rng.randrange(2) == 0:\n            c = [a[0], a[1], a[3], a[2]]\n        else:\n            c = [a[0], a[2], a[1], a[3]]\n        return tuple(canonical(c))\n\n    # 偶数 k 的上限约为 n/4，并偏向较小值以多保留邻接。\n    k_max = n // 4\n    if k_max < 2:\n        k_max = 2\n    if k_max & 1:\n        k_max -= 1\n    levels = k_max // 2\n    k = 2 * (1 + min(rng.randrange(levels), rng.randrange(levels)))\n\n    m = 2 * k\n\n    # 部分 Fisher-Yates 抽样，得到互异的 2k 个位置。\n    pool = list(range(n))\n    for i in range(m):\n        j = i + rng.randrange(n - i)\n        pool[i], pool[j] = pool[j], pool[i]\n\n    sel = pool[:m]\n    sel.sort()\n\n    # 原环的后继置换。\n    succ = [0] * n\n    for i in range(n):\n        succ[a[i]] = a[(i + 1) % n]\n\n    # 一次完成全部交错配对的后继交换。\n    new_succ = succ[:]\n    for i in range(k):\n        u = a[sel[i]]\n        v = a[sel[k + i]]\n        new_succ[u] = succ[v]\n        new_succ[v] = succ[u]\n\n    # 偶数 k 与完全交错保证这是一条包含全部顶点的单环。\n    out = []\n    cur = 0\n    for _ in range(n):\n        out.append(cur)\n        cur = new_succ[cur]\n\n    return tuple(canonical(out))\n",
+    "number": 4,
+    "digest": "08cd466fadfaca89c6105cc9558603460534a15d7dc7b67e88f410e2f5698960",
+    "same_edges": 0.0,
+    "inherited": 0.692471342383107,
+    "changed": 9.415,
+    "score": 67.5360298142621,
+    "feedback": {
+      "eil51": [
+        29.22535211267605,
+        23.70892018779341,
+        1.3917557760005366
+      ],
+      "kroA100": [
+        97.14782445258903,
+        61.037496475895125,
+        2.304750098499426
+      ],
+      "pr107": [
+        92.2894612103018,
+        57.8527413493443,
+        2.1761781924997194
+      ],
+      "st70": [
+        51.48148148148148,
+        42.074074074074076,
+        1.5831674240007487
+      ]
+    },
+    "signature": "c4afa62df9bfdea3e7c16465a9ebeb4aa406a29cd6097f2d23f977322aaa5903",
+    "histogram": {
+      "16/4": 41,
+      "16/8": 17,
+      "16/3": 6,
+      "31/4": 33,
+      "31/8": 23,
+      "31/9": 8,
+      "64/9": 25,
+      "64/8": 22,
+      "64/4": 17,
+      "101/9": 35,
+      "101/4": 13,
+      "101/8": 16
+    },
+    "nearest": "bridge",
+    "distance": 0.57421875,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    # 规范化输入：0 在首位，且首邻居小于尾邻居\n    z = 0\n    while tour[z] != 0:\n        z += 1\n    a = list(tour[z:]) + list(tour[:z])\n    if a[1] > a[-1]:\n        a = [0] + a[:0:-1]\n\n    # n=3 只有一个无向环等价类\n    if n <= 3:\n        return tuple(a)\n\n    base = tuple(a)\n\n    # 多次尝试只用于避开与输入等价的结果，不做质量评价\n    for attempt in range(8):\n        root = int(n ** 0.5)\n        span = root // 2 + 1\n        if span < 1:\n            span = 1\n\n        K = 2 + rng.randrange(span)\n        capK = n // 3\n        if capK < 2:\n            capK = 2\n        if K > capK:\n            K = capK\n\n        chosen = set()\n        tries = 0\n        while len(chosen) < K and tries < n + 8 * K:\n            chosen.add(rng.randrange(n))\n            tries += 1\n\n        p = 0\n        while len(chosen) < K:\n            chosen.add(p % n)\n            p += 1\n\n        seeds = sorted(chosen)\n\n        # 局部峰/谷处权重为 3，其余为 1\n        w = [1] * n\n        for i in range(n):\n            left_up = a[(i - 1) % n] < a[i]\n            right_up = a[i] < a[(i + 1) % n]\n            if left_up != right_up:\n                w[i] = 3\n\n        # 同步传播：按到达时刻分桶；同一时刻先汇总、破平，再向外传播\n        limit = 3 * n + 5\n        buckets = [[] for _ in range(limit)]\n        dist = [-1] * n\n        owner = [-1] * n\n\n        for s in seeds:\n            dist[s] = 0\n            owner[s] = s\n\n        assigned = len(seeds)\n\n        for s in seeds:\n            nb = (s - 1) % n\n            if dist[nb] < 0:\n                buckets[w[nb]].append((nb, s))\n            nb = (s + 1) % n\n            if dist[nb] < 0:\n                buckets[w[nb]].append((nb, s))\n\n        t = 1\n        while t < limit and assigned < n:\n            touched = []\n\n            for j, o in buckets[t]:\n                if dist[j] < 0:\n                    dist[j] = t\n                    owner[j] = o\n                    touched.append(j)\n                elif dist[j] == t:\n                    # 同一时刻到达，用源点所含编号破平\n                    if a[o] < a[owner[j]]:\n                        owner[j] = o\n\n            for j in touched:\n                o = owner[j]\n\n                nb = (j - 1) % n\n                if dist[nb] < 0:\n                    nt = t + w[nb]\n                    if nt < limit:\n                        buckets[nt].append((nb, o))\n\n                nb = (j + 1) % n\n                if dist[nb] < 0:\n                    nt = t + w[nb]\n                    if nt < limit:\n                        buckets[nt].append((nb, o))\n\n            assigned += len(touched)\n            t += 1\n\n        if assigned < n:\n            continue\n\n        res = []\n        S = len(seeds)\n\n        for jj in range(S):\n            s = seeds[jj]\n            nxt = seeds[(jj + 1) % S]\n\n            # 先放入当前源点\n            res.append(a[s])\n\n            # 收集 s 与 nxt 之间的环上位置\n            P = []\n            q = (s + 1) % n\n            while q != nxt:\n                P.append(q)\n                q = (q + 1) % n\n\n            g = len(P)\n            if g < 2:\n                for q in P:\n                    res.append(a[q])\n                continue\n\n            # owner 在间隙中从 s 切换到 nxt；找到碰撞界面\n            c = 0\n            while c < g and owner[P[c]] == s:\n                c += 1\n\n            if c == 0 or c == g:\n                for q in P:\n                    res.append(a[q])\n                continue\n\n            il = P[c - 1]\n            ir = P[c]\n\n            # 窗口宽度由局部编号、到达时刻和两侧源点共同决定\n            h = (\n                a[il] * 7\n                + a[ir] * 11\n                + dist[il] * 13\n                + dist[ir] * 17\n                + (s + 1) * 19\n                + (nxt + 1) * 23\n            )\n\n            x = 1 + (h % 3)\n            if x > c:\n                x = c\n\n            y = 1 + ((h // 3) % 3)\n            if y > g - c:\n                y = g - c\n\n            # 保留碰撞窗口之外的前缀\n            for q in P[:c - x]:\n                res.append(a[q])\n\n            # 从碰撞界面向外，比较双侧到达时刻进行锋面归并\n            li = c - 1\n            le = c - x\n            ri = c\n            re = c + y\n            step = 0\n\n            while li >= le and ri < re:\n                pl = P[li]\n                pr = P[ri]\n                dl = dist[pl]\n                dr = dist[pr]\n\n                if dl > dr:\n                    take_left = True\n                elif dl < dr:\n                    take_left = False\n                else:\n                    take_left = (\n                        ((a[pl] ^ a[pr] ^ step ^ (attempt & 1)) & 1) == 0\n                    )\n\n                if take_left:\n                    res.append(a[P[li]])\n                    li -= 1\n                else:\n                    res.append(a[P[ri]])\n                    ri += 1\n\n                step += 1\n\n            while li >= le:\n                res.append(a[P[li]])\n                li -= 1\n\n            while ri < re:\n                res.append(a[P[ri]])\n                ri += 1\n\n            # 保留碰撞窗口之外的后缀\n            for q in P[c + y:]:\n                res.append(a[q])\n\n        if len(res) != n:\n            continue\n\n        # 规范化输出并检查是否仅旋转/反向等价于输入\n        zz = 0\n        while res[zz] != 0:\n            zz += 1\n        b = res[zz:] + res[:zz]\n        if b[1] > b[-1]:\n            b = [0] + b[:0:-1]\n\n        if tuple(b) != base:\n            return tuple(b)\n\n    # 仅在极小规模或核心规则多次退化时使用；\n    # 仍只检查无向环等价性，不进行评分或局部搜索。\n    for m in range(3, n + 1):\n        cand = [a[0]] + a[2:m] + [a[1]] + a[m:]\n\n        zz = 0\n        while cand[zz] != 0:\n            zz += 1\n        b = cand[zz:] + cand[:zz]\n        if b[1] > b[-1]:\n            b = [0] + b[:0:-1]\n\n        if tuple(b) != base:\n            return tuple(b)\n\n    return tuple(a)\n",
+    "number": 5,
+    "digest": "931a2dfe68393cfa88c4d9c8cec7f1c9dd92dae1b9e3729f64f40773facc85c2",
+    "same_edges": 0.0,
+    "inherited": 0.7265271493212669,
+    "changed": 5.8,
+    "score": 70.92273691781838,
+    "feedback": {
+      "eil51": [
+        28.169014084507047,
+        22.65258215962441,
+        2.066806835499847
+      ],
+      "kroA100": [
+        91.26726811389906,
+        55.156940137205154,
+        2.493291189000047
+      ],
+      "pr107": [
+        115.36577658397852,
+        80.92905672302102,
+        2.922540435999508
+      ],
+      "st70": [
+        48.88888888888889,
+        39.48148148148148,
+        1.9743092854996576
+      ]
+    },
+    "signature": "e0ab22d825633bbe1be8664fa29aa8f760d6fe635359bf50555308ccd7bc0f6f",
+    "histogram": {
+      "16/5": 7,
+      "16/8": 3,
+      "16/4": 15,
+      "16/7": 9,
+      "16/2": 11,
+      "16/3": 9,
+      "16/6": 6,
+      "16/9": 4,
+      "31/7": 13,
+      "31/9": 13,
+      "31/5": 12,
+      "31/2": 4,
+      "31/8": 8,
+      "31/4": 3,
+      "31/6": 8,
+      "31/3": 3,
+      "64/3": 5,
+      "64/8": 10,
+      "64/9": 26,
+      "64/6": 3,
+      "64/7": 11,
+      "64/5": 2,
+      "64/2": 4,
+      "64/4": 3,
+      "101/9": 37,
+      "101/8": 7,
+      "101/7": 2,
+      "101/4": 7,
+      "101/3": 1,
+      "101/6": 6,
+      "101/5": 2,
+      "101/2": 2
+    },
+    "nearest": "shuffle",
+    "distance": 0.6875,
+    "exact": null,
+    "unchanged": false
+  },
+  {
+    "line": "mutate",
+    "number": 6,
+    "source": "",
+    "error": "empty response"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    # 先把输入规范到“从 0 开始，且取正反两个方向中字典序较小者”，\n    # 这只消除旋转/反向表示差异，不参与竞争规则。\n    t = tuple(tour)\n    z = t.index(0)\n    a = list(t[z:] + t[:z])\n    rev = [a[0]] + a[:0:-1]\n    if rev < a:\n        a = rev\n    original = tuple(a)\n\n    # n=3 时无向环只有一个等价类。\n    if n <= 3:\n        return original\n\n    result = None\n\n    # 仅在输出与原环等价时重试；重试条件不涉及评分或质量评价。\n    for _attempt in range(12):\n        keys = [rng.random() for _ in range(n)]\n\n        # 接缝竞技场：反复取圆周上的严格局部极大值。\n        alive = list(range(n))\n        while len(alive) > 7:\n            m = len(alive)\n            nxt = []\n            for j in range(m):\n                i = alive[j]\n                ki = keys[i]\n                kl = keys[alive[(j - 1) % m]]\n                kr = keys[alive[(j + 1) % m]]\n                if ki > kl and ki > kr:\n                    nxt.append(i)\n\n            if len(nxt) < 3 or len(nxt) >= m:\n                # 冲突过少或无法继续缩小时，保留当前最强的三个存活接缝。\n                pool = list(alive)\n                top = []\n                for _ in range(3):\n                    best_pos = 0\n                    for q in range(1, len(pool)):\n                        if keys[pool[q]] > keys[pool[best_pos]]:\n                            best_pos = q\n                    top.append(pool.pop(best_pos))\n                top.sort()\n                alive = top\n                break\n\n            alive = nxt\n\n        cuts = alive\n        k = len(cuts)\n\n        # 切开后得到 k 条开放路径片段。\n        # 片段 j 从 cuts[j] 之后开始，到 cuts[j+1] 为止。\n        frags = []\n        for j in range(k):\n            start = cuts[j]\n            end = cuts[(j + 1) % k]\n            p = (start + 1) % n\n            seq = []\n            while True:\n                seq.append(a[p])\n                if p == end:\n                    break\n                p = (p + 1) % n\n            frags.append(seq)\n\n        prio = [keys[c] for c in cuts]\n\n        # 以全局最强接缝为根，把环形存活接缝展开成线性序列。\n        root = 0\n        for j in range(1, k):\n            if prio[j] > prio[root]:\n                root = j\n\n        seq_frag = [0] * k\n        seq_prio = [0.0] * k\n        for j in range(k):\n            idx = (root + j) % k\n            seq_frag[j] = idx\n            seq_prio[j] = prio[idx]\n\n        # 区间最大值形成竞争树；两个子区间中较强者先访问。\n        order = []\n        stack = [(0, k - 1)]\n\n        while stack:\n            left, right = stack.pop()\n            if left > right:\n                continue\n\n            p = left\n            for q in range(left + 1, right + 1):\n                if seq_prio[q] > seq_prio[p]:\n                    p = q\n\n            order.append(seq_frag[p])\n\n            has_left = left <= p - 1\n            has_right = p + 1 <= right\n\n            if has_left and has_right:\n                lm = left\n                for q in range(left + 1, p):\n                    if seq_prio[q] > seq_prio[lm]:\n                        lm = q\n\n                rm = p + 1\n                for q in range(p + 2, right + 1):\n                    if seq_prio[q] > seq_prio[rm]:\n                        rm = q\n\n                # 栈后进先出：先压弱的，再压强的。\n                if seq_prio[lm] >= seq_prio[rm]:\n                    stack.append((p + 1, right))\n                    stack.append((left, p - 1))\n                else:\n                    stack.append((left, p - 1))\n                    stack.append((p + 1, right))\n            elif has_left:\n                stack.append((left, p - 1))\n            elif has_right:\n                stack.append((p + 1, right))\n\n        # 片段朝向由其两端接缝的竞争决定。\n        out = []\n        for idx in order:\n            seq = frags[idx]\n            start_cut_index = idx\n            end_cut_index = (idx + 1) % k\n\n            if prio[start_cut_index] < prio[end_cut_index]:\n                seq = seq[::-1]\n\n            out.extend(seq)\n\n        # 拼接后闭合；规范到从 0 开始的两种方向中较小者。\n        oz = out.index(0)\n        b = out[oz:] + out[:oz]\n        rb = [b[0]] + b[:0:-1]\n        if rb < b:\n            b = rb\n\n        cand = tuple(b)\n        if cand != original:\n            result = cand\n            break\n\n    if result is not None:\n        return result\n\n    # 仅在 rng 退化或极小环反复等价时使用的终止兜底。\n    # 它不参与正常核心规则，只保证返回一个不同的合法环。\n    base = list(range(n))\n    for j in range(1, n - 1):\n        b = base.copy()\n        b[j], b[j + 1] = b[j + 1], b[j]\n\n        bz = b.index(0)\n        bb = b[bz:] + b[:bz]\n        rb = [bb[0]] + bb[:0:-1]\n        if rb < bb:\n            bb = rb\n\n        cand = tuple(bb)\n        if cand != original:\n            return cand\n\n    # 理论上 n>=4 时走不到这里；仍返回合法排列。\n    return original\n",
+    "number": 7,
+    "digest": "9a3bf7ab45695fd259b4036125a66a4ffc35a22a0850e200b8b2d4bc2a5dc738",
+    "same_edges": 0.0,
+    "inherited": 0.785343891402715,
+    "changed": 3.0975,
+    "score": 38.22800372421366,
+    "feedback": {
+      "eil51": [
+        17.723004694835677,
+        12.20657276995304,
+        1.5200244224997732
+      ],
+      "kroA100": [
+        55.66676064279673,
+        19.556432666102822,
+        2.337346483998772
+      ],
+      "pr107": [
+        51.077805114777775,
+        16.64108525382028,
+        2.5171449094996206
+      ],
+      "st70": [
+        28.44444444444444,
+        19.03703703703703,
+        1.5773275390010895
+      ]
+    },
+    "signature": "b185428a301a242e310600a673de12342d6f2909552404bf20736433489a8575",
+    "histogram": {
+      "16/4": 35,
+      "16/5": 9,
+      "16/6": 5,
+      "16/7": 4,
+      "16/2": 11,
+      "31/4": 16,
+      "31/2": 48,
+      "64/2": 20,
+      "64/4": 15,
+      "64/5": 15,
+      "64/7": 3,
+      "64/6": 11,
+      "101/7": 1,
+      "101/4": 21,
+      "101/2": 40,
+      "101/5": 2
+    },
+    "nearest": "invert",
+    "distance": 0.53515625,
+    "exact": null,
+    "unchanged": false,
+    "validation": 26.184946248312897,
+    "sha256": "48ade7c07bee5b15391ea11916af228c2fadc9068e77f3761af7efaa401d8236"
+  },
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    n = len(tour)\n\n    # 规范化输入环：从 0 开始，并选择使第一个邻点较小的方向\n    z = tour.index(0)\n    nxt = tour[(z + 1) % n]\n    prv = tour[(z - 1) % n]\n    if nxt < prv:\n        seq = [tour[(z + i) % n] for i in range(n)]\n    else:\n        seq = [tour[(z - i) % n] for i in range(n)]\n\n    seq_t = tuple(seq)\n    if n == 3:\n        return seq_t\n\n    # 全局可观察指纹：滚动散列、位置加权和、循环上升数\n    w = 0\n    wt = 0\n    asc = 0\n    for i in range(n):\n        v = seq[i]\n        w = (w * 257 + v + 1) % 1000003\n        wt = (wt + (i + 1) * (v + 1)) % 1000033\n        if v < seq[(i + 1) % n]:\n            asc += 1\n    sig = (w + 97 * wt + 1009 * asc) % 1000003\n\n    # 选择载体数量 m\n    if n < 6:\n        m = 3\n    else:\n        mmax = n // 2\n        root = 0\n        while (root + 1) * (root + 1) <= n:\n            root += 1\n        cap = 1 + root\n        if cap < 3:\n            cap = 3\n        if cap > mmax:\n            cap = mmax\n        m = 3 + rng.randrange(cap - 2)\n\n    # 起始位置只用于打破循环对称性，不用于评价候选\n    p = (sig + rng.randrange(n)) % n\n\n    # n=4 时步长 2 的轨道只有两个不同位置，需单独处理\n    if n == 4:\n        carriers = [(p + j) % n for j in range(3)]\n    else:\n        carriers = [(p + 2 * j) % n for j in range(m)]\n\n    # 载体层使用单个 m-循环；gcd(offset, m) == 1\n    base = 1 + rng.randrange(m - 1)\n\n    for t in range(m - 1):\n        offset = 1 + ((base - 1 + t) % (m - 1))\n\n        a = offset\n        b = m\n        while b != 0:\n            a, b = b, a % b\n        if a != 1:\n            continue\n\n        vals = [seq[idx] for idx in carriers]\n        res = list(seq)\n\n        # 所有载体标签同时沿载体环搬移 offset 步\n        for j in range(m):\n            res[carriers[(j + offset) % m]] = vals[j]\n\n        # 规范化候选输出\n        zz = res.index(0)\n        if res[(zz + 1) % n] < res[(zz - 1) % n]:\n            can = tuple(res[(zz + i) % n] for i in range(n))\n        else:\n            can = tuple(res[(zz - i) % n] for i in range(n))\n\n        # 只排除与输入旋转/反向等价的输出\n        if can != seq_t:\n            return can\n\n    # 理论上只有 n=3 无法产生非等价环；此处保证任意输入均有合法返回\n    return seq_t\n",
+    "number": 8,
+    "digest": "78c0c5a0ed90b9a1f9963e481d6ff869b88b355f85dc9d09bc7b0562ffa91ca1",
+    "same_edges": 0.0,
+    "inherited": 0.7038733031674208,
+    "changed": 6.525,
+    "score": 60.947590186619465,
+    "feedback": {
+      "eil51": [
+        19.48356807511736,
+        13.967136150234724,
+        1.2300281219995668
+      ],
+      "kroA100": [
+        100.29837421294992,
+        64.18804623625601,
+        2.500252537501183
+      ],
+      "pr107": [
+        70.7491591991513,
+        36.3124393381938,
+        2.3726673954988655
+      ],
+      "st70": [
+        53.25925925925927,
+        43.85185185185186,
+        1.711081863999425
+      ]
+    },
+    "signature": "8a53c28c15da8526c457c493eae164ce1da49b91abad0e6f43e00b5ab06a1740",
+    "histogram": {
+      "16/4": 21,
+      "16/6": 12,
+      "16/5": 16,
+      "16/9": 15,
+      "31/4": 18,
+      "31/9": 10,
+      "31/6": 9,
+      "31/5": 12,
+      "31/7": 15,
+      "64/5": 10,
+      "64/7": 7,
+      "64/9": 27,
+      "64/8": 5,
+      "64/4": 13,
+      "64/6": 2,
+      "101/9": 34,
+      "101/7": 5,
+      "101/8": 3,
+      "101/4": 9,
+      "101/5": 10,
+      "101/6": 3
+    },
+    "nearest": "shuffle",
+    "distance": 0.6640625,
+    "exact": null,
+    "unchanged": false
+  }
+]

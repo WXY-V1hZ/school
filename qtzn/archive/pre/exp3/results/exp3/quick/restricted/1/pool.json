@@ -1,0 +1,16 @@
+[
+  {
+    "line": "mutate",
+    "source": "def mutate(tour, rng):\n    a = list(tour)\n    n = len(a)\n\n    # n == 3 时只有一种无向环，无法产生非等价表示\n    if n <= 3:\n        return tuple(a)\n\n    # 仅用于等价性判断的规范化表示：\n    # 从 0 开始，并让 0 的较小邻居位于前方。\n    z = a.index(0)\n    ring = a[z:] + a[:z]\n    if ring[1] > ring[-1]:\n        ring = [ring[0]] + ring[:0:-1]\n    base = tuple(ring)\n\n    # 单次抽取级联所需参数，而不是抽取某一种算子\n    u = rng.random()\n    root = int(u * n)\n    if root < 0:\n        root = 0\n    if root >= n:\n        root = n - 1\n\n    reverse_direction = rng.random() < 0.5\n\n    cap = n - 2\n    if cap > 3:\n        cap = 3\n\n    s1 = 1 + int(rng.random() * cap)\n    s2 = 1 + int(rng.random() * cap)\n    if s1 > cap:\n        s1 = cap\n    if s2 > cap:\n        s2 = cap\n\n    work = ring[root:] + ring[:root]\n    if reverse_direction:\n        work = [work[0]] + work[:0:-1]\n\n    # 斐波那契缺口级联；切口数由何时越过整圈自然决定\n    cuts = [0]\n    total = 0\n    x = s1\n    y = s2\n\n    while True:\n        g = x\n        if total + g >= n:\n            break\n        total += g\n        cuts.append(total)\n        x, y = y, x + y\n\n    k = len(cuts)\n    blocks = []\n    lengths = []\n\n    for j in range(k):\n        start = cuts[j]\n        if j + 1 < k:\n            end = cuts[j + 1]\n        else:\n            end = n\n        block = work[start:end]\n        blocks.append(block)\n        lengths.append(end - start)\n\n    # 长度跷跷板拉链：取较长端，平局按步数奇偶交替；\n    # 方向由“块长 + 选取步数”的奇偶决定。\n    lo = 0\n    hi = k - 1\n    step = 0\n    out = []\n\n    while lo <= hi:\n        if lo == hi:\n            chosen = lo\n        elif lengths[lo] > lengths[hi]:\n            chosen = lo\n            lo += 1\n        elif lengths[hi] > lengths[lo]:\n            chosen = hi\n            hi -= 1\n        else:\n            if (step & 1) == 0:\n                chosen = lo\n                lo += 1\n            else:\n                chosen = hi\n                hi -= 1\n\n        piece = blocks[chosen]\n        if ((lengths[chosen] + step) & 1) != 0:\n            piece = piece[::-1]\n\n        out.extend(piece)\n        step += 1\n\n    # 将结果规范化为从 0 开始、小邻居在前\n    z2 = out.index(0)\n    canon = out[z2:] + out[:z2]\n    if canon[1] > canon[-1]:\n        canon = [canon[0]] + canon[:0:-1]\n\n    candidate = tuple(canon)\n    if candidate != base:\n        return candidate\n\n    # 仅用于极少数等价碰撞或小环退化的保护性重缝合：\n    # 保持 0 和它的较小邻居不动，反向其余路径。\n    fallback = [base[0], base[1]] + list(base[2:])[::-1]\n    if fallback[1] > fallback[-1]:\n        fallback = [fallback[0]] + fallback[:0:-1]\n    return tuple(fallback)\n",
+    "number": 1,
+    "error": "MemoryError",
+    "detail": ""
+  },
+  {
+    "line": "mutate",
+    "source": "**生成规则：随机色道–四拍螺旋抽丝（chromatic four-beat spiral）**\n\n1. 沿当前环的循环位置生成一个二态随机场 `bit`：下一位置以概率 `q` 翻转，否则保持；`q` 随 `sqrt(n)` 缩小并带随机扰动，小规模时提高翻转率。\n2. 不预先指定切口，而把 `bit` 从 0 变 1 或 1 变 0 的位置视为自然边界，把环分解成极大",
+    "number": 2,
+    "error": "SyntaxError",
+    "detail": "invalid character '：' (U+FF1A) (<unknown>, line 1)"
+  }
+]

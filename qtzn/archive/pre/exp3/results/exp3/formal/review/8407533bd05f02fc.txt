@@ -1,0 +1,83 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    # 三个顶点只有一个无向环，任何排列都与输入等价。
+    if n <= 3:
+        return tuple(tour)
+
+    # 计算输入的旋转/反向规范形：以顶点 0 开头，两个方向取较小者。
+    p0 = tour.index(0)
+    f0 = tour[p0:] + tour[:p0]
+    r0 = tuple(tour[(p0 - i) % n] for i in range(n))
+    key0 = f0 if f0 <= r0 else r0
+
+    max_l = n // 2
+    if max_l > n - 2:
+        max_l = n - 2
+    if max_l < 1:
+        max_l = 1
+
+    for _ in range(16):
+        # 随机旋转，使连续块截取不跨越线性列表边界。
+        start = rng.randrange(n)
+        t = list(tour[start:]) + list(tour[:start])
+
+        # 短段优先、偶发长段的双尺度块长分布。
+        r = rng.randrange(16)
+        if max_l <= 1:
+            length = 1
+        elif r < 9:
+            length = 1
+        elif r < 13:
+            length = 2 if max_l >= 2 else 1
+        elif r < 15:
+            length = 3 if max_l >= 3 else max_l
+        else:
+            if max_l >= 4:
+                length = rng.randrange(4, max_l + 1)
+            else:
+                length = rng.randrange(1, max_l + 1)
+
+        a = rng.randrange(n - length + 1)
+        block = t[a:a + length]
+        rem = t[:a] + t[a + length:]
+        m = len(rem)
+
+        # 删除块之后，原缺口在 rem 中的位置。
+        k_orig = (a - 1) % m
+
+        # 小概率在原缺口反向插回，得到一条只改两条边的 2-opt 式更新。
+        special = (rng.randrange(8) == 0)
+        if special and length >= 2:
+            k = k_orig
+            rev = 1
+        else:
+            k = rng.randrange(m)
+            rev = rng.randrange(2)
+
+        # 排除必然还原输入的退化情况。
+        if length == 1 and k == k_orig:
+            continue
+        if k == k_orig and rev == 0:
+            continue
+
+        inserted = block[::-1] if rev else block
+
+        if k == m - 1:
+            out = rem + inserted
+        else:
+            out = rem[:k + 1] + inserted + rem[k + 1:]
+
+        # 判断结果是否只是输入的旋转或反向。
+        p = out.index(0)
+        f = tuple(out[p:] + out[:p])
+        rr = tuple(out[(p - i) % n] for i in range(n))
+        key = f if f <= rr else rr
+
+        if key != key0:
+            return tuple(out)
+
+    # 确定性后备：交换一对相邻顶点。n >= 4 时必然产生非等价环。
+    fallback = [tour[1], tour[0]]
+    fallback.extend(tour[2:])
+    return tuple(fallback)

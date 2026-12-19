@@ -1,0 +1,95 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    if n == 3:
+        return tuple(tour)
+
+    if n == 4:
+        a, b, c, d = tour
+        if rng.randrange(2) == 0:
+            return (a, b, d, c)
+        return (a, c, b, d)
+
+    q = (n + 2) // 3
+
+    # 模 q 的乘法单位；优先使用不是 ±1 的步长
+    units = []
+    nontrivial = []
+    for d in range(1, q):
+        x, y = d, q
+        while y:
+            x, y = y, x % y
+        if x == 1:
+            units.append(d)
+            if d != 1 and d != q - 1:
+                nontrivial.append(d)
+
+    pool = nontrivial if nontrivial else units
+
+    # 每个块编号的二进制奇偶性（Thue-Morse 位）
+    tm = [0] * q
+    for j in range(q):
+        x = j
+        parity = 0
+        while x:
+            parity ^= x & 1
+            x >>= 1
+        tm[j] = parity
+
+    last = None
+
+    for attempt in range(40):
+        if attempt < 32:
+            anchor = rng.randrange(n)
+            step = 1 if rng.randrange(2) == 0 else -1
+            k = pool[rng.randrange(len(pool))]
+            global_flip = rng.randrange(2)
+        else:
+            # 确定性退化情况下的备用参数
+            t = attempt - 32
+            anchor = 0
+            step = 1 if (t & 1) == 0 else -1
+            k = 1 if (t & 2) == 0 else (q - 1)
+            global_flip = (t >> 2) & 1
+
+        # 从锚点按选定方向展开
+        v = [0] * n
+        for i in range(n):
+            v[i] = tour[(anchor + step * i) % n]
+
+        # 三顶点路径块按乘法步长做星形重排，并按 Thue-Morse 位定向
+        out = []
+        for s in range(q):
+            j = (s * k) % q
+            lo = 3 * j
+            hi = lo + 3
+            if hi > n:
+                hi = n
+
+            block = v[lo:hi]
+            if len(block) > 1 and (global_flip ^ tm[j]):
+                block.reverse()
+            out.extend(block)
+
+        cand = tuple(out)
+        last = cand
+
+        # 因为编号互不相同，只需把 cand[0] 对齐后比较两个方向
+        pos = 0
+        while pos < n and tour[pos] != cand[0]:
+            pos += 1
+
+        same_forward = True
+        same_reverse = True
+        i = 0
+        while i < n and (same_forward or same_reverse):
+            if same_forward and cand[i] != tour[(pos + i) % n]:
+                same_forward = False
+            if same_reverse and cand[i] != tour[(pos - i) % n]:
+                same_reverse = False
+            i += 1
+
+        if not (same_forward or same_reverse):
+            return cand
+
+    return last

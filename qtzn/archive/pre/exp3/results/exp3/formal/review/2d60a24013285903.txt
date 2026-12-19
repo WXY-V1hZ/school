@@ -1,0 +1,106 @@
+def mutate(tour, rng):
+    n = len(tour)
+    t = tuple(tour)
+
+    # n=3 时无向圆环只有一个等价类，无法避免等价输出。
+    if n <= 3:
+        return t
+
+    # 规范化输入：从 0 开始，并在正反两个方向中取字典序较小者。
+    z0 = t.index(0)
+    fwd = tuple(t[(z0 + i) % n] for i in range(n))
+    rev = tuple(t[(z0 - i) % n] for i in range(n))
+    base = fwd if fwd < rev else rev
+
+    for _ in range(24):
+        # 随机旋转，避免固定以 0 后面的位置为切点而產生偏差。
+        o = int(rng.random() * n)
+        s = base[o:] + base[:o]
+
+        # 大环上偶尔使用四弧段编带，提供更强的探索扰动。
+        if n >= 8 and rng.random() < 0.22:
+            c1 = 1 + int(rng.random() * (n - 1))
+            c2 = 1 + int(rng.random() * (n - 1))
+            if c2 == c1:
+                c2 = 1 + (((c2 - 1) + 1) % (n - 1))
+
+            c3 = 1 + int(rng.random() * (n - 1))
+            if c3 == c1 or c3 == c2:
+                c3 = 1 + (((c3 - 1) + 1) % (n - 1))
+                if c3 == c1 or c3 == c2:
+                    c3 = 1 + (((c3 - 1) + 1) % (n - 1))
+
+            if c1 > c2:
+                c1, c2 = c2, c1
+            if c2 > c3:
+                c2, c3 = c3, c2
+            if c1 > c2:
+                c1, c2 = c2, c1
+
+            A = s[:c1]
+            B = s[c1:c2]
+            C = s[c2:c3]
+            D = s[c3:]
+
+            if rng.random() < 0.5:
+                A = A[::-1]
+            if rng.random() < 0.5:
+                B = B[::-1]
+            if rng.random() < 0.5:
+                C = C[::-1]
+            if rng.random() < 0.5:
+                D = D[::-1]
+
+            if rng.random() < 0.5:
+                cand = A + C + B + D
+            else:
+                cand = A + C + D + B
+
+        else:
+            # 三弧段编带：等价于随机混合 2-opt、弧段翻转和弧段换位。
+            c1 = 1 + int(rng.random() * (n - 1))
+            c2 = 1 + int(rng.random() * (n - 1))
+            if c2 == c1:
+                c2 = 1 + (((c2 - 1) + 1) % (n - 1))
+            if c1 > c2:
+                c1, c2 = c2, c1
+
+            A = s[:c1]
+            B = s[c1:c2]
+            C = s[c2:]
+
+            swap = 1 if rng.random() < 0.5 else 0
+            fa = 1 if rng.random() < 0.5 else 0
+            fb = 1 if rng.random() < 0.5 else 0
+            fc = 1 if rng.random() < 0.5 else 0
+
+            # 强制至少发生一种非显然变化。
+            if swap == 0 and fa == 0 and fb == 0 and fc == 0:
+                swap = 1
+
+            if fa:
+                A = A[::-1]
+            if fb:
+                B = B[::-1]
+            if fc:
+                C = C[::-1]
+
+            if swap:
+                cand = A + C + B
+            else:
+                cand = A + B + C
+
+        # 对候选环做同样的旋转/反向规范化，并拒绝与原环等价的候选。
+        z = cand.index(0)
+        cf = tuple(cand[(z + i) % n] for i in range(n))
+        cr = tuple(cand[(z - i) % n] for i in range(n))
+        cc = cf if cf < cr else cr
+
+        if cc != base:
+            return cc
+
+    # 兜底：交换规范环的第 1、2 个位置。
+    # 这会改变 0 的一个邻居；由于元素互异，对 n>=4 必不与原环等价。
+    lst = list(base)
+    lst[1], lst[2] = lst[2], lst[1]
+    return tuple(lst)

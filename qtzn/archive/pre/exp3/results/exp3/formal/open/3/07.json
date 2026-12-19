@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**生成规则**：把当前环视为无向环，先随机旋转起点并选取 3 或 4 个切点，将环分成若干个非空连续块；这些块内部的邻接在后续操作中全部保留。随后随机重排各块，并独立决定是否反转每个块（反转不改变块内无向邻接），再拼接成新环。对生成结果按无向边集检查：只有至少出现两条原环没有的新边时才接受，因此旋转、整体反向以及只翻转单点块等退化结果都会被排除。最后把输出标准化为从顶点 0 开始、且第二个顶点小于最后一个顶点的表示，以减少旋转/反向造成的表示重复。最多独立尝试 8 次，仍失败时交换序列中位置 1、2 的顶点作为保底，该交换对 \\(n\\ge4\\) 一定改变至少两条边。\n\n**与已知机制的关系**：它是 2-opt/片段反转、3-opt、块移动和 double-bridge/LKH kick 的块级统一变体：切得少且只翻转一个块时退化为 2-opt；交换三个块并配合极性反转时类似 3-opt；四块重排类似 double-bridge。不同之处在于同时随机选择块的排列与极性，并用无向边集的新边数过滤等价表示，而不使用任何边权或评价值。它保留约 \\(n-3\\) 或 \\(n-4\\) 条原有邻接，只重接少量切割边，因而在破坏性与邻接保留之间取得平衡。\n\n**可能的反例和退化条件**：\\(n=3\\) 时无向哈密顿环只有一个等价类，任何输出都只能与输入等价；\\(n=4\\) 时只有三个不同无向环，随机构造较容易撞到原环，主要依靠过滤和保底交换；切点相邻会产生长度为 1 的块，反转该块没有效果，使高階重连退化为较低阶重连；没有边权信息时无法判断被切边是否“有价值”，若原环已是全局最优，则任何变异都必然变差；若 rng 固定或周期很短，重复调用可能反复生成同一新环，因为函数没有外部状态；保底交换也始终只产生一个局部邻接重排，但能保证 \\(n\\ge4\\) 时不再是原环的等价表示。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    def canon(seq):\n        arr = list(seq)\n        pos = arr.index(0)\n        if pos:\n            arr = arr[pos:] + arr[:pos]\n        # 固定无向环的反向等价：让 0 的较小邻点排在第二位\n        if arr[1] > arr[-1]:\n            arr = [arr[0]] + arr[:0:-1]\n        return tuple(arr)\n\n    # n == 3 时所有排列都是同一个无向环，只能返回标准化表示\n    if n <= 3:\n        return canon(tour)\n\n    def edge_set(seq):\n        edges = set()\n        m = len(seq)\n        for i in range(m):\n            u = seq[i]\n            v = seq[(i + 1) % m]\n            if u < v:\n                edges.add((u, v))\n            else:\n                edges.add((v, u))\n        return edges\n\n    original = tuple(tour)\n    original_edges = edge_set(original)\n\n    for _ in range(8):\n        # 小块数：三块为主，较大环偶尔使用四块\n        if n <= 5:\n            k = 3\n        else:\n            k = 3 if rng.randrange(3) < 2 else 4\n\n        # 随机旋转起点，避免切点受元组表示影响\n        start = rng.randrange(n)\n        seq = list(original[start:] + original[:start])\n\n        # 选取 k-1 个互不相同的内部切点，保证 k 个块均非空\n        cut_set = set()\n        while len(cut_set) < k - 1:\n            cut_set.add(rng.randrange(1, n))\n        cuts = sorted(cut_set)\n\n        blocks = []\n        prev = 0\n        for c in cuts:\n            blocks.append(seq[prev:c])\n            prev = c\n        blocks.append(seq[prev:n])\n\n        # 随机排列块\n        order = list(range(k))\n        for i in range(k - 1, 0, -1):\n            j = rng.randrange(i + 1)\n            order[i], order[j] = order[j], order[i]\n\n        # 独立决定每块的极性（是否反转）\n        flip = [rng.randrange(2) for _ in range(k)]\n\n        candidate = []\n        for idx in order:\n            block = blocks[idx]\n            if flip[idx] and len(block) > 1:\n                candidate.extend(block[::-1])\n            else:\n                candidate.extend(block)\n\n        candidate_tuple = tuple(candidate)\n        candidate_edges = edge_set(candidate_tuple)\n\n        new_edge_count = 0\n        for edge in candidate_edges:\n            if edge not in original_edges:\n                new_edge_count += 1\n\n        # 至少两条新边：排除旋转、整体反向和单点块翻转等退化结果\n        if new_edge_count >= 2:\n            return canon(candidate_tuple)\n\n    # 保底：相邻交换会替换两条无向边，对 n >= 4 必为不同环\n    fallback = list(tour)\n    fallback[1], fallback[2] = fallback[2], fallback[1]\n    return canon(fallback)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 13217,
+    "prompt_tokens": 203,
+    "total_tokens": 13420,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 11979,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 203
+  },
+  "seconds": 62.08437727199998,
+  "prompt": "为对称旅行商问题的遗传算法设计一种创新变异算子。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}

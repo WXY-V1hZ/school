@@ -1,0 +1,80 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    if n == 3:
+        return (tour[1], tour[2], tour[0])
+
+    base = list(tour)
+
+    base_edges = set()
+    for i in range(n):
+        a = base[i]
+        b = base[(i + 1) % n]
+        if a < b:
+            base_edges.add((a, b))
+        else:
+            base_edges.add((b, a))
+
+    for _ in range(24):
+        if n < 6:
+            k = 2
+        else:
+            r = rng.randrange(10)
+            if r < 5:
+                k = 2
+            elif r < 8:
+                k = 3
+            elif r < 9:
+                k = 4
+            else:
+                k = 5
+
+        avail = list(range(n))
+        cuts = []
+        for _j in range(k):
+            pos = rng.randrange(len(avail))
+            cuts.append(avail.pop(pos))
+        cuts.sort()
+
+        blocks = []
+        for j in range(k):
+            start = cuts[j]
+            if j + 1 < k:
+                stop = cuts[j + 1]
+            else:
+                stop = cuts[0] + n
+
+            block = []
+            for p in range(start, stop):
+                block.append(base[p % n])
+            blocks.append(block)
+
+        order = list(range(k))
+        for i in range(k - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        cand = []
+        for idx in order:
+            block = blocks[idx]
+            if rng.randrange(2) == 0:
+                cand.extend(block)
+            else:
+                cand.extend(block[::-1])
+
+        cand_edges = set()
+        for i in range(n):
+            a = cand[i]
+            b = cand[(i + 1) % n]
+            if a < b:
+                cand_edges.add((a, b))
+            else:
+                cand_edges.add((b, a))
+
+        if cand_edges != base_edges:
+            return tuple(cand)
+
+    s = rng.randrange(n)
+    rot = [base[(s + i) % n] for i in range(n)]
+    rot[1], rot[2] = rot[2], rot[1]
+    return tuple(rot)

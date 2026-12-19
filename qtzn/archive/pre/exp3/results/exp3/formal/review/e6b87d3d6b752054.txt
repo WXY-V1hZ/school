@@ -1,0 +1,89 @@
+def mutate(tour, rng):
+    n = len(tour)
+
+    def canon(seq):
+        arr = list(seq)
+        pos = arr.index(0)
+        if pos:
+            arr = arr[pos:] + arr[:pos]
+        # 固定无向环的反向等价：让 0 的较小邻点排在第二位
+        if arr[1] > arr[-1]:
+            arr = [arr[0]] + arr[:0:-1]
+        return tuple(arr)
+
+    # n == 3 时所有排列都是同一个无向环，只能返回标准化表示
+    if n <= 3:
+        return canon(tour)
+
+    def edge_set(seq):
+        edges = set()
+        m = len(seq)
+        for i in range(m):
+            u = seq[i]
+            v = seq[(i + 1) % m]
+            if u < v:
+                edges.add((u, v))
+            else:
+                edges.add((v, u))
+        return edges
+
+    original = tuple(tour)
+    original_edges = edge_set(original)
+
+    for _ in range(8):
+        # 小块数：三块为主，较大环偶尔使用四块
+        if n <= 5:
+            k = 3
+        else:
+            k = 3 if rng.randrange(3) < 2 else 4
+
+        # 随机旋转起点，避免切点受元组表示影响
+        start = rng.randrange(n)
+        seq = list(original[start:] + original[:start])
+
+        # 选取 k-1 个互不相同的内部切点，保证 k 个块均非空
+        cut_set = set()
+        while len(cut_set) < k - 1:
+            cut_set.add(rng.randrange(1, n))
+        cuts = sorted(cut_set)
+
+        blocks = []
+        prev = 0
+        for c in cuts:
+            blocks.append(seq[prev:c])
+            prev = c
+        blocks.append(seq[prev:n])
+
+        # 随机排列块
+        order = list(range(k))
+        for i in range(k - 1, 0, -1):
+            j = rng.randrange(i + 1)
+            order[i], order[j] = order[j], order[i]
+
+        # 独立决定每块的极性（是否反转）
+        flip = [rng.randrange(2) for _ in range(k)]
+
+        candidate = []
+        for idx in order:
+            block = blocks[idx]
+            if flip[idx] and len(block) > 1:
+                candidate.extend(block[::-1])
+            else:
+                candidate.extend(block)
+
+        candidate_tuple = tuple(candidate)
+        candidate_edges = edge_set(candidate_tuple)
+
+        new_edge_count = 0
+        for edge in candidate_edges:
+            if edge not in original_edges:
+                new_edge_count += 1
+
+        # 至少两条新边：排除旋转、整体反向和单点块翻转等退化结果
+        if new_edge_count >= 2:
+            return canon(candidate_tuple)
+
+    # 保底：相邻交换会替换两条无向边，对 n >= 4 必为不同环
+    fallback = list(tour)
+    fallback[1], fallback[2] = fallback[2], fallback[1]
+    return canon(fallback)

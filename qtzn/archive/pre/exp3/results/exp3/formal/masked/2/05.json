@@ -1,0 +1,25 @@
+{
+  "finish_reason": "stop",
+  "raw": "**规则：自适应双镜翻折（Adaptive Double-Mirror Flip）**\n\n把输入排列看成一个无向环，只按环上的相对位置选择切点，不解释编号大小或几何意义。\n\n- \\(n=3\\)：所有排列在旋转、反向意义下都属于同一等价类，无法产生非等价环，只能原样返回。\n- \\(n\\ge 4\\)：以一定概率执行“单镜翻折”：随机选一个顶点作为临时起点，取长度 \\(b\\in[2,n-2]\\) 的连续弧并反转。弧长和补弧长都至少为 2，保证两条被切断的边互不相邻，且新增边不可能与原边重合。它改变 2 条边、保留 \\(n-2\\) 条无向邻接。\n- \\(n\\ge 6\\)：以约 \\(1/4\\) 的概率执行“双镜翻折”：把环分成四段\n  \\[\n  G_0,\\ B_1,\\ G_1,\\ B_2\n  \\]\n  其中两个“缓冲间隙” \\(G_0,G_1\\) 长度至少为 1，两条被翻折的弧 \\(B_1,B_2\\) 长度至少为 2；只反转 \\(B_1,B_2\\) 的内部顺序，不交换四段的位置。这样保留所有段内无向邻接，恰好替换四个边界连接，改变 4 条边、保留 \\(n-4\\) 条边。两个间隙保证两条弧不相邻、四个切点及四条割边互不塌缩。\n\n**与已知机制的关系**\n\n- 单镜翻折就是无向环上的经典 2-opt 反段。\n- 双镜翻折可视为两次互不相交的 2-opt 同步执行，属于改变四条割边的特殊 4-opt；它与经典 double-bridge 同属四割边重连家族，但经典 double-bridge 主要重排段顺序，这里则反转两条非相邻弧并保留段间位置。\n- 单、双尺度混合使多数迭代轻量保留邻接，少数迭代一次引入四个新连接；全过程不读取边权、不评分、不做局部搜索。\n\n**反例和退化条件**\n\n- \\(n=3\\) 是唯一无法避免等价输出的情形。\n- \\(n=4,5\\) 无法容纳“两个长度至少为 2 的弧加两个非空间隙”，双镜翻折自动退化为单镜翻折。\n- \\(n=6\\) 时双镜翻折只有一种长度分配（间隙 1、弧 2、间隙 1、弧 2），虽然合法，但会改变 4/6 条边；因此用较低触发概率控制破坏性。\n- 有价值邻接若恰好落在随机割边上仍会丢失；规则只能无条件保留绝大多数段内邻接，无法知道哪条边更有价值。\n- 若允许弧长为 1、间隙为 0 或补弧长为 1，反转可能变成空操作或与原环等价；代码中的上下界专门排除了这些退化情况。\n\n```python\ndef mutate(tour, rng):\n    n = len(tour)\n\n    # n == 3：无向三环只有一个旋转/反向等价类，无法产生非等价输出。\n    if n <= 3:\n        return tuple(tour)\n\n    # n >= 6 时，以约 1/4 概率执行双弧同步镜像翻折。\n    if n >= 6 and rng.randrange(4) == 0:\n        s = rng.randrange(n)\n        seq = list(tour[s:] + tour[:s])\n\n        # 依次确定：B1 长度、G1 长度、B2 长度，剩余为 G0 长度。\n        # B1 >= 2，B2 >= 2，G0 >= 1，G1 >= 1。\n        b1 = 2 + rng.randrange(n - 5)\n\n        rem = n - b1\n        g1 = 1 + rng.randrange(rem - 3)\n\n        rem2 = rem - g1\n        b2 = 2 + rng.randrange(rem2 - 2)\n        g0 = rem2 - b2\n\n        i = g0\n        j = i + b1\n        k = j + g1\n        l = k + b2\n\n        block1 = seq[i:j]\n        block1.reverse()\n        block2 = seq[k:l]\n        block2.reverse()\n\n        out = seq[:i] + block1 + seq[j:k] + block2 + seq[l:]\n        return tuple(out)\n\n    # 单弧镜像翻折：等价于一次非退化的 2-opt。\n    s = rng.randrange(n)\n    seq = list(tour[s:] + tour[:s])\n\n    # 2 <= b <= n-2，使被反转弧和补弧都至少含两个顶点。\n    b = 2 + rng.randrange(n - 3)\n    block = seq[:b]\n    block.reverse()\n\n    out = block + seq[b:]\n    return tuple(out)\n```",
+  "model": "deepseek-flash",
+  "usage": {
+    "completion_tokens": 12554,
+    "prompt_tokens": 197,
+    "total_tokens": 12751,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 11441,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": null,
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 197
+  },
+  "seconds": 57.70910810500027,
+  "prompt": "设计一种创新的环更新规则。\n编写一个 Python 函数 def mutate(tour, rng): 。tour 是长度 n>=3 的排列元组，\n包含 0 到 n-1 各一次，表示首尾相连的无向环。旋转或反向等价，编号无几何意义。\n在重复迭代中生成有用的新环，尽量保留有价值的邻接，同时引进不同连接。\n仅能观察排列，不能访问边权或评分。对任意输入都返回合法排列元组，尽量避免等价输出。\n整个程序只含此函数，仅使用 Python 内置容器与传入的 rng，禁止导入、外部状态、IO、评价与局部搜索。\n先说明生成规则、与已知机制的关系、可能的反例和退化条件，再给一个 python 代码块。"
+}
