@@ -1,0 +1,4 @@
+interface:
+  display_name: "课程报告 Word 排版"
+  short_description: "按课程模板制作和调整 Word 报告，核对字体、引用、图表与 PDF 分页"
+  default_prompt: "请用 $course-docx 按课程模板排版这份 Word 报告，导出 PDF 并逐页检查。"
