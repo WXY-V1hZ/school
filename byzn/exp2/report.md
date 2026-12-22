@@ -1,35 +1,33 @@
-# 1 边缘智能计算实验二：网络拓扑结构实验
+# 边缘计算网络的路径效率与节点失效鲁棒性
 
-## 1.1 实验背景与目标
+## 实验概述
 
-在边缘智能计算系统中，计算节点之间的连接方式直接决定了任务传输的时延、网络资源的利用效率以及系统面对节点故障时的可用性。星型、环型、树型和网状结构分别代表了集中式、对等式、层次式和全互联式的典型组织方式，而实际边缘计算场景往往需要把多种结构组合起来，以较低的网络开销获得可接受的时延与冗余。本实验以 RayCloudSim 为仿真平台，使用其标准 JSON 配置格式构造五种各含十个节点的网络拓扑，并设计一种适用于边缘计算的分层混合型拓扑；随后通过 RayCloudSim 的 `Scenario` 与 `Env` 加载配置并执行短任务验证配置可用性，再使用 networkx 计算平均度、直径、平均最短路径、连通度和节点移除后的最大连通分量等指标，为不同拓扑的特点比较和混合型拓扑的设计分析提供定量依据。
+在节点数固定为 10 的条件下，比较星型、环型、树型、全连接网状与分层混合型网络。实验关心两个问题。增加链路能在多大程度上缩短路径？能承受任意单节点失效的网络，在多个关键节点连续失效时能否保持连通？单任务仿真用于区分路径长度和目标节点算力对完成时间的影响。
 
-## 1.2 实验环境与文件组织
+## 实验方法
 
-实验在已经配置好的 uv 虚拟环境中完成，Python 版本为 3.14.8，使用的核心依赖包括 networkx 3.7、matplotlib 3.11.2、simpy 4.1.2 与 numpy 2.5.4，RayCloudSim 以顶层绝对导入的方式从工作区中的 `RayCloudSim-main` 目录加载。代码全部位于 `exp2/code` 目录，其中 [generate_configs.py](code/generate_configs.py) 负责以程序化方式生成五个拓扑配置文件，生成的 `star_topo.json`、`ring_topo.json`、`tree_topo.json`、`mesh_topo.json` 和 `hybrid_topo.json` 保存在 `exp2/code/configs` 目录；[analyze_topologies.py](code/analyze_topologies.py) 负责把配置转换为 networkx 图、计算结构指标、执行单节点故障与定向移除实验，并调用 RayCloudSim 完成加载和短仿真验证；[plot_topologies.py](code/plot_topologies.py) 负责绘制拓扑结构图、指标对比图和鲁棒性曲线。所有数值结果写入 [topology_metrics.json](output/topology_metrics.json) 和 [raycloudsim_validation.json](output/raycloudsim_validation.json)，所有图片以 200 dpi 保存到 `exp2/output` 目录，图片中的标题、坐标轴和图例均使用英文，以规避中文字体在 matplotlib 中的渲染问题。
+### 拓扑构造与资源分配
 
-# 2 实验方法
+星型以 n0 为中心，环型依次连接相邻节点并闭合，树型从 n0 向下分叉，网状网络连接全部无序节点对。这四组的节点频率均为 20，缓冲容量为 100，链路带宽为 100。
 
-## 2.1 RayCloudSim 拓扑配置的生成
+混合型网络将 n0 至 n2 组成核心三角形，将 n3 至 n5 组成汇聚环，两层之间以三条链路一一连接。接入节点 n6、n7 同时连接 n3 和 n4，n8、n9 同时连接 n4 和 n5。由此形成 $3+3+3+8=17$ 条无向边。三个层级的计算频率依次为 40、25、10，缓冲容量为 200、150、100。核心内部、核心至汇聚、汇聚内部和接入链路的带宽依次为 100、80、60、25。
 
-### 2.1.1 配置格式与生成流程
+<details>
+<summary>拓扑构造的分段实现</summary>
 
-RayCloudSim 的拓扑配置由 `Nodes` 与 `Edges` 两个数组组成。每个节点必须提供 `NodeType`、`NodeName`、`NodeId`、`MaxCpuFreq`、`MaxBufferSize`、`LocX`、`LocY`、`IdleEnergyCoef` 和 `ExeEnergyCoef` 字段，其中 `NodeId` 必须从零开始严格递增，节点名称在同一配置内保持唯一；每条边提供 `EdgeType`、`SrcNodeID`、`DstNodeID` 和 `Bandwidth` 字段，当 `EdgeType` 为 `Link` 时，RayCloudSim 会自动生成正反两个方向的链路，因此一条无向边在内部会对应两条有向链路。为了便于复现和避免手工复制 JSON 时产生编号或边表错误，本实验没有直接手写五个配置文件，而是由 [generate_configs.py](code/generate_configs.py) 统一生成节点坐标、节点属性和边表，再用 `json.dump` 写出。生成流程如图 1 所示，先生成五个配置，再分别进入 RayCloudSim 加载验证与 networkx 指标计算两条支路，最后汇总为指标文件并驱动可视化。
+```python
+import math
 
-```mermaid
-flowchart LR
-    A[generate_configs.py] --> B[五个拓扑 JSON 配置]
-    B --> C[RayCloudSim Scenario/Env 加载]
-    B --> D[networkx 图与结构指标]
-    C --> E[极短任务仿真验证]
-    D --> F[topology_metrics.json]
-    E --> G[raycloudsim_validation.json]
-    F --> H[plot_topologies.py]
-    G --> H
-    H --> I[output 目录下的 PNG 图片]
+BASE_NODE = {
+    "NodeType": "Node",
+    "MaxCpuFreq": 20,
+    "MaxBufferSize": 100,
+    "IdleEnergyCoef": 0.01,
+    "ExeEnergyCoef": 1.0,
+}
 ```
 
-配置生成器的核心是坐标生成函数与配置组装函数。`circle_positions` 负责生成环形布局，`make_config` 负责补齐 RayCloudSim 要求的全部节点字段并把三元组边表转换为标准边对象，`main` 则按固定文件名依次调用五个构造函数。这样既保证了五种拓扑共享同一套字段约定，也保证了节点编号、坐标和边表之间的对应关系不会因为手工编辑而漂移。
+环形坐标由等角度采样得到，节点间的连接关系另由边集决定。
 
 ```python
 def circle_positions(count, radius=38.0, center=(50.0, 50.0), start=math.pi / 2):
@@ -43,8 +41,11 @@ def circle_positions(count, radius=38.0, center=(50.0, 50.0), start=math.pi / 2)
             round(cy + radius * math.sin(angle), 2),
         )
     return positions
+```
 
+节点先继承统一的资源参数，再用分层配置覆盖相应属性。
 
+```python
 def make_config(positions, edges, node_attrs=None):
     """把坐标、边和可选节点属性组装成 RayCloudSim 配置字典。"""
     node_attrs = node_attrs or {}
@@ -66,7 +67,11 @@ def make_config(positions, edges, node_attrs=None):
                 "ExeEnergyCoef": attrs["ExeEnergyCoef"],
             }
         )
+```
 
+每条边记录两个端点和带宽，节点表与边表共同构成场景配置。
+
+```python
     edge_list = []
     for src, dst, bandwidth in edges:
         edge_list.append(
@@ -78,28 +83,9 @@ def make_config(positions, edges, node_attrs=None):
             }
         )
     return {"Nodes": nodes, "Edges": edge_list}
-
-
-def main():
-    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-    builders = {
-        "star_topo.json": build_star,
-        "ring_topo.json": build_ring,
-        "tree_topo.json": build_tree,
-        "mesh_topo.json": build_mesh,
-        "hybrid_topo.json": build_hybrid,
-    }
-    for filename, builder in builders.items():
-        config = builder()
-        path = CONFIG_DIR / filename
-        with open(path, "w", encoding="utf-8") as fw:
-            json.dump(config, fw, ensure_ascii=False, indent=4)
-        print(f"generated {path} ({len(config['Nodes'])} nodes, {len(config['Edges'])} edges)")
 ```
 
-### 2.1.2 五种拓扑的构造规则
-
-五种拓扑均使用十个节点，以便在相同规模下比较结构差异。星型拓扑以节点 `n0` 为中心，其余九个节点作为叶子直接连接到中心，共九条边；环型拓扑把十个节点按圆周顺序首尾相接，共十条边；树型拓扑采用平衡二叉树的连接方式，根节点 `n0` 连接 `n1` 与 `n2`，`n1` 继续连接 `n3`、`n4`，`n2` 连接 `n5`、`n6`，`n3` 再连接 `n7`、`n8`，`n4` 连接 `n9`，共九条边；网状拓扑采用十个节点的完全图，任意两个节点之间都有直连链路，共四十五条边；混合型拓扑由三角形核心、环形汇聚层和双归属接入层组成，共十七条边。五种拓扑的构造函数如下，其中混合型拓扑的节点属性与分层链路带宽也在该函数中一并给出。
+星型固定中心端点，环型则通过取模使末节点接回首节点。
 
 ```python
 def build_star():
@@ -114,14 +100,16 @@ def build_star():
     edges = [(0, i, 100) for i in range(1, 10)]
     return make_config(positions, edges)
 
-
 def build_ring():
     """环型：十个节点首尾相接构成单一闭合回路。"""
     positions = circle_positions(10)
     edges = [(i, (i + 1) % 10, 100) for i in range(10)]
     return make_config(positions, edges)
+```
 
+树型的坐标体现节点层级，每个非根节点仅与一个父节点相连。
 
+```python
 def build_tree():
     """树型：根节点向下分叉的平衡二叉树，共十个节点。"""
     positions = {
@@ -137,15 +125,22 @@ def build_tree():
         9: (42.0, 20.0),
     }
     edges = [
-        (0, 1, 100), (0, 2, 100),
-        (1, 3, 100), (1, 4, 100),
-        (2, 5, 100), (2, 6, 100),
-        (3, 7, 100), (3, 8, 100),
+        (0, 1, 100),
+        (0, 2, 100),
+        (1, 3, 100),
+        (1, 4, 100),
+        (2, 5, 100),
+        (2, 6, 100),
+        (3, 7, 100),
+        (3, 8, 100),
         (4, 9, 100),
     ]
     return make_config(positions, edges)
+```
 
+全连接网络只枚举编号递增的节点对，避免重复添加无向边。
 
+```python
 def build_mesh():
     """网状：十个节点两两直连的完全图，作为全连接基准。"""
     positions = circle_positions(10, radius=40.0)
@@ -155,7 +150,11 @@ def build_mesh():
             edges.append((i, j, 100))
     return make_config(positions, edges)
 
+```
 
+混合型网络的节点按核心、汇聚和接入三个层级布置。
+
+```python
 def build_hybrid():
     """混合型：三角形网状核心 + 环形汇聚层 + 双归属星型接入层。"""
     positions = {
@@ -170,8 +169,11 @@ def build_hybrid():
         8: (66.0, 20.0),
         9: (90.0, 20.0),
     }
+```
 
-    # 分层容量：核心 > 汇聚 > 接入，体现边缘计算的分级处理能力
+混合型按节点编号设置各层算力与缓冲容量。
+
+```python
     node_attrs = {
         0: {"MaxCpuFreq": 40, "MaxBufferSize": 200},
         1: {"MaxCpuFreq": 40, "MaxBufferSize": 200},
@@ -184,21 +186,21 @@ def build_hybrid():
         8: {"MaxCpuFreq": 10},
         9: {"MaxCpuFreq": 10},
     }
+```
 
+边集依次描述核心互连、跨层连接、汇聚环和双归属接入。
+
+```python
     edges = [
-        # 核心层三角形全网状连接
         (0, 1, 100),
         (1, 2, 100),
         (0, 2, 100),
-        # 核心节点一对一下挂汇聚节点
         (0, 4, 80),
         (1, 3, 80),
         (2, 5, 80),
-        # 汇聚层三个节点组成环形冗余通道
         (3, 4, 60),
         (4, 5, 60),
         (3, 5, 60),
-        # 接入节点双归属到两个汇聚节点
         (3, 6, 25),
         (4, 6, 25),
         (3, 7, 25),
@@ -211,31 +213,25 @@ def build_hybrid():
     return make_config(positions, edges, node_attrs=node_attrs)
 ```
 
-## 2.2 拓扑指标的提取与实验验证
+</details>
 
-### 2.2.1 基于 networkx 的结构指标
+### 路径与失效指标
 
-把 RayCloudSim 配置转换为无向 networkx 图之后，实验计算了节点数 $N$、边数 $E$、平均度、直径、平均最短路径、密度、平均聚类系数、节点连通度和边连通度。平均度定义为
-
-$$
-\bar{k} = \frac{2E}{N}
-$$
-
-平均最短路径长度定义为所有无序节点对之间最短距离的均值，
+将双向连接视为一条无向边。设节点数为 $N$，边数为 $E$，最短跳数为 $d(i,j)$。平均度、密度、平均最短路径和直径分别为
 
 $$
-L = \frac{1}{N(N-1)} \sum_{i \ne j} d_{ij}
+\bar k=\frac{2E}{N},\quad \rho=\frac{2E}{N(N-1)},\quad
+L=\frac{2}{N(N-1)}\sum_{i<j}d(i,j),\quad D=\max_{i,j}d(i,j).
 $$
 
-其中 $d_{ij}$ 表示节点 $i$ 与节点 $j$ 之间的最短跳数。网络直径取所有节点对最短距离的最大值。节点连通度 $\kappa$ 表示使图断开或退化为单个节点所需移除的最少节点数，边连通度则对应最少边数，两者都用于衡量拓扑的冗余程度。除了这些静态指标，实验还逐个移除每个节点并计算剩余图的最大连通分量占比，
+平均聚类系数衡量邻居之间的直接连接程度，节点连通度衡量网络抵抗节点移除的能力。记 $C(H)$ 为图 $H$ 中最大连通分量的节点数。单点试验每次从原图独立删除一个节点，报告最坏比例 $\min_v C(G-v)/(N-1)$。连续失效试验每轮删除当前度数最大的节点，同度时优先删除编号较小者。删除 $k$ 个节点后的比例为 $C(G_k)/N$，分母始终为原始节点数。
 
-$$
-R_{\text{worst}} = \min_{v \in V} \frac{|C_{\max}(G-v)|}{N-1}
-$$
-
-该值越小，说明某个单节点故障越容易把网络切成互不相通的碎片。定向移除实验则每轮移除当前度数最大的节点，并记录第 $t$ 轮之后最大连通分量占原始节点数的比例 $R_t = |C_{\max}^{(t)}|/N$，用来观察高节点度节点连续失效时的退化速度。对应的实现如下。
+<details>
+<summary>路径与失效指标的分段实现</summary>
 
 ```python
+import networkx as nx
+
 def build_graph(config):
     """把 RayCloudSim 配置转换为无向 networkx 图。"""
     graph = nx.Graph()
@@ -254,8 +250,11 @@ def build_graph(config):
             bandwidth=edge["Bandwidth"],
         )
     return graph
+```
 
+遍历所有源节点的最短路径，保留距离最大的一对端点。
 
+```python
 def farthest_pair(graph):
     """返回距离最远的一对节点，用于让验证任务经过最长路径。"""
     best = (-1, None, None)
@@ -264,8 +263,11 @@ def farthest_pair(graph):
             if distance > best[0]:
                 best = (distance, src, dst)
     return best[1], best[2], best[0]
+```
 
+单点试验每次复制原图，保证不同节点的失效互不影响。
 
+```python
 def single_node_failure(graph):
     """逐个移除节点，统计剩余最大连通分量占剩余节点的比例。"""
     n = graph.number_of_nodes()
@@ -279,8 +281,11 @@ def single_node_failure(graph):
             largest = max(len(c) for c in nx.connected_components(reduced))
             fractions.append(largest / (n - 1))
     return fractions
+```
 
+连续移除试验保留前一轮的删点结果，并在剩余图上重新计算度数。
 
+```python
 def targeted_removal(graph):
     """按当前最高度数优先移除节点，记录最大连通分量占原始规模的比例。"""
     n = graph.number_of_nodes()
@@ -299,255 +304,120 @@ def targeted_removal(graph):
     return removed, fractions
 ```
 
-### 2.2.2 RayCloudSim 加载与短仿真
-
-RayCloudSim 的 `BaseScenario` 负责解析配置并建立 `Infrastructure`，`Env` 则在 `Scenario` 之上建立 simpy 仿真环境、能量记录器和任务监控器。由于 `BaseScenario` 的 `status` 是抽象方法，验证脚本定义了一个只返回空状态的 `TopologyScenario` 子类，把每个配置文件传入该子类即可完成节点与链路的加载。随后为每个拓扑选择距离最远的一对节点，构造一个大小为 20 bit、每比特 10 个 CPU 周期、传输速率为 20 bit/s 的任务，从源节点发送到目标节点，并运行到仿真时间 60 s；任务成功时，`EnvLogger` 会记录传输时间、排队时间与执行时间。选择直径端点作为源和目的，是为了让验证任务经过该拓扑中最长的一条最短路径，从而同时覆盖多跳链路和中间节点的转发逻辑。验证类与验证函数完整实现如下。
+两种失效试验使用同一张原始图，以便对照。
 
 ```python
-class TopologyScenario(BaseScenario):
-    """只用于加载与验证拓扑的极简 Scenario。"""
+graph = build_graph(config)
+n = graph.number_of_nodes()
+m = graph.number_of_edges()
+degrees = [degree for _, degree in graph.degree()]
+src_id, dst_id, longest_distance = farthest_pair(graph)
 
-    def status(self, node_name=None, link_args=None):
-        return None
-
-
-def validate_in_raycloudsim(filename, src_id, dst_id):
-    """用 RayCloudSim 加载配置，并执行一条经过直径端点的短任务。"""
-    result = {
-        "loaded": False,
-        "simulated": False,
-        "task_success": False,
-    }
-    scenario = None
-    env = None
-    try:
-        scenario = TopologyScenario(config_file=str(CONFIG_DIR / filename))
-        result["loaded"] = True
-        result["loaded_nodes"] = len(scenario.get_nodes())
-        result["loaded_directed_links"] = len(scenario.get_links())
-
-        env = Env(scenario, config_file=str(ENV_CONFIG))
-        env.logger.is_open = False
-        src_name = scenario.get_node(f"n{src_id}").name
-        dst_name = scenario.get_node(f"n{dst_id}").name
-        task = Task(
-            task_id=0,
-            task_size=20,
-            cycles_per_bit=10,
-            trans_bit_rate=20,
-            src_name=src_name,
-        )
-        env.process(task=task, dst_name=dst_name)
-        env.run(until=60)
-        result["simulated"] = True
-        result["src"] = src_name
-        result["dst"] = dst_name
-
-        task_info = env.logger.task_info.get(0)
-        if task_info and task_info[0] == 0:
-            result["task_success"] = True
-            trans_time, wait_time, exe_time = task_info[1]
-            result["trans_time"] = round(trans_time, 3)
-            result["wait_time"] = round(wait_time, 3)
-            result["exe_time"] = round(exe_time, 3)
-            # wait_time 在无排队时等于 trans_time，实际完成时间为传输加执行
-            result["completion_time"] = round(trans_time + exe_time, 3)
-            result["avg_node_energy"] = round(env.avg_node_energy(), 4)
-        else:
-            result["task_info"] = task_info
-    except Exception as exc:  # 记录失败原因，避免单个配置中断全部实验
-        result["error"] = f"{type(exc).__name__}: {exc}"
-    finally:
-        if env is not None:
-            try:
-                env.close()
-            except Exception:
-                pass
-    return result
+fractions = single_node_failure(graph)
+removed, lcc_curve = targeted_removal(graph)
 ```
 
-### 2.2.3 可视化实现
-
-可视化使用 matplotlib 完成，统一采用浅色背景、细线网格和 `DejaVu Sans` 字体，所有标题、坐标轴和图例使用英文。为了满足单个 PNG 不超过三个子图的要求，星型、环型与树型被放在同一张 1×3 图中，网状与混合型放在另一张 1×2 图中；指标对比图按每张三子图拆成结构指标图与冗余指标图，鲁棒性分析图则包含单节点故障柱状图与定向移除曲线两个子图。拓扑结构图直接读取配置文件中的 `LocX` 与 `LocY`，因此图中节点的位置与 RayCloudSim 内部的位置信息一致；混合型图中还按核心、汇聚、接入三个层级着色，并用线宽表示链路带宽等级。核心绘图函数如下，完整的指标柱状图与鲁棒性曲线绘制逻辑见 [plot_topologies.py](code/plot_topologies.py)。
+结构指标与失效比例统一保留四位小数，移除顺序用于解释曲线变化。
 
 ```python
-def draw_hybrid_panel(ax, graph, metrics):
-    pos = nx.get_node_attributes(graph, "pos")
-    widths = []
-    for u, v, data in graph.edges(data=True):
-        bandwidth = data["bandwidth"]
-        if bandwidth >= 100:
-            width = 2.2
-        elif bandwidth >= 80:
-            width = 1.8
-        elif bandwidth >= 60:
-            width = 1.5
-        else:
-            width = 1.0
-        widths.append(width)
-    nx.draw_networkx_edges(
-        graph,
-        pos,
-        ax=ax,
-        edge_color=EDGE_COLOR,
-        width=widths,
-        alpha=0.9,
-    )
-
-    tiers = {
-        "Core (mesh)": ({0, 1, 2}, PALETTE[0]),
-        "Aggregation (ring)": ({3, 4, 5}, PALETTE[1]),
-        "Access (dual-homed)": ({6, 7, 8, 9}, PALETTE[2]),
-    }
-    for _, (nodes, color) in tiers.items():
-        nx.draw_networkx_nodes(
-            graph,
-            pos,
-            nodelist=sorted(nodes),
-            ax=ax,
-            node_color=color,
-            node_size=500,
-            edgecolors=SURFACE,
-            linewidths=2.0,
-        )
-
-    nx.draw_networkx_labels(
-        graph,
-        pos,
-        labels={node: f"n{node}" for node in (0, 1, 2, 3, 4, 5)},
-        font_size=7.5,
-        font_family="DejaVu Sans",
-        font_weight="bold",
-        font_color="white",
-        ax=ax,
-    )
-    nx.draw_networkx_labels(
-        graph,
-        pos,
-        labels={node: f"n{node}" for node in (6, 7, 8, 9)},
-        font_size=7.5,
-        font_family="DejaVu Sans",
-        font_weight="bold",
-        font_color=INK,
-        ax=ax,
-    )
-    ax.set_title(
-        f"Hybrid Topology\n"
-        f"{metrics['num_nodes']} nodes | {metrics['num_edges']} links | "
-        f"diameter {metrics['diameter']}",
-        fontsize=11.5,
-        fontweight="bold",
-        color=INK,
-        pad=10,
-    )
-    ax.set_aspect("equal")
-    ax.axis("off")
-    ax.margins(0.10)
-    return [
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="none",
-            markerfacecolor=color,
-            markeredgecolor=SURFACE,
-            markersize=9,
-            label=label,
-        )
-        for label, (_, color) in tiers.items()
-    ]
-
-
-def format_bar_axis(ax, keys, values, title, ylabel, fmt):
-    x = np.arange(len(keys))
-    bars = ax.bar(
-        x,
-        values,
-        width=0.62,
-        color=[COLOR[key] for key in keys],
-        edgecolor="none",
-    )
-    ax.set_xticks(x)
-    ax.set_xticklabels([DISPLAY_NAME[key] for key in keys])
-    ax.set_ylabel(ylabel)
-    ax.set_title(title, fontsize=11.5, fontweight="bold", color=INK, pad=8)
-    ax.grid(axis="y")
-    ax.grid(axis="x", visible=False)
-    ax.set_axisbelow(True)
-    top = max(values) if max(values) > 0 else 1.0
-    ax.set_ylim(0, top * 1.20)
-    for bar, value in zip(bars, values):
-        ax.text(
-            bar.get_x() + bar.get_width() / 2,
-            bar.get_height() + top * 0.035,
-            fmt.format(value),
-            ha="center",
-            va="bottom",
-            fontsize=8.5,
-            color=SECONDARY,
-        )
+metrics = {
+    "num_nodes": n,
+    "num_edges": m,
+    "degree_min": min(degrees),
+    "degree_max": max(degrees),
+    "avg_degree": round(2 * m / n, 4),
+    "diameter": nx.diameter(graph),
+    "avg_shortest_path": round(nx.average_shortest_path_length(graph), 4),
+    "density": round(nx.density(graph), 4),
+    "avg_clustering": round(nx.average_clustering(graph), 4),
+    "node_connectivity": nx.node_connectivity(graph),
+    "edge_connectivity": nx.edge_connectivity(graph),
+    "diameter_pair": [src_id, dst_id],
+    "diameter_pair_distance": longest_distance,
+    "single_node_failure_min_lcc": round(min(fractions), 4),
+    "single_node_failure_mean_lcc": round(sum(fractions) / len(fractions), 4),
+    "targeted_removal_order": removed,
+    "targeted_removal_lcc": [round(value, 4) for value in lcc_curve],
+}
 ```
 
-## 2.3 混合型拓扑的设计
+</details>
 
-### 2.3.1 分层结构与设计依据
+### 直径端点间的任务验证
 
-纯星型结构部署成本低，但中心节点一旦失效就会导致全部叶子失联；纯环型结构具有两条独立路径，但任意两节点之间的平均跳数随节点数线性增长；纯树型结构符合层次化管理习惯，却把根节点和上层链路变成了单点瓶颈；完全网状结构时延最低、冗余最高，但边数随节点数平方增长，在边缘侧既增加了布线成本，也增加了路由和能耗开销。混合型拓扑的设计目标是在层次化管理、局部低时延和故障冗余之间取得平衡，因此把节点划分为核心层、汇聚层和接入层：核心层由三个节点组成三角形全网状连接，承担跨汇聚域的计算与转发；汇聚层由三个节点组成环形，既与核心节点一对一相连，又在彼此之间保留冗余通道；接入层四个节点分别双归属到两个汇聚节点，形成局部星型接入。该结构如图 2 所示，核心层的三角形提供核心内部任意两点的一跳可达，汇聚层的环提供单节点故障时的替代路径，接入层的双归属保证单个汇聚节点失效时接入节点仍可通过另一个汇聚节点接入核心。
+每张图选取一对最短距离等于直径的端点，在 RayCloudSim 中发送一个数据量为 20、每比特计算周期为 10、传输速率为 20 的任务。仿真窗口为 60 秒。五组日志中从生成到开始执行的时间都等于传输时间，因此本次验证可直接用传输时间与执行时间之和计算完成时间。
 
-```mermaid
-graph TD
-    C0((n0 核心)) --- C1((n1 核心))
-    C1 --- C2((n2 核心))
-    C2 --- C0
-    C1 --- A0((n3 汇聚))
-    C0 --- A1((n4 汇聚))
-    C2 --- A2((n5 汇聚))
-    A0 --- A1
-    A1 --- A2
-    A2 --- A0
-    A0 --- E0((n6 接入))
-    A1 --- E0
-    A0 --- E1((n7 接入))
-    A1 --- E1
-    A1 --- E2((n8 接入))
-    A2 --- E2
-    A1 --- E3((n9 接入))
-    A2 --- E3
+<details>
+<summary>验证任务与时间记录的分段实现</summary>
+
+```python
+result = {}
+
+src_name = scenario.get_node(f"n{src_id}").name
+dst_name = scenario.get_node(f"n{dst_id}").name
+task = Task(
+    task_id=0,
+    task_size=20,
+    cycles_per_bit=10,
+    trans_bit_rate=20,
+    src_name=src_name,
+)
+env.process(task=task, dst_name=dst_name)
+env.run(until=60)
+result["simulated"] = True
+result["src"] = src_name
+result["dst"] = dst_name
 ```
 
-从图论角度看，该设计同时包含三角形、环和星型三种局部结构。核心层的三个节点两两相连，局部聚类系数为 1；汇聚层与核心层共同形成多个三角形，使全图平均聚类系数达到 0.5838，明显高于星型、环型和树型的 0；每个接入节点的度数为 2，且两条上行链路分别指向不同的汇聚节点，因此任意单个汇聚节点被移除后，接入节点仍然保留一条可达路径。与完全网状结构相比，该设计只使用十七条链路，约为十个节点完全图四十五条链路的 37.78%，却把直径控制在 3 跳，把平均最短路径控制在 1.7111 跳。
+仅在状态码为零时读取时延分量，避免把错误信息当作时间记录。
 
-### 2.3.2 节点容量与链路带宽
+```python
+task_info = env.logger.task_info.get(0)
+if task_info and task_info[0] == 0:
+    result["task_success"] = True
+    trans_time, wait_time, exe_time = task_info[1]
+    result["trans_time"] = round(trans_time, 3)
+    result["wait_time"] = round(wait_time, 3)
+    result["exe_time"] = round(exe_time, 3)
+    result["completion_time"] = round(trans_time + exe_time, 3)
+    result["avg_node_energy"] = round(env.avg_node_energy(), 4)
+```
 
-为了让拓扑结构与边缘计算的分级处理能力相匹配，混合型拓扑在节点容量和链路带宽上也采用分层配置。三个核心节点使用最高的 `MaxCpuFreq` 40 和 `MaxBufferSize` 200，三个汇聚节点使用 25 和 150，四个接入节点使用 10 和 100；链路带宽从核心层到接入层依次为 100、80、60 和 25。这样的配置使核心层能够承载跨域计算和较大的任务缓冲，汇聚层承担域内聚合与转发，接入层则以较低成本连接终端设备。具体配置如表 1 所示。
+</details>
 
-表 1 混合型拓扑的分层容量与链路带宽配置
+## 实验结果与分析
 
-| 层级 | 节点编号 | MaxCpuFreq | MaxBufferSize | 链路带宽 |
-| --- | --- | --- | --- | --- |
-| 核心层 | n0、n1、n2 | 40 | 200 | 100 |
-| 汇聚层 | n3、n4、n5 | 25 | 150 | 80（核心—汇聚）、60（汇聚环） |
-| 接入层 | n6、n7、n8、n9 | 10 | 100 | 25 |
+### 链路数量与路径长度
 
-# 3 实验结果与分析
+![图 1 星型、环型和树型的连接关系](output/topologies_star_ring_tree.png)
 
-## 3.1 拓扑结构与配置验证
+![图 2 全连接网状网络与分层混合型网络](output/topologies_mesh_hybrid.png)
 
-### 3.1.1 五种拓扑的结构形态
+| 拓扑 | N | E | 平均度 | 直径 | 平均最短路径 | 密度 | 聚类系数 | 节点连通度 | 单点失效最小连通比例 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 星型 | 10 | 9 | 1.80 | 2 | 1.8000 | 0.2000 | 0.0000 | 1 | 0.1111 |
+| 环型 | 10 | 10 | 2.00 | 5 | 2.7778 | 0.2222 | 0.0000 | 2 | 1.0000 |
+| 树型 | 10 | 9 | 1.80 | 5 | 2.8222 | 0.2000 | 0.0000 | 1 | 0.4444 |
+| 网状 | 10 | 45 | 9.00 | 1 | 1.0000 | 1.0000 | 1.0000 | 9 | 1.0000 |
+| 混合型 | 10 | 17 | 3.40 | 3 | 1.7111 | 0.3778 | 0.5838 | 2 | 1.0000 |
 
-星型、环型和树型的结构如图 3 所示。星型图中所有叶子都直接连接到中心 `n0`，视觉上呈现单中心辐射形态；环型图中十个节点构成一个闭合圆环，任意节点只有两个邻居；树型图中根节点位于顶部，节点按父子关系逐层向下分叉，叶节点集中在底部。三种结构在十个节点规模下的边数分别为 9、10 和 9，说明它们都属于稀疏拓扑，但稀疏性带来的时延与冗余特性并不相同。
+![图 3 无向边数、直径与平均最短路径](output/metrics_structure.png)
 
-![星型、环型与树型拓扑结构](output/topologies_star_ring_tree.png)
+星型与树型都只用了维持连通所需的 9 条边。星型的任意两个叶节点经中心即可互通，直径为 2。树型将分支分散到多个内部节点，跨分支通信最多需要 5 跳。环型仅比树型多一条边，平均距离从 2.8222 跳降至 2.7778 跳，主要收益体现在失效后的连通性。
 
-网状与混合型的结构如图 4 所示。网状图呈现十个节点的完全连接，任意两个节点之间都有一条直连边，视觉上形成密集的交叉连线；混合型图则清楚地分为三个层次，顶部的三个蓝色节点构成三角形核心，中部的三个橙色节点构成环形汇聚层，底部的四个绿色节点以双归属方式接入两个汇聚节点。混合型图的线宽还反映了带宽等级，核心链路最粗，接入链路最细，与表 1 的容量配置一致。
+混合型比全连接网络少用 28 条边，平均路径增加 0.7111 跳。与星型相比，混合型的平均距离略短，但直径增加了 1 跳。这说明局部直连可以缩短大量节点对的距离，同时保留少数较长的跨层路径。
 
-![网状与混合型拓扑结构](output/topologies_mesh_hybrid.png)
+### 单点失效与连续失效
 
-### 3.1.2 RayCloudSim 验证结果
+![图 4 平均度、节点连通度与平均聚类系数](output/metrics_redundancy.png)
 
-五个配置文件均被 RayCloudSim 的 `TopologyScenario` 成功加载，加载后的节点数均为 10；由于 `EdgeType` 为 `Link` 的边会自动生成正反两个方向，加载后的有向链路数分别为 18、20、18、90 和 34，正好对应各拓扑无向边数的两倍。每个拓扑都执行了一条从直径端点到另一端的短任务，五个任务全部成功完成，说明配置中的节点编号、边表、带宽和位置字段都能被 RayCloudSim 正确解析，且拓扑中存在可达路径。验证结果如表 2 所示，表中传输时间由最短路径跳数决定，执行时间由目标节点的 `MaxCpuFreq` 决定，完成时间为传输时间与执行时间之和。混合型拓扑的完成时间较长，是因为验证任务落在 `MaxCpuFreq` 为 10 的接入节点上，这属于容量配置差异，不应直接当作拓扑性能差异。
+![图 5 独立移除单节点与按度连续移除节点后的连通分量](output/robustness_analysis.png)
 
-表 2 RayCloudSim 加载与短任务验证结果
+星型失去中心后只剩孤立节点，最大分量为剩余节点的 $1/9$。树型在最坏情况下仍有 4 个节点互通。环型、混合型和全连接网络在任一节点失效后都能保持其余 9 个节点连通。
+
+环型和混合型的节点连通度均为 2，聚类系数却分别为 0 和 0.5838。按度连续删除两个节点后，环型最大分量有 7 个节点，混合型只有 6 个。删除三个节点后，二者分别剩 5 个和 3 个节点处于最大分量中。混合型的双归属保护了单个接入节点，但四个接入节点都依赖 n4，冗余连接集中在少数汇聚节点上。较高的局部聚类系数并未带来更强的连续失效容忍能力。
+
+### 跳数与任务完成时间
 
 | 拓扑 | 加载节点数 | 有向链路数 | 验证端点 | 传输时间/s | 执行时间/s | 完成时间/s | 任务状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -557,60 +427,8 @@ graph TD
 | 网状 | 10 | 90 | n0 → n1 | 1 | 10 | 11 | 成功 |
 | 混合型 | 10 | 34 | n1 → n8 | 3 | 20 | 23 | 成功 |
 
-## 3.2 结构指标对比
+仿真器加载的有向链路数均为无向边数的两倍。四种同构配置中，目标节点执行时间均为 10 秒，每增加一跳，传输时间增加 1 秒。混合型从 n1 到 n8 只需 3 跳，比环型少 2 跳，但 n8 的计算频率只有 10，执行时间增加 10 秒，最终晚 8 秒完成。该结果反映了所选端点的资源差异，不能用单个任务的完成时间对整个网络的吞吐量排序。
 
-### 3.2.1 开销与路径效率
+## 结论
 
-五种拓扑的结构指标汇总于表 3。星型和树型的边数最少，均为 9，平均度均为 1.8；环型有 10 条边，平均度为 2；网状有 45 条边，平均度达到 9；混合型有 17 条边，平均度为 3.4。边数和平均度反映了部署成本与每节点的连接负担，网状结构在这两个指标上远高于其他结构，混合型则处于稀疏结构与完全图之间。密度指标进一步说明了这一点，星型和树型的密度为 0.2，环型为 0.2222，混合型为 0.3778，网状为 1。
-
-表 3 五种拓扑的结构指标
-
-| 拓扑 | N | E | 平均度 | 直径 | 平均最短路径 | 密度 | 聚类系数 | 节点连通度 | 单节点最坏 LCC |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 星型 | 10 | 9 | 1.80 | 2 | 1.8000 | 0.2000 | 0.0000 | 1 | 0.1111 |
-| 环型 | 10 | 10 | 2.00 | 5 | 2.7778 | 0.2222 | 0.0000 | 2 | 1.0000 |
-| 树型 | 10 | 9 | 1.80 | 5 | 2.8222 | 0.2000 | 0.0000 | 1 | 0.4444 |
-| 网状 | 10 | 45 | 9.00 | 1 | 1.0000 | 1.0000 | 1.0000 | 9 | 1.0000 |
-| 混合型 | 10 | 17 | 3.40 | 3 | 1.7111 | 0.3778 | 0.5838 | 2 | 1.0000 |
-
-路径效率的对比见图 5。星型拓扑的直径为 2，平均最短路径为 1.8，任意两个叶子之间的通信都必须经过中心节点；环型拓扑的直径达到 5，平均最短路径为 2.7778，说明在十个节点的规模下，环上节点对之间的绕行已经比较明显；树型拓扑的直径同样为 5，平均最短路径为 2.8222，略高于环型，原因是树的两个较深分支之间必须经过根节点；网状拓扑的直径为 1，平均最短路径为 1，所有节点对都能一跳直达；混合型拓扑的直径为 3，平均最短路径为 1.7111，已经低于星型的 1.8，并显著低于环型和树型，同时只使用了网状结构 37.78% 的链路。
-
-![拓扑结构与路径指标对比](output/metrics_structure.png)
-
-### 3.2.2 连通性与局部聚集
-
-连通性与局部聚集指标见图 6。节点连通度方面，星型和树型均为 1，意味着只要移除中心节点或关键上层节点就能使网络断开；环型和混合型均为 2，说明至少需要同时移除两个节点才能破坏连通性；网状为 9，具有最强的节点冗余。平均聚类系数方面，星型、环型和树型均为 0，因为它们不包含三角形；网状为 1，因为任意三个节点都两两相连；混合型为 0.5838，介于稀疏结构和完全图之间，其聚类主要来自核心层的三角形、汇聚层的环以及核心与汇聚之间的交叉连接。这个结果说明混合型拓扑并不是简单地把几种结构拼接在一起，而是在局部形成了可替代的三角形通道，从而在较低平均度下获得了较高的局部冗余。
-
-![拓扑冗余与聚类指标对比](output/metrics_redundancy.png)
-
-## 3.3 鲁棒性分析
-
-单节点故障与定向节点移除的实验结果如图 7 所示。左图给出了逐个移除每个节点时最大连通分量占剩余节点比例的平均值和最坏值。星型拓扑的最坏值仅为 0.1111，移除中心节点后其余九个叶子全部成为孤立节点，平均值虽然达到 0.9111，但这只是因为大多数叶子故障不会影响中心；树型拓扑的最坏值为 0.4444，移除 `n1` 后剩余图被切成多个子树，最大分支只包含四个节点；环型、网状和混合型的最坏值均为 1.0000，说明任意单个节点失效后剩余九个节点仍然保持连通。混合型拓扑在单节点故障场景下与环型和网状持平，明显优于星型和树型。
-
-右图给出了按当前最高度数优先移除节点时的退化曲线。网状拓扑在移除前四个节点时仍能保持较大的连通分量，曲线下降最慢；环型拓扑呈近似线性下降，但每一步都保留一个连通的路径分量；混合型拓扑在移除度数最高的汇聚节点 `n4` 后最大连通分量降到 0.9，随后移除 `n3` 降到 0.6，说明其高节点度汇聚节点是定向攻击下的薄弱环节；星型拓扑在第一次移除中心节点后就降到 0.1，树型拓扑在移除 `n1` 后降到 0.4，两者的定向移除退化都很快。由此可见，混合型拓扑对随机单节点故障具有与环型、网状相同的强鲁棒性，但在多个高节点度节点连续失效的定向攻击下不如网状和环型平缓，这是层次化结构用较低部署成本换取的代价。
-
-![拓扑鲁棒性分析](output/robustness_analysis.png)
-
-# 4 思考题讨论
-
-## 4.1 Q1：不同网络拓扑结构的特点和优势
-
-星型拓扑的最大特点是结构简单、中心化管理明确和部署成本低。十个节点只需要九条链路，平均度为 1.8，任意两个叶子节点之间的通信最多经过两跳，因此直径仅为 2，平均最短路径为 1.8；在边缘计算中，这种结构适合以一个网关或边缘服务器为中心、多个终端围绕其接入的小型场景。星型的优势在于配置简单、中心节点可以统一调度资源和执行策略、故障定位容易；劣势同样来自中心化，中心节点的处理能力和带宽会成为全局瓶颈，一旦中心失效，剩余节点之间的最大连通分量比例只有 0.1111，节点连通度仅为 1，说明它不具备抵御中心节点故障的能力。
-
-环型拓扑的特点是每个节点的度数相同，均为 2，链路首尾相接形成单一闭合回路。十个节点的环使用十条边，结构与星型、树型一样稀疏，但任意节点都拥有两条方向不同的路径，节点连通度为 2，单节点故障后的最大连通分量比例保持为 1，说明它不会因为某个节点失效而把网络切成碎片。环型的优势在于结构对称、路由规则简单、单节点故障下仍保持连通，适合节点数量有限且对确定性要求较高的场景；它的劣势是路径效率随规模下降明显，十个节点时直径已经达到 5，平均最短路径为 2.7778，跨环通信需要逐跳转发，端到端时延和链路负载会随环长累积，而且新增节点需要打断原有链路。
-
-树型拓扑的特点是层次清晰，节点按照根、分支、叶子的关系组织，天然适合边缘计算中“云中心—边缘汇聚—终端接入”的分级管理。十个节点的平衡树只使用九条边，平均度为 1.8，与星型相同，但它的通信路径不是单中心辐射，而是沿父子链逐层转发；这种结构便于按区域聚合数据、按层级分配计算任务，也便于扩展成更大的层次网络。树型的劣势在于根节点和上层链路是关键单点，节点连通度为 1，最坏单节点故障后的最大连通分量比例只有 0.4444；同时十个节点时直径达到 5，平均最短路径为 2.8222，深层节点之间的通信需要经过共同祖先，跨分支流量的时延较高。
-
-网状拓扑的特点是全互联，十个节点两两直连，共四十五条边，平均度为 9，密度和平均聚类系数均为 1。网状的优势最直接，任意两个节点之间只有一跳，直径为 1，平均最短路径为 1，节点连通度和边连通度均为 9，单节点故障后剩余九个节点仍然完全连通，因此具有最低的通信时延和最强的冗余能力。网状适合核心机房、小型高性能集群或对可靠性要求极高的核心层；它的劣势是链路数量随节点数平方增长，十个节点就需要四十五条链路，布线成本、接口数量、能耗和路由控制复杂度都远高于稀疏结构，在边缘侧大规模终端接入场景中通常难以直接采用。
-
-## 4.2 Q2：混合型网络拓扑结构分析
-
-本实验设计的混合型拓扑把三角形网状核心、环形汇聚层和双归属星型接入层组合在一起，其结构图见图 4，设计图见图 2。核心层的三个节点 `n0`、`n1`、`n2` 两两直连，保证核心内部任意两点一跳可达，并在任意单个核心节点失效时仍保留另外两个核心节点之间的直连路径；汇聚层的三个节点 `n3`、`n4`、`n5` 组成三角形环，同时分别与一个核心节点相连，使汇聚层内部和汇聚层到核心层都存在替代路径；接入层的四个节点 `n6` 至 `n9` 各自连接两个汇聚节点，形成双归属接入，单个汇聚节点失效时接入节点仍然可以通过另一条上行链路进入核心。这样的分层设计与边缘计算中终端数量多、接入流量局部集中、跨域计算集中在核心的业务形态相一致。
-
-从定量指标看，混合型拓扑使用十个节点和十七条链路，平均度为 3.4，密度为 0.3778，直径仅为 3，平均最短路径为 1.7111，节点连通度为 2，单节点故障最坏情况下的最大连通分量比例为 1.0000，平均聚类系数为 0.5838。与星型相比，混合型多使用八条链路，但把最坏单节点故障的最大连通分量比例从 0.1111 提升到 1.0000，把节点连通度从 1 提升到 2；与树型相比，混合型多使用八条链路，把直径从 5 降到 3，把平均最短路径从 2.8222 降到 1.7111，把最坏单节点故障比例从 0.4444 提升到 1.0000；与环型相比，混合型多使用七条链路，把直径从 5 降到 3，把平均最短路径从 2.7778 降到 1.7111，同时保持节点连通度为 2 和单节点故障最坏比例为 1.0000；与网状相比，混合型节省二十八条链路，链路数仅为网状的 37.78%，代价是直径从 1 增加到 3、平均最短路径从 1 增加到 1.7111、节点连通度从 9 降到 2，但在单节点故障场景下仍能保持与网状相同的 1.0000 最大连通分量比例。
-
-混合型拓扑的优势在于把冗余放在了最需要的位置，而不是在整个网络中均匀铺设。接入层采用双归属，使数量最多、单点价值相对较低的接入节点获得了两条上行路径；汇聚层采用环，使三个汇聚节点之间可以互相接管流量；核心层采用三角形全网状，使最关键的核心节点之间保持一跳可达和单节点容错。与完全网状相比，这种按层级分配冗余的方式用 37.78% 的链路数换来了较低的平均最短路径和完整的单节点容错，适合边缘计算中核心节点少、汇聚节点适中、接入节点多的典型规模分布。它的局限也很明确，节点连通度只有 2，意味着两个关键节点同时失效时仍可能把部分接入节点隔离；定向移除实验显示，移除度数最高的汇聚节点 `n4` 后最大连通分量降到 0.9，继续移除 `n3` 后降到 0.6，说明汇聚节点是定向攻击下的薄弱环节。因此该拓扑适合单点故障是主要风险、部署成本受到约束、且接入层规模较大的边缘计算场景，而不适合要求任意多节点同时失效仍保持全连通的极端高可用核心网络。
-
-# 5 结论
-
-本实验使用 RayCloudSim 的标准配置格式程序化生成了星型、环型、树型、网状和混合型五种各含十个节点的网络拓扑，五个配置文件均被 `TopologyScenario` 与 `Env` 成功加载，并各自完成了一条经过直径端点的短任务，验证了节点编号、边表、带宽、位置和容量字段的可用性。基于 networkx 的指标计算表明，星型以九条链路获得两跳直径，但节点连通度仅为 1，中心节点故障会使最大连通分量降到 0.1111；环型和树型同样稀疏，直径均为 5，平均最短路径分别为 2.7778 和 2.8222，其中环型具有两条独立路径而树型存在上层单点；网状使用四十五条链路获得直径 1、平均最短路径 1 和节点连通度 9，但部署成本最高。所设计的混合型拓扑以三角形网状核心、环形汇聚层和双归属接入层组合出十七条链路，直径为 3，平均最短路径为 1.7111，节点连通度为 2，单节点故障最坏情况下的最大连通分量比例为 1.0000，在低于网状 62.22% 的链路开销下实现了优于星型、环型和树型的路径效率与单节点容错能力。实验完成了五种拓扑的创建、验证、指标分析和混合型拓扑设计，Q1 与 Q2 均已结合计算数据得到回答。
+在十节点网络中，星型以最少的边取得了两跳直径，代价是中心失效后全部叶节点断开。混合型以 17 条边将平均路径控制在 1.7111 跳，并保持任意单点失效后的连通性。连续移除高连接度节点时，混合型比环型更早出现较大的分裂。仿真进一步表明，接入层算力差异足以抵消较短路径带来的时间收益。
